@@ -14,30 +14,30 @@
     </h2>
     <div *if="summaryData" class="flex-1 flex flex-col justify-center gap-6">
       <div class="text-center">
-        <p class="text-7xl font-black text-white">{{ num(summaryData.total_hours) }}</p>
+        <p class="text-7xl font-black text-white">{{ summaryData.total_hours | num }}</p>
         <p class="text-white/60 text-lg font-medium mt-1">{{ t('cards.hoursListened') }}</p>
       </div>
       <div class="grid grid-cols-2 gap-5">
         <div class="bg-white/10 rounded-2xl p-5 text-center">
-          <p class="text-3xl font-bold text-white">{{ num(summaryData.total_plays) }}</p>
+          <p class="text-3xl font-bold text-white">{{ summaryData.total_plays | num }}</p>
           <p class="text-white/60 text-base mt-1">{{ t('cards.songsPlayed') }}</p>
         </div>
         <div class="bg-white/10 rounded-2xl p-5 text-center">
-          <p class="text-3xl font-bold text-white">{{ num(summaryData.unique_artists) }}</p>
+          <p class="text-3xl font-bold text-white">{{ summaryData.unique_artists | num }}</p>
           <p class="text-white/60 text-base mt-1">{{ t('cards.artists') }}</p>
         </div>
         <div class="bg-white/10 rounded-2xl p-5 text-center">
-          <p class="text-3xl font-bold text-white">{{ num(summaryData.unique_albums) }}</p>
+          <p class="text-3xl font-bold text-white">{{ summaryData.unique_albums | num }}</p>
           <p class="text-white/60 text-base mt-1">{{ t('cards.albums') }}</p>
         </div>
         <div class="bg-white/10 rounded-2xl p-5 text-center">
-          <p class="text-3xl font-bold text-white">{{ num(summaryData.unique_songs) }}</p>
+          <p class="text-3xl font-bold text-white">{{ summaryData.unique_songs | num }}</p>
           <p class="text-white/60 text-base mt-1">{{ t('cards.uniqueSongs') }}</p>
         </div>
       </div>
       <div class="text-center">
         <p class="text-2xl font-semibold text-white/80">
-          {{ t('cards.daysOfMusic', { count: summaryData.total_days }) }}!
+          {{ t('cards.daysOfMusic', { count: summaryData.total_days }) }}
         </p>
       </div>
     </div>
@@ -69,10 +69,10 @@
         <p class="text-white/50 text-base font-black uppercase tracking-[0.2em] mb-1">
           {{ t('cards.topSong') }}
         </p>
-        <p class="text-white font-black text-3xl leading-tight truncate"><span *if="isPlayingSong(topSong.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topSong.title }}</p>
+        <p class="text-white font-black text-3xl leading-tight line-clamp-2 break-words"><span *if="isPlayingSong(topSong.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topSong.title }}</p>
         <p class="text-white/70 text-xl truncate mt-1">{{ topSong.artist }}</p>
         <p class="text-white/40 text-lg mt-2 font-medium">
-          {{ t('cards.plays', { count: topSong.plays }) }}
+          {{ figures(topSong.plays, topSong.total_minutes | minutes) }}
         </p>
       </div>
     </div>
@@ -96,9 +96,10 @@
           <p class="text-white font-semibold text-xl truncate"><span *if="isPlayingSong(song.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ song.title }}</p>
           <p class="text-white/50 text-lg truncate">{{ song.artist }}</p>
         </div>
-        <span class="text-white/40 text-lg font-medium shrink-0 tabular-nums"
-          >{{ song.plays }}</span
-        >
+        <div class="text-right shrink-0 tabular-nums">
+          <p class="text-white/60 text-lg font-semibold">{{ lead(song.plays, song.total_minutes | minutes) }}</p>
+          <p class="text-white/30 text-sm">{{ trail(song.plays, song.total_minutes | minutes) }}</p>
+        </div>
       </div>
     </div>
   </app-card-shell>
@@ -129,13 +130,12 @@
         <p class="text-white/50 text-base font-black uppercase tracking-[0.2em] mb-1">
           {{ t('cards.topArtist') }}
         </p>
-        <p class="text-white font-black text-3xl leading-tight truncate">{{ topArtist.artist }}</p>
+        <p class="text-white font-black text-3xl leading-tight line-clamp-2 break-words">{{ topArtist.artist }}</p>
         <p class="text-white/70 text-xl truncate mt-1">
-          {{ t('cards.tracks', { count: topArtist.unique_tracks }) }} &middot; {{
-          hours(topArtist.total_hours, 0, 1) }}
+          {{ t('cards.tracks', { count: topArtist.unique_tracks }) }}
         </p>
         <p class="text-white/40 text-lg mt-2 font-medium">
-          {{ t('cards.plays', { count: topArtist.plays }) }}
+          {{ figures(topArtist.plays, topArtist.total_hours | hours) }}
         </p>
       </div>
     </div>
@@ -158,13 +158,13 @@
         <div class="min-w-0 flex-1">
           <p class="text-white font-semibold text-xl truncate">{{ artist.artist }}</p>
           <p class="text-white/50 text-lg truncate">
-            {{ t('cards.tracks', { count: artist.unique_tracks }) }} &middot; {{
-            hours(artist.total_hours, 0, 1) }}
+            {{ t('cards.tracks', { count: artist.unique_tracks }) }}
           </p>
         </div>
-        <span class="text-white/40 text-lg font-medium shrink-0 tabular-nums"
-          >{{ artist.plays }}</span
-        >
+        <div class="text-right shrink-0 tabular-nums">
+          <p class="text-white/60 text-lg font-semibold">{{ lead(artist.plays, artist.total_hours | hours) }}</p>
+          <p class="text-white/30 text-sm">{{ trail(artist.plays, artist.total_hours | hours) }}</p>
+        </div>
       </div>
     </div>
   </app-card-shell>
@@ -195,10 +195,10 @@
         <p class="text-white/50 text-base font-black uppercase tracking-[0.2em] mb-1">
           {{ t('cards.topAlbum') }}
         </p>
-        <p class="text-white font-black text-3xl leading-tight truncate"><span *if="isPlayingAlbum(topAlbum.album_id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topAlbum.album }}</p>
+        <p class="text-white font-black text-3xl leading-tight line-clamp-2 break-words"><span *if="isPlayingAlbum(topAlbum.album_id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topAlbum.album }}</p>
         <p class="text-white/70 text-xl truncate mt-1">{{ topAlbum.album_artist }}</p>
         <p class="text-white/40 text-lg mt-2 font-medium">
-          {{ t('cards.plays', { count: topAlbum.plays }) }}
+          {{ figures(topAlbum.plays, topAlbum.total_minutes / 60 | hours) }}
         </p>
       </div>
     </div>
@@ -222,9 +222,10 @@
           <p class="text-white font-semibold text-xl truncate"><span *if="isPlayingAlbum(album.album_id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ album.album }}</p>
           <p class="text-white/50 text-lg truncate">{{ album.album_artist }}</p>
         </div>
-        <span class="text-white/40 text-lg font-medium shrink-0 tabular-nums"
-          >{{ album.plays }}</span
-        >
+        <div class="text-right shrink-0 tabular-nums">
+          <p class="text-white/60 text-lg font-semibold">{{ lead(album.plays, album.total_minutes / 60 | hours) }}</p>
+          <p class="text-white/30 text-sm">{{ trail(album.plays, album.total_minutes / 60 | hours) }}</p>
+        </div>
       </div>
     </div>
   </app-card-shell>
@@ -248,14 +249,14 @@
             <span class="text-white/40 text-2xl font-black tabular-nums">{{ i + 1 }}</span>
             <p class="text-white font-semibold text-xl truncate">{{ genre.genre }}</p>
           </div>
-          <span class="text-white/50 text-base font-medium shrink-0"
-            >{{ t('cards.plays', { count: genre.plays }) }}</span
+          <span class="text-white/50 text-base font-medium shrink-0 tabular-nums"
+            >{{ figures(genre.plays, genre.total_hours | hours) }}</span
           >
         </div>
         <div class="mt-3 h-3 bg-white/10 rounded-full overflow-hidden">
           <div
             class="h-full bg-white/40 rounded-full"
-            [style.width.%]="percentOf(genre.plays, maxGenrePlays)"
+            [style.width.%]="percentOf(rankValue(genre.plays, genre.total_hours), maxGenreValue)"
           ></div>
         </div>
         <div
@@ -299,7 +300,7 @@
         <span
           class="font-mono text-sm w-7 text-right shrink-0"
           [class]="peakHour?.hour === hour.hour ? 'text-white font-bold' : 'text-white/40'"
-          >{{ padHour(hour.hour) }}</span
+          >{{ hour.hour | padHour }}</span
         >
         <div
           *if="currentSong && peakHour?.hour === hour.hour"
@@ -331,7 +332,7 @@
         <span
           class="text-sm w-10 text-right shrink-0 tabular-nums"
           [class]="peakHour?.hour === hour.hour ? 'text-white font-bold' : 'text-white/30'"
-          >{{ hour.plays }}</span
+          >{{ hour.plays | num }}</span
         >
       </div>
     </div>
@@ -360,11 +361,11 @@
           </div>
           <p class="text-white/40 text-xs mt-1 truncate">
             {{ t('cards.songCount', { count: m.unique_songs }) }} &middot; {{ t('cards.artistCount',
-            { count: m.unique_artists }) }} &middot; {{ hours(m.hours, 0, 1) }}
+            { count: m.unique_artists }) }} &middot; {{ m.hours | hours }}
           </p>
         </div>
         <span class="text-white font-bold text-base w-12 text-right shrink-0 tabular-nums"
-          >{{ m.plays }}</span
+          >{{ m.plays | num }}</span
         >
       </div>
     </div>
@@ -382,14 +383,14 @@
     <div class="flex-1 flex flex-col justify-center gap-4">
       <div *for="d of dayOfWeek; key: d.day" class="flex items-center gap-4">
         <span class="text-white/60 text-lg font-medium w-14 shrink-0"
-          >{{ weekdayShort(d.day) }}</span
+          >{{ d.day | weekdayShort }}</span
         >
         <div class="flex-1 h-8 bg-white/10 rounded-full overflow-hidden">
           <div
             class="h-full bg-white/40 rounded-full flex items-center justify-end pr-3"
             [style.width.%]="percentOf(d.plays, maxDayPlays)"
           >
-            <span class="text-white/80 text-sm font-semibold">{{ d.plays }}</span>
+            <span class="text-white/80 text-sm font-semibold">{{ d.plays | num }}</span>
           </div>
         </div>
       </div>
@@ -453,7 +454,7 @@
     <h2 class="text-white/80 text-xl font-semibold uppercase tracking-widest mb-3">
       {{ t('stats.lateNight') }}
     </h2>
-    <p class="text-white/40 text-base mb-5 shrink-0">{{ t('cards.lateNightSubtitle') }}</p>
+    <p class="text-white/70 text-base mb-5 shrink-0">{{ t('cards.lateNightSubtitle') }}</p>
     <div class="flex-1 card-scroll flex flex-col gap-1 -mx-2">
       <div
         *for="song of lateNight; index as i"
@@ -473,9 +474,14 @@
           <p class="text-white font-semibold text-lg truncate"><span *if="isPlayingSong(song.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ song.title }}</p>
           <p class="text-white/60 text-base truncate">{{ song.artist }}</p>
         </div>
-        <span class="text-white/50 text-base font-medium shrink-0 tabular-nums"
-          >{{ song.late_night_plays }}x</span
-        >
+        <div class="text-right shrink-0 tabular-nums">
+          <p class="text-white/60 text-base font-semibold">
+            {{ lead(song.late_night_plays, song.late_night_minutes | minutes) }}
+          </p>
+          <p class="text-white/30 text-sm">
+            {{ trail(song.late_night_plays, song.late_night_minutes | minutes) }}
+          </p>
+        </div>
       </div>
     </div>
   </app-card-shell>
@@ -489,22 +495,27 @@
     <h2 class="text-white/80 text-xl font-semibold uppercase tracking-widest mb-3">
       {{ t('stats.onRepeat') }}
     </h2>
-    <p class="text-white/40 text-base mb-5 shrink-0">{{ t('cards.onRepeatSubtitle') }}</p>
+    <p class="text-white/70 text-base mb-5 shrink-0">{{ t('cards.onRepeatSubtitle') }}</p>
     <div class="flex-1 card-scroll flex flex-col gap-3">
       <div
         *for="entry of onRepeat; key: entry.the_date + entry.title"
-        class="flex items-center justify-between bg-white/10 rounded-xl px-4 py-3 shrink-0 cursor-pointer transition-colors hover:bg-white/15 focus-visible:bg-white/15 focus-visible:outline-none"
+        class="flex items-center justify-between gap-3 bg-white/10 rounded-xl px-3 py-3 shrink-0 cursor-pointer transition-colors hover:bg-white/15 focus-visible:bg-white/15 focus-visible:outline-none"
         role="button"
         tabindex="0"
         (click)="openArtist(entry.artist_id, $event)"
         (keydown)="openArtistOnEnter(entry.artist_id, $event)"
       >
+        <div class="w-12 h-12 rounded-lg shrink-0 overflow-hidden bg-white/10">
+          <app-cover [.cover-id]="entry.album_id"></app-cover>
+        </div>
         <div class="min-w-0 flex-1">
           <p class="text-white font-semibold text-lg truncate"><span *if="isPlayingSong(entry.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ entry.title }}</p>
           <p class="text-white/60 text-base truncate">{{ entry.artist }}</p>
         </div>
-        <div class="text-right shrink-0 ml-3">
-          <p class="text-white/80 text-lg font-bold tabular-nums">{{ entry.plays_that_day }}x</p>
+        <div class="text-right shrink-0">
+          <p class="text-white/80 text-lg font-bold tabular-nums">
+            {{ entry.plays_that_day | num }}x
+          </p>
           <p class="text-white/40 text-sm tabular-nums">{{ entry.the_date }}</p>
         </div>
       </div>
@@ -541,7 +552,7 @@
           <p class="text-white/50 text-xs truncate">{{ s.artist }}</p>
         </div>
         <span class="text-white/40 text-xs font-medium shrink-0 tabular-nums"
-          >{{ t('cards.plays', { count: s.plays }) }}</span
+          >{{ figures(s.plays, s.total_minutes | minutes) }}</span
         >
       </div>
     </div>
@@ -559,23 +570,25 @@
     <div class="flex-1 card-scroll flex flex-col gap-5">
       <div *for="dec of favoriteDecades; key: dec.decade" class="flex items-center gap-4 shrink-0">
         <p class="text-white font-black text-2xl w-20 shrink-0 tabular-nums">
-          {{ decade(dec.decade) }}
+          {{ dec.decade | decade }}
         </p>
         <div class="flex-1 min-w-0">
           <div class="h-3 bg-white/10 rounded-full overflow-hidden">
             <div
               class="h-full bg-white/40 rounded-full"
-              [style.width.%]="percentOf(dec.total_plays, maxDecadePlays)"
+              [style.width.%]="percentOf(rankValue(dec.total_plays, dec.total_hours), maxDecadeValue)"
             ></div>
           </div>
           <p class="text-white/40 text-sm mt-1.5 truncate">
-            {{ t('cards.artistCount', { count: dec.unique_artists }) }} &middot; {{
-            t('cards.hoursListenedValue', { value: decimal(dec.total_hours, 0, 1) }) }}
+            {{ t('cards.artistCount', { count: dec.unique_artists }) }}
           </p>
         </div>
-        <span class="text-white/60 text-base font-semibold shrink-0 tabular-nums"
-          >{{ dec.total_plays }}</span
-        >
+        <div class="text-right shrink-0 tabular-nums">
+          <p class="text-white/60 text-base font-semibold">
+            {{ lead(dec.total_plays, dec.total_hours | hours) }}
+          </p>
+          <p class="text-white/30 text-sm">{{ trail(dec.total_plays, dec.total_hours | hours) }}</p>
+        </div>
       </div>
     </div>
   </app-card-shell>
@@ -634,7 +647,7 @@
             <div class="min-w-0">
               <p class="text-white text-sm font-semibold truncate">{{ artist.artist }}</p>
               <p class="text-white/40 text-xs truncate">
-                {{ t('cards.hoursListenedValue', { value: decimal(artist.total_hours, 0, 1) }) }}
+                {{ figures(artist.plays, artist.total_hours | hours) }}
               </p>
             </div>
           </div>
@@ -669,7 +682,7 @@
     <!-- Bottom stats: total minutes + top genre -->
     <div *if="recapData" class="flex gap-4 mt-4 shrink-0">
       <div class="flex-1 min-w-0 bg-white/10 rounded-2xl p-4 text-center">
-        <p class="text-2xl font-black text-white">{{ num(recapData.total_minutes) }}</p>
+        <p class="text-2xl font-black text-white">{{ recapData.total_minutes | num }}</p>
         <p class="text-white/60 text-xs font-medium mt-1">{{ t('cards.minutesListened') }}</p>
       </div>
       <div class="flex-1 min-w-0 bg-white/10 rounded-2xl p-4 text-center">

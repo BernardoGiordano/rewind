@@ -18,7 +18,7 @@
           {{ t('cards.hoursListened') }}
         </p>
         <p class="text-[12em] leading-none font-black text-white tracking-tight">
-          {{ num(summaryData.total_hours) }}
+          {{ summaryData.total_hours | num }}
         </p>
         <p class="text-white/70 text-2xl font-semibold mt-6">
           {{ t('cards.daysOfMusic', { count: summaryData.total_days }) }}
@@ -29,25 +29,25 @@
         <div
           class="bg-white/10 rounded-2xl p-6 flex flex-col justify-center items-center text-center"
         >
-          <p class="text-5xl font-black text-white">{{ num(summaryData.total_plays) }}</p>
+          <p class="text-5xl font-black text-white">{{ summaryData.total_plays | num }}</p>
           <p class="text-white/60 text-base font-medium mt-2">{{ t('cards.songsPlayed') }}</p>
         </div>
         <div
           class="bg-white/10 rounded-2xl p-6 flex flex-col justify-center items-center text-center"
         >
-          <p class="text-5xl font-black text-white">{{ num(summaryData.unique_artists) }}</p>
+          <p class="text-5xl font-black text-white">{{ summaryData.unique_artists | num }}</p>
           <p class="text-white/60 text-base font-medium mt-2">{{ t('cards.artists') }}</p>
         </div>
         <div
           class="bg-white/10 rounded-2xl p-6 flex flex-col justify-center items-center text-center"
         >
-          <p class="text-5xl font-black text-white">{{ num(summaryData.unique_albums) }}</p>
+          <p class="text-5xl font-black text-white">{{ summaryData.unique_albums | num }}</p>
           <p class="text-white/60 text-base font-medium mt-2">{{ t('cards.albums') }}</p>
         </div>
         <div
           class="bg-white/10 rounded-2xl p-6 flex flex-col justify-center items-center text-center"
         >
-          <p class="text-5xl font-black text-white">{{ num(summaryData.unique_songs) }}</p>
+          <p class="text-5xl font-black text-white">{{ summaryData.unique_songs | num }}</p>
           <p class="text-white/60 text-base font-medium mt-2">{{ t('cards.uniqueSongs') }}</p>
         </div>
       </div>
@@ -87,14 +87,14 @@
           <p class="text-white/50 text-xs font-black uppercase tracking-[0.25em] mb-1">
             {{ t('cards.topSong') }}
           </p>
-          <p class="text-white font-black text-2xl leading-tight truncate"><span *if="isPlayingSong(topSong.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topSong.title }}</p>
+          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words"><span *if="isPlayingSong(topSong.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topSong.title }}</p>
           <p class="text-white/70 text-base truncate mt-0.5">{{ topSong.artist }}</p>
-          <div class="flex items-center gap-3 mt-2">
-            <span class="text-white/60 text-sm font-bold tabular-nums"
+          <div class="flex items-center gap-3 mt-2 text-sm tabular-nums">
+            <span [class]="byTime ? 'text-white/30' : 'text-white/60 font-bold'"
               >{{ t('cards.plays', { count: topSong.plays }) }}</span
             >
-            <span class="text-white/30 text-sm tabular-nums"
-              >{{ minutes(topSong.total_minutes) }}</span
+            <span [class]="byTime ? 'text-white/60 font-bold' : 'text-white/30'"
+              >{{ topSong.total_minutes | minutes }}</span
             >
           </div>
         </div>
@@ -107,8 +107,8 @@
             <col class="w-10" />
             <col class="w-16" />
             <col />
-            <col class="w-14" />
-            <col class="w-12" />
+            <col class="w-16" />
+            <col class="w-16" />
           </colgroup>
           <thead>
             <tr>
@@ -126,12 +126,12 @@
               <th
                 class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
               >
-                {{ t('cards.columns.plays') }}
+                {{ trailHeader('cards.columns.minutes') }}
               </th>
               <th
-                class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+                class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
               >
-                {{ t('cards.columns.minutes') }}
+                {{ leadHeader('cards.columns.minutes') }}
               </th>
             </tr>
           </thead>
@@ -142,8 +142,8 @@
               <col class="w-10" />
               <col class="w-16" />
               <col />
-              <col class="w-14" />
-              <col class="w-12" />
+              <col class="w-16" />
+              <col class="w-16" />
             </colgroup>
             <tbody>
               <tr
@@ -169,11 +169,11 @@
                   </p>
                   <p class="text-white/50 text-xs truncate">{{ song.artist }}</p>
                 </td>
-                <td class="text-white/60 text-sm font-bold tabular-nums text-right pr-4 py-1.5">
-                  {{ song.plays }}
+                <td class="text-white/30 text-xs tabular-nums text-right pr-4 py-1.5">
+                  {{ trail(song.plays, song.total_minutes | minutes) }}
                 </td>
-                <td class="text-white/30 text-xs tabular-nums text-right py-1.5">
-                  {{ minutes(song.total_minutes) }}
+                <td class="text-white/70 text-sm font-bold tabular-nums text-right py-1.5">
+                  {{ lead(song.plays, song.total_minutes | minutes) }}
                 </td>
               </tr>
             </tbody>
@@ -216,16 +216,18 @@
           <p class="text-white/50 text-xs font-black uppercase tracking-[0.25em] mb-1">
             {{ t('cards.topArtist') }}
           </p>
-          <p class="text-white font-black text-2xl leading-tight truncate">
+          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words">
             {{ topArtist.artist }}
           </p>
           <p class="text-white/70 text-base truncate mt-0.5">
-            {{ t('cards.tracks', { count: topArtist.unique_tracks }) }} · {{
-            hours(topArtist.total_hours) }}
+            {{ t('cards.tracks', { count: topArtist.unique_tracks }) }}
           </p>
-          <div class="flex items-center gap-3 mt-2">
-            <span class="text-white/60 text-sm font-bold tabular-nums"
+          <div class="flex items-center gap-3 mt-2 text-sm tabular-nums">
+            <span [class]="byTime ? 'text-white/30' : 'text-white/60 font-bold'"
               >{{ t('cards.plays', { count: topArtist.plays }) }}</span
+            >
+            <span [class]="byTime ? 'text-white/60 font-bold' : 'text-white/30'"
+              >{{ topArtist.total_hours | hours }}</span
             >
           </div>
         </div>
@@ -238,8 +240,8 @@
             <col class="w-10" />
             <col class="w-16" />
             <col />
-            <col class="w-14" />
-            <col class="w-12" />
+            <col class="w-16" />
+            <col class="w-16" />
           </colgroup>
           <thead>
             <tr>
@@ -257,12 +259,12 @@
               <th
                 class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
               >
-                {{ t('cards.columns.plays') }}
+                {{ trailHeader('cards.columns.hours') }}
               </th>
               <th
-                class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+                class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
               >
-                {{ t('cards.columns.hours') }}
+                {{ leadHeader('cards.columns.hours') }}
               </th>
             </tr>
           </thead>
@@ -273,8 +275,8 @@
               <col class="w-10" />
               <col class="w-16" />
               <col />
-              <col class="w-14" />
-              <col class="w-12" />
+              <col class="w-16" />
+              <col class="w-16" />
             </colgroup>
             <tbody>
               <tr
@@ -302,11 +304,11 @@
                     {{ t('cards.tracks', { count: artist.unique_tracks }) }}
                   </p>
                 </td>
-                <td class="text-white/60 text-sm font-bold tabular-nums text-right pr-4 py-1.5">
-                  {{ artist.plays }}
+                <td class="text-white/30 text-xs tabular-nums text-right pr-4 py-1.5">
+                  {{ trail(artist.plays, artist.total_hours | hours) }}
                 </td>
-                <td class="text-white/30 text-xs tabular-nums text-right py-1.5">
-                  {{ hours(artist.total_hours) }}
+                <td class="text-white/70 text-sm font-bold tabular-nums text-right py-1.5">
+                  {{ lead(artist.plays, artist.total_hours | hours) }}
                 </td>
               </tr>
             </tbody>
@@ -349,14 +351,14 @@
           <p class="text-white/50 text-xs font-black uppercase tracking-[0.25em] mb-1">
             {{ t('cards.topAlbum') }}
           </p>
-          <p class="text-white font-black text-2xl leading-tight truncate"><span *if="isPlayingAlbum(topAlbum.album_id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topAlbum.album }}</p>
+          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words"><span *if="isPlayingAlbum(topAlbum.album_id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ topAlbum.album }}</p>
           <p class="text-white/70 text-base truncate mt-0.5">{{ topAlbum.album_artist }}</p>
-          <div class="flex items-center gap-3 mt-2">
-            <span class="text-white/60 text-sm font-bold tabular-nums"
+          <div class="flex items-center gap-3 mt-2 text-sm tabular-nums">
+            <span [class]="byTime ? 'text-white/30' : 'text-white/60 font-bold'"
               >{{ t('cards.plays', { count: topAlbum.plays }) }}</span
             >
-            <span class="text-white/30 text-sm tabular-nums"
-              >{{ minutes(topAlbum.total_minutes) }}</span
+            <span [class]="byTime ? 'text-white/60 font-bold' : 'text-white/30'"
+              >{{ topAlbum.total_minutes / 60 | hours }}</span
             >
           </div>
         </div>
@@ -369,8 +371,8 @@
             <col class="w-10" />
             <col class="w-16" />
             <col />
-            <col class="w-14" />
-            <col class="w-12" />
+            <col class="w-16" />
+            <col class="w-16" />
           </colgroup>
           <thead>
             <tr>
@@ -388,12 +390,12 @@
               <th
                 class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
               >
-                {{ t('cards.columns.plays') }}
+                {{ trailHeader('cards.columns.hours') }}
               </th>
               <th
-                class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+                class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
               >
-                {{ t('cards.columns.minutes') }}
+                {{ leadHeader('cards.columns.hours') }}
               </th>
             </tr>
           </thead>
@@ -404,8 +406,8 @@
               <col class="w-10" />
               <col class="w-16" />
               <col />
-              <col class="w-14" />
-              <col class="w-12" />
+              <col class="w-16" />
+              <col class="w-16" />
             </colgroup>
             <tbody>
               <tr
@@ -431,11 +433,11 @@
                     {{ album.album_artist }}
                   </p>
                 </td>
-                <td class="text-white/60 text-sm font-bold tabular-nums text-right pr-4 py-1.5">
-                  {{ album.plays }}
+                <td class="text-white/30 text-xs tabular-nums text-right pr-4 py-1.5">
+                  {{ trail(album.plays, album.total_minutes / 60 | hours) }}
                 </td>
-                <td class="text-white/30 text-xs tabular-nums text-right py-1.5">
-                  {{ minutes(album.total_minutes) }}
+                <td class="text-white/70 text-sm font-bold tabular-nums text-right py-1.5">
+                  {{ lead(album.plays, album.total_minutes / 60 | hours) }}
                 </td>
               </tr>
             </tbody>
@@ -476,20 +478,16 @@
             >
               {{ t('cards.columns.genre') }}
             </th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 pr-6 border-b border-white/10"
-            >
-              {{ t('cards.columns.plays') }}
-            </th>
+            <th class="pb-2 pr-6 border-b border-white/10"></th>
             <th
               class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-6 border-b border-white/10"
             >
-              {{ t('cards.columns.plays') }}
+              {{ trailHeader('cards.columns.hours') }}
             </th>
             <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+              class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
             >
-              {{ t('cards.columns.hours') }}
+              {{ leadHeader('cards.columns.hours') }}
             </th>
           </tr>
         </thead>
@@ -526,15 +524,15 @@
                 <div class="h-7 bg-white/10 rounded-lg overflow-hidden">
                   <div
                     class="h-full bg-white/35 rounded-lg transition-all"
-                    [style.width.%]="percentOf(genre.plays, maxGenrePlays)"
+                    [style.width.%]="percentOf(rankValue(genre.plays, genre.total_hours), maxGenreValue)"
                   ></div>
                 </div>
               </td>
-              <td class="text-white/70 text-sm font-bold tabular-nums text-right pr-6 py-1.5">
-                {{ genre.plays }}
+              <td class="text-white/40 text-sm tabular-nums text-right pr-6 py-1.5">
+                {{ trail(genre.plays, genre.total_hours | hours) }}
               </td>
-              <td class="text-white/40 text-sm tabular-nums text-right py-1.5">
-                {{ hours(genre.total_hours) }}
+              <td class="text-white/70 text-sm font-bold tabular-nums text-right py-1.5">
+                {{ lead(genre.plays, genre.total_hours | hours) }}
               </td>
             </tr>
           </tbody>
@@ -555,12 +553,12 @@
         <h2 class="text-white/80 text-xl font-semibold uppercase tracking-widest">
           {{ t('stats.listeningClock') }}
         </h2>
-        <p class="text-white/40 text-base mt-1">{{ t('cards.clockSubtitle') }}</p>
+        <p class="text-white/70 text-base mt-1">{{ t('cards.clockSubtitle') }}</p>
       </div>
 
       <p *if="peakHour" class="text-white/50 text-sm font-mono">
         {{ t('cards.peak') }}
-        <span class="text-white font-semibold">{{ padHour(peakHour.hour) }}:00</span> · {{
+        <span class="text-white font-semibold">{{ peakHour.hour | padHour }}:00</span> · {{
         t('cards.plays', { count: peakHour.plays }) }}
       </p>
     </div>
@@ -590,7 +588,7 @@
             </div>
           </div>
           <span class="text-white/60 text-xs font-mono mb-1 tabular-nums leading-none"
-            >{{ hour.plays > 0 ? hour.plays : '' }}</span
+            >{{ hour.plays > 0 ? (hour.plays | num) : '' }}</span
           >
           <div
             class="w-full rounded-t-md transition-all"
@@ -608,7 +606,7 @@
         <span
           *for="hour of clock; key: hour.hour"
           class="flex-1 text-center text-white/50 text-xs font-mono tabular-nums"
-          >{{ padHour(hour.hour) }}</span
+          >{{ hour.hour | padHour }}</span
         >
       </div>
     </div>
@@ -641,11 +639,7 @@
             >
               {{ t('cards.columns.month') }}
             </th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 pr-4 border-b border-white/10"
-            >
-              {{ t('cards.columns.plays') }}
-            </th>
+            <th class="pb-2 pr-4 border-b border-white/10"></th>
             <th
               class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
             >
@@ -693,10 +687,10 @@
                 </div>
               </td>
               <td class="text-white font-black text-base tabular-nums text-right pr-4 py-2">
-                {{ m.plays }}
+                {{ m.plays | num }}
               </td>
               <td class="text-white/50 text-sm tabular-nums text-right pr-4 py-2">
-                {{ hours(m.hours) }}
+                {{ m.hours | hours }}
               </td>
               <td class="text-white/50 text-sm tabular-nums text-right pr-4 py-2">
                 {{ m.unique_songs }}
@@ -723,7 +717,7 @@
     </h2>
     <div class="flex-1 flex flex-col justify-center gap-4">
       <div *for="d of dayOfWeek; key: d.day" class="flex items-center gap-6">
-        <span class="text-white/70 text-2xl font-semibold w-32 shrink-0">{{ weekday(d.day) }}</span>
+        <span class="text-white/70 text-2xl font-semibold w-32 shrink-0">{{ d.day | weekday }}</span>
         <div class="flex-1 h-12 bg-white/10 rounded-full overflow-hidden">
           <div
             class="h-full bg-white/40 rounded-full flex items-center justify-end pr-5"
@@ -735,7 +729,7 @@
           </div>
         </div>
         <span class="text-white/50 text-base font-medium w-24 text-right shrink-0 tabular-nums"
-          >{{ hours(d.total_hours) }}</span
+          >{{ d.total_hours | hours }}</span
         >
       </div>
     </div>
@@ -836,14 +830,15 @@
     <h2 class="text-white/80 text-xl font-semibold uppercase tracking-widest mb-1">
       {{ t('stats.lateNight') }}
     </h2>
-    <p class="text-white/40 text-sm mb-4 shrink-0">{{ t('cards.lateNightSubtitle') }}</p>
+    <p class="text-white/70 text-sm mb-4 shrink-0">{{ t('cards.lateNightSubtitle') }}</p>
     <div class="flex-1 flex flex-col min-h-0">
       <table class="w-full table-fixed border-collapse shrink-0">
         <colgroup>
           <col class="w-10" />
           <col class="w-16" />
           <col />
-          <col class="w-24" />
+          <col class="w-16" />
+          <col class="w-16" />
         </colgroup>
         <thead>
           <tr>
@@ -859,9 +854,14 @@
               {{ t('cards.columns.track') }}
             </th>
             <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
             >
-              {{ t('cards.columns.lateNight') }}
+              {{ trailHeader('cards.columns.minutes') }}
+            </th>
+            <th
+              class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+            >
+              {{ leadHeader('cards.columns.minutes') }}
             </th>
           </tr>
         </thead>
@@ -872,7 +872,8 @@
             <col class="w-10" />
             <col class="w-16" />
             <col />
-            <col class="w-24" />
+            <col class="w-16" />
+            <col class="w-16" />
           </colgroup>
           <tbody>
             <tr
@@ -898,8 +899,11 @@
                   {{ track.artist }}
                 </p>
               </td>
-              <td class="text-white/60 text-sm font-bold tabular-nums text-right py-1.5">
-                {{ track.late_night_plays }}x
+              <td class="text-white/30 text-xs tabular-nums text-right pr-4 py-1.5">
+                {{ trail(track.late_night_plays, track.late_night_minutes | minutes) }}
+              </td>
+              <td class="text-white/70 text-sm font-bold tabular-nums text-right py-1.5">
+                {{ lead(track.late_night_plays, track.late_night_minutes | minutes) }}
               </td>
             </tr>
           </tbody>
@@ -918,16 +922,18 @@
     <h2 class="text-white/80 text-xl font-semibold uppercase tracking-widest mb-1">
       {{ t('stats.onRepeat') }}
     </h2>
-    <p class="text-white/40 text-sm mb-4 shrink-0">{{ t('cards.onRepeatSubtitle') }}</p>
+    <p class="text-white/70 text-sm mb-4 shrink-0">{{ t('cards.onRepeatSubtitle') }}</p>
     <div class="flex-1 flex flex-col min-h-0">
       <table class="w-full table-fixed border-collapse shrink-0">
         <colgroup>
+          <col class="w-16" />
           <col />
           <col class="w-20" />
           <col class="w-28" />
         </colgroup>
         <thead>
           <tr>
+            <th class="pb-2 border-b border-white/10"></th>
             <th
               class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 border-b border-white/10"
             >
@@ -949,6 +955,7 @@
       <div class="flex-1 card-scroll">
         <table class="w-full table-fixed border-collapse">
           <colgroup>
+            <col class="w-16" />
             <col />
             <col class="w-20" />
             <col class="w-28" />
@@ -959,6 +966,11 @@
               class="cursor-pointer transition-colors hover:bg-white/10 group"
               (click)="openArtist(entry.artist_id, $event)"
             >
+              <td class="py-1.5">
+                <div class="w-10 h-10 rounded-lg overflow-hidden bg-white/10">
+                  <app-cover [.cover-id]="entry.album_id" [.size]="100"></app-cover>
+                </div>
+              </td>
               <td class="max-w-0 pr-4 py-1.5">
                 <p class="text-white font-semibold text-sm truncate"><span *if="isPlayingSong(entry.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ entry.title }}</p>
                 <p
@@ -968,7 +980,7 @@
                 </p>
               </td>
               <td class="text-white/70 text-sm font-bold tabular-nums text-right py-1.5">
-                {{ entry.plays_that_day }}x
+                {{ entry.plays_that_day | num }}x
               </td>
               <td class="text-white/40 text-xs font-mono tabular-nums text-right py-1.5">
                 {{ entry.the_date }}
@@ -990,73 +1002,77 @@
     <h2 class="text-white/80 text-xl font-semibold uppercase tracking-widest mb-4">
       {{ t('stats.songOfMonth') }}
     </h2>
-    <div class="flex-1 flex flex-col min-h-0">
-      <table class="w-full table-fixed border-collapse shrink-0">
-        <colgroup>
-          <col class="w-16" />
-          <col class="w-20" />
-          <col />
-          <col class="w-16" />
-        </colgroup>
-        <thead>
-          <tr>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 border-b border-white/10"
-            >
-              {{ t('cards.columns.month') }}
-            </th>
-            <th class="pb-2 pr-6 border-b border-white/10"></th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 pr-4 border-b border-white/10"
-            >
-              {{ t('cards.columns.track') }}
-            </th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
-            >
-              {{ t('cards.columns.plays') }}
-            </th>
-          </tr>
-        </thead>
-      </table>
-      <div class="flex-1 card-scroll">
-        <table class="w-full table-fixed border-collapse">
+    <!-- Two columns of six, so a full year fits without scrolling and exports whole. -->
+    <div class="flex-1 grid grid-cols-2 gap-8 min-h-0">
+      <div *for="column of songOfMonthColumns; key: column[0].month" class="flex flex-col min-h-0 min-w-0">
+        <table class="w-full table-fixed border-collapse shrink-0">
           <colgroup>
+            <col class="w-14" />
             <col class="w-16" />
-            <col class="w-20" />
             <col />
-            <col class="w-16" />
+            <col class="w-20" />
           </colgroup>
-          <tbody>
-            <tr
-              *for="s of songOfMonth; key: s.month"
-              class="cursor-pointer transition-colors hover:bg-white/10 group"
-              (click)="openArtist(s.artist_id, $event)"
-            >
-              <td
-                class="text-white/60 text-sm font-black uppercase tracking-wider py-2 whitespace-nowrap"
+          <thead>
+            <tr>
+              <th
+                class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 border-b border-white/10"
               >
-                {{ monthLabel(s.month, songOfMonth) }}
-              </td>
-              <td class="py-2">
-                <div class="w-12 h-12 rounded-xl overflow-hidden bg-white/10 shadow-lg mx-auto">
-                  <app-cover [.cover-id]="s.album_id" [.size]="150"></app-cover>
-                </div>
-              </td>
-              <td class="max-w-0 pr-4 py-2">
-                <p class="text-white font-semibold text-base truncate"><span *if="isPlayingSong(s.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ s.title }}</p>
-                <p
-                  class="text-white/50 text-sm truncate group-hover:underline decoration-white/50 underline-offset-2"
-                >
-                  {{ s.artist }}
-                </p>
-              </td>
-              <td class="text-white/60 text-sm font-bold tabular-nums text-right py-2">
-                {{ s.plays }}
-              </td>
+                {{ t('cards.columns.month') }}
+              </th>
+              <th class="pb-2 border-b border-white/10"></th>
+              <th
+                class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 pr-4 border-b border-white/10"
+              >
+                {{ t('cards.columns.track') }}
+              </th>
+              <th
+                class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+              >
+                {{ leadHeader('cards.columns.minutes') }}
+              </th>
             </tr>
-          </tbody>
+          </thead>
         </table>
+        <div class="flex-1 card-scroll">
+          <table class="w-full table-fixed border-collapse">
+            <colgroup>
+              <col class="w-14" />
+              <col class="w-16" />
+              <col />
+              <col class="w-20" />
+            </colgroup>
+            <tbody>
+              <tr
+                *for="s of column; key: s.month"
+                class="cursor-pointer transition-colors hover:bg-white/10 group"
+                (click)="openArtist(s.artist_id, $event)"
+              >
+                <td
+                  class="text-white/60 text-sm font-black uppercase tracking-wider py-2 whitespace-nowrap"
+                >
+                  {{ monthLabel(s.month, songOfMonth) }}
+                </td>
+                <td class="py-2">
+                  <div class="w-12 h-12 rounded-xl overflow-hidden bg-white/10 shadow-lg mx-auto">
+                    <app-cover [.cover-id]="s.album_id" [.size]="150"></app-cover>
+                  </div>
+                </td>
+                <td class="max-w-0 pl-3 pr-4 py-2">
+                  <p class="text-white font-semibold text-base truncate"><span *if="isPlayingSong(s.id)" class="equalizer" aria-hidden="true"><i></i><i></i><i></i></span>{{ s.title }}</p>
+                  <p
+                    class="text-white/50 text-sm truncate group-hover:underline decoration-white/50 underline-offset-2"
+                  >
+                    {{ s.artist }}
+                  </p>
+                </td>
+                <td class="text-right tabular-nums py-2">
+                  <p class="text-white/70 text-sm font-bold">{{ lead(s.plays, s.total_minutes | minutes) }}</p>
+                  <p class="text-white/30 text-xs">{{ trail(s.plays, s.total_minutes | minutes) }}</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </app-card-shell>
@@ -1076,9 +1092,9 @@
         <colgroup>
           <col class="w-20" />
           <col />
-          <col class="w-20" />
-          <col class="w-20" />
           <col class="w-24" />
+          <col class="w-20" />
+          <col class="w-20" />
         </colgroup>
         <thead>
           <tr>
@@ -1087,25 +1103,21 @@
             >
               {{ t('cards.columns.decade') }}
             </th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-left pb-2 pr-4 border-b border-white/10"
-            >
-              {{ t('cards.columns.plays') }}
-            </th>
+            <th class="pb-2 pr-4 border-b border-white/10"></th>
             <th
               class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
-            >
-              {{ t('cards.columns.plays') }}
-            </th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
-            >
-              {{ t('cards.columns.hours') }}
-            </th>
-            <th
-              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
             >
               {{ t('cards.columns.artists') }}
+            </th>
+            <th
+              class="text-white/30 text-xs font-bold uppercase tracking-wider text-right pb-2 pr-4 border-b border-white/10"
+            >
+              {{ trailHeader('cards.columns.hours') }}
+            </th>
+            <th
+              class="text-white/60 text-xs font-bold uppercase tracking-wider text-right pb-2 border-b border-white/10"
+            >
+              {{ leadHeader('cards.columns.hours') }}
             </th>
           </tr>
         </thead>
@@ -1115,31 +1127,31 @@
           <colgroup>
             <col class="w-20" />
             <col />
-            <col class="w-20" />
-            <col class="w-20" />
             <col class="w-24" />
+            <col class="w-20" />
+            <col class="w-20" />
           </colgroup>
           <tbody>
             <tr *for="dec of favoriteDecades; key: dec.decade; index as i">
               <td class="py-2">
-                <p class="text-white font-black text-2xl tabular-nums">{{ decade(dec.decade) }}</p>
+                <p class="text-white font-black text-2xl tabular-nums">{{ dec.decade | decade }}</p>
               </td>
               <td class="pr-4 py-2">
                 <div class="h-7 bg-white/10 rounded-lg overflow-hidden">
                   <div
                     class="h-full bg-white/35 rounded-lg transition-all"
-                    [style.width.%]="percentOf(dec.total_plays, maxDecadePlays)"
+                    [style.width.%]="percentOf(rankValue(dec.total_plays, dec.total_hours), maxDecadeValue)"
                   ></div>
                 </div>
               </td>
-              <td class="text-white/70 text-sm font-bold tabular-nums text-right pr-4 py-2">
-                {{ dec.total_plays }}
+              <td class="text-white/50 text-sm tabular-nums text-right pr-4 py-2">
+                {{ t('cards.artistCount', { count: dec.unique_artists }) }}
               </td>
               <td class="text-white/50 text-sm tabular-nums text-right pr-4 py-2">
-                {{ hours(dec.total_hours) }}
+                {{ trail(dec.total_plays, dec.total_hours | hours) }}
               </td>
-              <td class="text-white/50 text-sm tabular-nums text-right py-2">
-                {{ t('cards.artistCount', { count: dec.unique_artists }) }}
+              <td class="text-white/70 text-sm font-bold tabular-nums text-right py-2">
+                {{ lead(dec.total_plays, dec.total_hours | hours) }}
               </td>
             </tr>
           </tbody>
@@ -1164,7 +1176,7 @@
             {{ t('cards.minutesListened') }}
           </p>
           <p class="text-3xl font-black text-white tabular-nums">
-            {{ num(recapData.total_minutes) }}
+            {{ recapData.total_minutes | num }}
           </p>
         </div>
         <div class="bg-white/10 rounded-2xl px-5 py-3 flex items-center justify-between">
@@ -1196,8 +1208,7 @@
             </p>
             <p class="text-white font-black text-3xl leading-tight">{{ recapTopArtist.artist }}</p>
             <p class="text-white/70 text-base mt-1">
-              {{ t('cards.hoursListenedValue', { value: decimal(recapTopArtist.total_hours, 1, 1) })
-              }}
+              {{ figures(recapTopArtist.plays, recapTopArtist.total_hours | hours) }}
             </p>
           </div>
         </div>
@@ -1210,10 +1221,9 @@
           <div class="flex-1 flex flex-col min-h-0">
             <table class="w-full table-fixed border-collapse shrink-0">
               <colgroup>
-                <col class="w-8" />
+                <col class="w-9" />
                 <col />
-                <col class="w-14" />
-                <col class="w-12" />
+                <col class="w-16" />
               </colgroup>
               <thead>
                 <tr>
@@ -1228,14 +1238,9 @@
                     {{ t('cards.columns.artist') }}
                   </th>
                   <th
-                    class="text-white/25 text-xs uppercase tracking-wider text-right pb-2 pr-2 border-b border-white/10"
+                    class="text-white/60 text-xs uppercase tracking-wider text-right pb-2 border-b border-white/10"
                   >
-                    {{ t('cards.columns.plays') }}
-                  </th>
-                  <th
-                    class="text-white/25 text-xs uppercase tracking-wider text-right pb-2 border-b border-white/10"
-                  >
-                    {{ t('cards.columns.hours') }}
+                    {{ leadHeader('cards.columns.hours') }}
                   </th>
                 </tr>
               </thead>
@@ -1243,10 +1248,9 @@
             <div class="flex-1 card-scroll">
               <table class="w-full table-fixed border-collapse">
                 <colgroup>
-                  <col class="w-8" />
+                  <col class="w-9" />
                   <col />
-                  <col class="w-14" />
-                  <col class="w-12" />
+                  <col class="w-16" />
                 </colgroup>
                 <tbody>
                   <tr
@@ -1266,11 +1270,8 @@
                         {{ artist.artist }}
                       </p>
                     </td>
-                    <td class="text-white/50 text-xs tabular-nums text-right pr-2 py-1.5">
-                      {{ artist.plays }}
-                    </td>
-                    <td class="text-white/40 text-xs tabular-nums text-right py-1.5">
-                      {{ hours(artist.total_hours) }}
+                    <td class="text-white/80 text-xs font-bold tabular-nums text-right py-1.5">
+                      {{ lead(artist.plays, artist.total_hours | hours) }}
                     </td>
                   </tr>
                 </tbody>
@@ -1286,9 +1287,8 @@
           <div class="flex-1 flex flex-col min-h-0">
             <table class="w-full table-fixed border-collapse shrink-0">
               <colgroup>
-                <col class="w-8" />
+                <col class="w-9" />
                 <col />
-                <col class="w-14" />
                 <col class="w-16" />
               </colgroup>
               <thead>
@@ -1304,14 +1304,9 @@
                     {{ t('cards.columns.track') }}
                   </th>
                   <th
-                    class="text-white/25 text-xs uppercase tracking-wider text-right pb-2 pr-2 border-b border-white/10"
+                    class="text-white/60 text-xs uppercase tracking-wider text-right pb-2 border-b border-white/10"
                   >
-                    {{ t('cards.columns.plays') }}
-                  </th>
-                  <th
-                    class="text-white/25 text-xs uppercase tracking-wider text-right pb-2 border-b border-white/10"
-                  >
-                    {{ t('cards.columns.hours') }}
+                    {{ leadHeader('cards.columns.minutes') }}
                   </th>
                 </tr>
               </thead>
@@ -1319,9 +1314,8 @@
             <div class="flex-1 card-scroll">
               <table class="w-full table-fixed border-collapse">
                 <colgroup>
-                  <col class="w-8" />
+                  <col class="w-9" />
                   <col />
-                  <col class="w-14" />
                   <col class="w-16" />
                 </colgroup>
                 <tbody>
@@ -1343,11 +1337,8 @@
                         {{ song.artist }}
                       </p>
                     </td>
-                    <td class="text-white/50 text-xs tabular-nums text-right pr-2 py-1.5">
-                      {{ song.plays }}
-                    </td>
-                    <td class="text-white/50 text-xs tabular-nums text-right py-1.5">
-                      {{ hours(song.total_minutes / 60) }}
+                    <td class="text-white/80 text-xs font-bold tabular-nums text-right py-1.5">
+                      {{ lead(song.plays, song.total_minutes | minutes) }}
                     </td>
                   </tr>
                 </tbody>

@@ -68,6 +68,19 @@
     "years": "Anni",
     "custom": "Intervallo personalizzato"
   },
+  "sort": {
+    "title": "Ordina per",
+    "titled": "Ordina per · {label}",
+    "change": "Cambia l'ordinamento, ora {label}",
+    "plays": "Ascolti",
+    "time": "Tempo di ascolto",
+    "playsHint": "Prima i più ascoltati",
+    "timeHint": "Prima quelli ascoltati più a lungo",
+    "short": {
+      "plays": "Ascolti",
+      "time": "Tempo"
+    }
+  },
   "datePicker": {
     "previousYear": "Anno precedente",
     "previousMonth": "Mese precedente",
@@ -144,20 +157,23 @@
     "$comment": "Testi delle schede condivisibili. Quasi tutte le etichette stanno sotto un numero grande.",
     "hoursListened": "ore di ascolto",
     "minutesListened": "minuti di ascolto",
-    "hoursListenedValue": "{value} h di ascolto",
     "songsPlayed": "brani ascoltati",
     "artists": "artisti",
     "albums": "album",
     "uniqueSongs": "brani diversi",
     "topGenre": "genere preferito",
     "daysOfMusic": {
-      "one": "È {count} giorno di musica",
-      "other": "Sono {count} giorni di musica"
+      "one": "È {count} giorno di musica!",
+      "other": "Sono {count} giorni di musica!"
     },
     "topSong": "Brano n. 1",
     "topArtist": "Artista n. 1",
     "topAlbum": "Album n. 1",
     "plays": {
+      "one": "{count} ascolto",
+      "other": "{count} ascolti"
+    },
+    "playsCompact": {
       "one": "{count} ascolto",
       "other": "{count} ascolti"
     },
@@ -205,7 +221,6 @@
       "artists": "Artisti",
       "days": "Giorni",
       "period": "Periodo",
-      "lateNight": "Di notte",
       "date": "Data",
       "decade": "Decennio"
     }

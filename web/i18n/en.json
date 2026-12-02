@@ -67,6 +67,21 @@
     "years": "Years",
     "custom": "Custom range"
   },
+  "sort": {
+    "$comment": "How ranked lists order their rows: by play count or by listening time.",
+    "title": "Rank by",
+    "titled": "Rank by · {label}",
+    "change": "Change ranking, currently {label}",
+    "plays": "Plays",
+    "time": "Listening time",
+    "playsHint": "Most played first",
+    "timeHint": "Longest listened first",
+    "short": {
+      "$comment": "Fits a 48 px rail under an icon. Keep it to about six characters.",
+      "plays": "Plays",
+      "time": "Time"
+    }
+  },
   "datePicker": {
     "previousYear": "Previous year",
     "previousMonth": "Previous month",
@@ -143,20 +158,24 @@
     "$comment": "Text on the shareable stat cards. Most labels sit under a large number.",
     "hoursListened": "hours listened",
     "minutesListened": "minutes listened",
-    "hoursListenedValue": "{value}h listened",
     "songsPlayed": "songs played",
     "artists": "artists",
     "albums": "albums",
     "uniqueSongs": "unique songs",
     "topGenre": "top genre",
     "daysOfMusic": {
-      "one": "That's {count} day of music",
-      "other": "That's {count} days of music"
+      "one": "That's {count} day of music!",
+      "other": "That's {count} days of music!"
     },
     "topSong": "#1 Song",
     "topArtist": "#1 Artist",
     "topAlbum": "#1 Album",
     "plays": {
+      "one": "{count} play",
+      "other": "{count} plays"
+    },
+    "playsCompact": {
+      "$comment": "Shares a narrow row with a name and a time, as in 536 plays · 60.5h. Abbreviate if the word is long.",
       "one": "{count} play",
       "other": "{count} plays"
     },
@@ -204,7 +223,6 @@
       "artists": "Artists",
       "days": "Days",
       "period": "Period",
-      "lateNight": "Late Night",
       "date": "Date",
       "decade": "Decade"
     }
