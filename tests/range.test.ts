@@ -18,6 +18,7 @@ import { bundleI18n } from './i18n.js';
 const en = bundleI18n('en');
 const it_ = bundleI18n('it');
 const es = bundleI18n('es');
+const fr = bundleI18n('fr');
 
 const reader = (params: Record<string, string>) => ({
   get: (name: string) => params[name] ?? null,
@@ -167,6 +168,15 @@ describe('rangeLabel', () => {
     expect(customRangeLabel('2024-03-02', '2024-03-20', es, today)).toBe('2 mar – 20 mar 2024');
     expect(customRangeLabel('2024-12-20', '2025-01-10', es, today)).toBe(
       '20 dic 2024 – 10 ene 2025',
+    );
+  });
+  it('writes the same ranges in French', () => {
+    expect(rangeLabel(ALL_TIME, fr)).toBe('Depuis toujours');
+    expect(customRangeLabel('2026-09-07', '2026-09-14', fr, today)).toBe('Semaine dernière');
+    expect(customRangeLabel('2024-03-01', '2024-03-31', fr, today)).toBe('Mars 2024');
+    expect(customRangeLabel('2024-03-02', '2024-03-20', fr, today)).toBe('2 mars – 20 mars 2024');
+    expect(customRangeLabel('2024-12-20', '2025-01-10', fr, today)).toBe(
+      '20 déc. 2024 – 10 janv. 2025',
     );
   });
 });
