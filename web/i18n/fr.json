@@ -1,5 +1,5 @@
 {
-  "$comment": "Les clés finissant par one/other sont des formes plurielles, choisies d'après la valeur passée dans {count}. En français, « one » couvre 0 et 1. Les nombres dans les paramètres sont formatés pour la langue.",
+  "$comment": "Les clés finissant par one/other sont des formes plurielles, choisies d'après la valeur passée dans {count}. En français, « one » couvre 0 et 1. Les nombres dans les paramètres sont formatés pour la langue.",
   "common": {
     "back": "Retour",
     "retry": "Réessayer",
@@ -16,10 +16,10 @@
   },
   "account": {
     "title": "Compte",
-    "label": "Compte, connecté en tant que {username}",
+    "label": "Compte, connecté avec l'identifiant {username}",
     "signedInAs": "Connecté en tant que",
     "signOut": "Se déconnecter",
-    "envSession": "Ce serveur vous connecte à partir de sa configuration : il n'y a donc aucune session à fermer."
+    "envSession": "Ce serveur vous connecte à partir de sa configuration : il n'y a donc aucune session à fermer."
   },
   "theme": {
     "label": "Thème",
@@ -34,14 +34,14 @@
     "donate": "Faire un don"
   },
   "byline": {
-    "$comment": "Se lit autour d'une icône de cœur et du nom de l'auteur : Fait avec ♥ par Bernardo Giordano.",
+    "$comment": "Se lit autour d'une icône de cœur et du nom de l'auteur : Fait avec ♥ par Bernardo Giordano.",
     "madeWith": "Fait avec",
     "by": "par"
   },
   "units": {
     "minutes": "{value} min",
     "hours": "{value} h",
-    "decade": "années {decade}"
+    "decade": "{decade}"
   },
   "range": {
     "title": "Période d'écoute",
@@ -68,7 +68,7 @@
     "custom": "Période personnalisée"
   },
   "sort": {
-    "$comment": "Ordre des lignes dans les classements : par nombre d'écoutes ou par temps d'écoute.",
+    "$comment": "Ordre des lignes dans les classements : par nombre d'écoutes ou par temps d'écoute.",
     "title": "Classer par",
     "titled": "Classer par · {label}",
     "change": "Changer le classement, actuellement {label}",
@@ -134,24 +134,24 @@
     "toggleSidebar": "Afficher ou masquer la barre latérale",
     "previousStat": "Statistique précédente",
     "nextStat": "Statistique suivante",
-    "autoplay": "Lecture automatique",
-    "startAutoplay": "Démarrer la lecture automatique",
-    "stopAutoplay": "Arrêter la lecture automatique",
-    "pauseAutoplay": "Mettre la lecture automatique en pause",
-    "resumeAutoplay": "Reprendre la lecture automatique",
+    "autoplay": "Défilement automatique",
+    "startAutoplay": "Démarrer le défilement automatique",
+    "stopAutoplay": "Arrêter le défilement automatique",
+    "pauseAutoplay": "Mettre le défilement automatique en pause",
+    "resumeAutoplay": "Reprendre le défilement automatique",
     "exportImage": "Exporter l'image",
     "music": {
       "play": "Lancer la musique",
       "mute": "Couper la musique",
-      "nowPlaying": "En cours de lecture : {title} de {artist}",
+      "nowPlaying": "En cours de lecture : {title} par {artist}",
       "volume": "Volume de la musique"
     },
     "aspectRatio": "Format de la carte",
-    "cardMode": "Carte {mode}",
+    "cardMode": "Carte au format {mode}",
     "cardModes": {
-      "portrait": "Portrait",
-      "square": "Carré",
-      "landscape": "Paysage"
+      "portrait": "portrait",
+      "square": "carré",
+      "landscape": "paysage"
     }
   },
   "cards": {
@@ -164,8 +164,8 @@
     "uniqueSongs": "titres différents",
     "topGenre": "genre n° 1",
     "daysOfMusic": {
-      "one": "Cela fait {count} jour de musique !",
-      "other": "Cela fait {count} jours de musique !"
+      "one": "Cela fait {count} jour de musique !",
+      "other": "Cela fait {count} jours de musique !"
     },
     "topSong": "Titre n° 1",
     "topArtist": "Artiste n° 1",
@@ -241,8 +241,8 @@
     "unknown": "Inconnu",
     "noPlays": "Aucune écoute pour l'instant",
     "firstHeard": {
-      "one": "Première écoute le {date} · écouté depuis {count} jour",
-      "other": "Première écoute le {date} · écouté depuis {count} jours"
+      "one": "Première écoute le {date} · il y a {count} jour",
+      "other": "Première écoute le {date} · il y a {count} jours"
     },
     "metrics": {
       "plays": "Écoutes",
@@ -260,8 +260,8 @@
         "other": "écoutes sur cette période"
       },
       "cell": {
-        "one": "{date} : {count} écoute",
-        "other": "{date} : {count} écoutes"
+        "one": "{date} : {count} écoute",
+        "other": "{date} : {count} écoutes"
       },
       "less": "Moins",
       "more": "Plus"
@@ -319,17 +319,17 @@
       "artists": {
         "label": "Artistes",
         "all": "Tous les artistes",
-        "noMatch": "Aucun artiste ne correspond à « {query} »."
+        "noMatch": "Aucun artiste ne correspond à « {query} »."
       },
       "albums": {
         "label": "Albums",
         "all": "Tous les albums",
-        "noMatch": "Aucun album ne correspond à « {query} »."
+        "noMatch": "Aucun album ne correspond à « {query} »."
       },
       "songs": {
         "label": "Titres",
         "all": "Tous les titres",
-        "noMatch": "Aucun titre ne correspond à « {query} »."
+        "noMatch": "Aucun titre ne correspond à « {query} »."
       }
     },
     "album": "Album",
@@ -337,7 +337,7 @@
     "unknownArtist": "Artiste inconnu",
     "browse": "Parcourir {title}",
     "listeningStats": "Statistiques d'écoute",
-    "listeningStatsFor": "Statistiques d'écoute de {title}",
+    "listeningStatsFor": "Statistiques d'écoute pour {title}",
     "scrobbleAlbum": "Scrobbler l'album",
     "scrobbleAlbumNamed": "Scrobbler l'album {title}",
     "search": {
@@ -385,15 +385,15 @@
         "other": "{count} scrobbles ajoutés à Navidrome."
       },
       "partial": {
-        "one": "{confirmed} scrobble vérifié sur {count}. Vérifiez l'historique d'écoute avant de réessayer ; certaines écritures peuvent avoir réussi.",
-        "other": "{confirmed} scrobbles vérifiés sur {count}. Vérifiez l'historique d'écoute avant de réessayer ; certaines écritures peuvent avoir réussi."
+        "one": "Scrobbles vérifiés : {confirmed} sur {count}. Vérifiez l'historique d'écoute avant de réessayer ; certaines écritures peuvent avoir réussi.",
+        "other": "Scrobbles vérifiés : {confirmed} sur {count}. Vérifiez l'historique d'écoute avant de réessayer ; certaines écritures peuvent avoir réussi."
       },
       "unverified": "Impossible de vérifier cet envoi. Vérifiez l'historique d'écoute avant de réessayer."
     }
   },
   "errors": {
     "$comment": "Indexé par le code que le serveur envoie dans `error`.",
-    "login_disabled": "Le serveur est configuré pour une authentification par variables d'environnement ; la connexion est désactivée.",
+    "login_disabled": "Le serveur est configuré pour une authentification par variables d'environnement ; la connexion est désactivée.",
     "credentials_required": "Le nom d'utilisateur et le mot de passe sont obligatoires.",
     "navidrome_not_configured": "NAVIDROME_URL n'est pas configuré sur le serveur.",
     "invalid_credentials": "Nom d'utilisateur ou mot de passe incorrect.",
@@ -402,7 +402,7 @@
     "invalid_selection": "Sélectionnez un titre ou un album.",
     "selection_unavailable": "Cette sélection n'est plus disponible.",
     "selection_changed": "La sélection a changé. Affichez à nouveau l'aperçu avant l'envoi.",
-    "track_count": "Sélectionnez entre 1 et 1 000 titres.",
+    "track_count": "Sélectionnez entre 1 et 1 000 titres.",
     "missing_duration": "La durée du titre est manquante. Scrobblez ce titre séparément avec un horodatage valide.",
     "invalid_time": "Choisissez une date et une heure valides.",
     "time_not_past": "Choisissez une date et une heure valides, dans le passé.",
