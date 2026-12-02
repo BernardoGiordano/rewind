@@ -663,7 +663,7 @@ function getSummary(db: Database, uid: string, range: Range) {
         COUNT(DISTINCT mf.id) AS unique_songs,
         COUNT(DISTINCT mf.artist_id) AS unique_artists,
         COUNT(DISTINCT mf.album_id) AS unique_albums,
-        ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours,
+        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
         ROUND(SUM(mf.duration) / 86400.0, 1) AS total_days
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
@@ -680,7 +680,7 @@ function getSummary(db: Database, uid: string, range: Range) {
       COUNT(DISTINCT mf.id) AS unique_songs,
       COUNT(DISTINCT mf.artist_id) AS unique_artists,
       COUNT(DISTINCT mf.album_id) AS unique_albums,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours,
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
       ROUND(SUM(mf.duration) / 86400.0, 1) AS total_days
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
@@ -729,7 +729,7 @@ function getTopArtists(db: Database, uid: string, range: Range, sort: Sort) {
       SELECT COALESCE(a.name, mf.artist) AS artist,
         COUNT(*) AS plays,
         COUNT(DISTINCT mf.id) AS unique_tracks,
-        ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours,
+        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
         mf.artist_id
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
@@ -746,7 +746,7 @@ function getTopArtists(db: Database, uid: string, range: Range, sort: Sort) {
     SELECT COALESCE(a.name, mf.artist) AS artist,
       COUNT(*) AS plays,
       COUNT(DISTINCT mf.id) AS unique_tracks,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours,
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
       mf.artist_id
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
@@ -795,7 +795,7 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
       db,
       `
       SELECT g.value->>'$.value' AS genre, COUNT(*) AS plays,
-        ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours
+        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id,
         json_each(json_extract(mf.tags, '$.genre')) AS g
@@ -810,7 +810,7 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
     db,
     `
     SELECT g.value->>'$.value' AS genre, COUNT(*) AS plays,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id,
       json_each(json_extract(mf.tags, '$.genre')) AS g
@@ -829,7 +829,7 @@ function getListeningClock(db: Database, uid: string, range: NonNullable<Range>)
     `
     SELECT CAST(strftime('%H', s.submission_time, 'unixepoch') AS INTEGER) AS hour,
       COUNT(*) AS plays,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
@@ -848,7 +848,7 @@ function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>) 
       COUNT(*) AS plays,
       COUNT(DISTINCT mf.id) AS unique_songs,
       COUNT(DISTINCT mf.artist_id) AS unique_artists,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS hours
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
@@ -870,7 +870,7 @@ function getDayOfWeek(db: Database, uid: string, range: NonNullable<Range>) {
         WHEN 6 THEN 'Saturday'
       END AS day,
       COUNT(*) AS plays,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
@@ -972,7 +972,7 @@ function getFavoriteDecades(db: Database, uid: string, range: Range, sort: Sort)
       `
       SELECT (mf.year / 10) * 10 AS decade, COUNT(*) AS total_plays,
         COUNT(DISTINCT mf.artist_id) AS unique_artists,
-        ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours
+        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
       WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
@@ -987,7 +987,7 @@ function getFavoriteDecades(db: Database, uid: string, range: Range, sort: Sort)
     `
     SELECT (mf.year / 10) * 10 AS decade, SUM(a.play_count) AS total_plays,
       COUNT(DISTINCT mf.artist_id) AS unique_artists,
-      ROUND(SUM(mf.duration * a.play_count) / 3600.0, 1) AS total_hours
+      ROUND(SUM(mf.duration * a.play_count) / 60.0, 1) AS total_minutes
     FROM annotation a
     JOIN media_file mf ON a.item_id = mf.id
     WHERE a.item_type = 'media_file' AND a.user_id = ? AND a.play_count > 0 AND mf.year > 0
@@ -1002,7 +1002,7 @@ function getRecap(db: Database, uid: string, range: Range, sort: Sort) {
     artist: string;
     plays: number;
     unique_tracks: number;
-    total_hours: number;
+    total_minutes: number;
     artist_id: string;
   }>;
   const topSongs = getTopSongs(db, uid, range, sort) as Array<{
@@ -1014,18 +1014,18 @@ function getRecap(db: Database, uid: string, range: Range, sort: Sort) {
     album_id: string;
     artist_id: string;
   }>;
-  const summary = getSummary(db, uid, range) as { total_hours: number };
+  const summary = getSummary(db, uid, range) as { total_minutes: number };
   const topGenres = getTopGenres(db, uid, range, sort) as Array<{
     genre: string;
     plays: number;
-    total_hours: number;
+    total_minutes: number;
   }>;
 
   return {
     top_artist: topArtists[0] ?? null,
     top_artists: topArtists,
     top_songs: topSongs,
-    total_minutes: Math.round((summary?.total_hours ?? 0) * 60),
+    total_minutes: summary?.total_minutes ?? 0,
     top_genre: topGenres[0]?.genre ?? 'Unknown',
   };
 }
@@ -1084,14 +1084,14 @@ function getArtistProfile(db: Database, uid: string, artistId: string, range: Ra
     artist: string | null;
     plays: number;
     unique_tracks: number;
-    total_hours: number;
+    total_minutes: number;
   }>(
     db,
     `
     SELECT COALESCE((SELECT a.name FROM artist a WHERE a.id = mf.artist_id), MAX(mf.artist)) AS artist,
       COUNT(*) AS plays,
       COUNT(DISTINCT mf.id) AS unique_tracks,
-      ROUND(SUM(mf.duration) / 3600.0, 1) AS total_hours
+      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
@@ -1183,7 +1183,7 @@ function getArtistProfile(db: Database, uid: string, artistId: string, range: Ra
     artist: artistName,
     plays: inRange?.plays ?? 0,
     unique_tracks: inRange?.unique_tracks ?? 0,
-    total_hours: inRange?.total_hours ?? 0,
+    total_minutes: inRange?.total_minutes ?? 0,
     rank: rank?.rnk ?? null,
     total_artists: rank?.total_artists ?? null,
     share_pct: Math.round(sharePct * 100) / 100,

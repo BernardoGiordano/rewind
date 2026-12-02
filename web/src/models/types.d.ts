@@ -58,7 +58,7 @@ export interface TopArtist {
   artist: string;
   plays: number;
   unique_tracks: number;
-  total_hours: number;
+  total_minutes: number;
   artist_id: string;
 }
 
@@ -74,7 +74,7 @@ export interface TopAlbum {
 export interface TopGenre {
   genre: string;
   plays: number;
-  total_hours: number;
+  total_minutes: number;
 }
 
 export interface ListeningSummary {
@@ -82,14 +82,14 @@ export interface ListeningSummary {
   unique_songs: number;
   unique_artists: number;
   unique_albums: number;
-  total_hours: number;
+  total_minutes: number;
   total_days: number;
 }
 
 export interface ListeningClock {
   hour: number;
   plays: number;
-  total_hours: number;
+  total_minutes: number;
 }
 
 export interface MonthlyTrend {
@@ -97,13 +97,13 @@ export interface MonthlyTrend {
   plays: number;
   unique_songs: number;
   unique_artists: number;
-  hours: number;
+  total_minutes: number;
 }
 
 export interface DayOfWeek {
   day: string;
   plays: number;
-  total_hours: number;
+  total_minutes: number;
 }
 
 export interface ListeningStreak {
@@ -144,7 +144,7 @@ export interface FavoriteDecade {
   decade: number;
   total_plays: number;
   unique_artists: number;
-  total_hours: number;
+  total_minutes: number;
 }
 
 export interface RecapData {
@@ -267,7 +267,7 @@ export interface ArtistDetail {
   artist: string | null;
   plays: number;
   unique_tracks: number;
-  total_hours: number;
+  total_minutes: number;
   rank: number | null;
   total_artists: number | null;
   share_pct: number;

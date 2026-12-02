@@ -6,6 +6,7 @@ import { AUTH, AuthService } from './services/auth.js';
 import { DOMINANT_COLOR, DominantColorService } from './services/dominant-color.js';
 import { NAVIDROME, NavidromeService } from './services/navidrome.js';
 import { THEME, ThemeService } from './services/theme.js';
+import { TIME_UNIT, TimeUnitService } from './services/time-unit.js';
 import { LAYOUT, LayoutModeService } from './shell/layout-mode.js';
 import { NAVIGATION_HISTORY, NavigationHistory } from './shell/navigation-history.js';
 import { REWIND_RANGE, RewindRange } from './shell/rewind-range.js';
@@ -24,6 +25,7 @@ await startApplication({
     provide(AUTH, () => new AuthService());
     provide(NAVIDROME, () => new NavidromeService());
     provide(THEME, () => new ThemeService());
+    provide(TIME_UNIT, () => new TimeUnitService());
     provide(DOMINANT_COLOR, () => new DominantColorService());
     provide(LAYOUT, () => new LayoutModeService());
     provide(SECTION_REGISTRY, () => new SectionRegistry());

@@ -15,6 +15,7 @@ import {
 import { AppCover } from '../cover.js';
 import { AppIcon } from '../icon/icon.js';
 import { NAVIDROME } from '../../services/navidrome.js';
+import { TIME_UNIT } from '../../services/time-unit.js';
 import { NAVIGATION_HISTORY } from '../../shell/navigation-history.js';
 import { REWIND_RANGE } from '../../shell/rewind-range.js';
 import { REWIND_SORT } from '../../shell/rewind-sort.js';
@@ -45,6 +46,7 @@ export class ArtistDetail extends SignalElement {
   #navidrome = inject(NAVIDROME);
   #rewindRange = inject(REWIND_RANGE);
   #sort = inject(REWIND_SORT);
+  #unit = inject(TIME_UNIT);
 
   tabs = TABS;
 
@@ -57,6 +59,11 @@ export class ArtistDetail extends SignalElement {
 
   /** The dashboard's sort, which orders the rank and the lists here too. */
   byTime = computed(() => this.#sort.current.value === 'time');
+
+  /** The listening time metric's caption, in the chosen unit. */
+  timeMetricKey = computed(() =>
+    this.#unit.unit.value === 'hours' ? 'artist.metrics.hours' : 'artist.metrics.minutes',
+  );
 
   #artist = resource(
     (signal) =>

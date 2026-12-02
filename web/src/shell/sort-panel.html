@@ -38,3 +38,22 @@
     </button>
   </li>
 </ul>
+
+<div class="px-2 pt-3 pb-3 border-t border-edge-raised">
+  <h3 class="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-ink-faint">
+    {{ t('timeUnit.label') }}
+  </h3>
+  <ul role="list" class="grid grid-cols-2 gap-1">
+    <li *for="u of units; key: u.id">
+      <button
+        type="button"
+        (click)="chooseUnit(u.id)"
+        [aria-pressed]="u.id === unit"
+        class="cursor-pointer w-full rounded-lg py-1.5 text-sm font-medium transition-colors"
+        [class]="u.id === unit ? 'bg-selected text-on-selected' : 'border border-edge-raised text-ink-soft hover:bg-fill-raised hover:text-ink'"
+      >
+        {{ t(u.labelKey) }}
+      </button>
+    </li>
+  </ul>
+</div>

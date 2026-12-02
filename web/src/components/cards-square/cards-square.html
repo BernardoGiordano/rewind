@@ -15,9 +15,9 @@
     <div *if="summaryData" class="flex-1 flex flex-col justify-center gap-8">
       <div class="text-center">
         <p class="text-[8em] leading-none font-black text-white">
-          {{ summaryData.total_hours | num }}
+          {{ summaryData.total_minutes | durationValue }}
         </p>
-        <p class="text-white/60 text-xl font-medium mt-2">{{ t('cards.hoursListened') }}</p>
+        <p class="text-white/60 text-xl font-medium mt-2">{{ t(listenedKey) }}</p>
       </div>
       <div class="grid grid-cols-4 gap-4">
         <div class="bg-white/10 rounded-2xl p-5 text-center">
@@ -74,7 +74,7 @@
           <p class="text-white font-black text-4xl leading-tight line-clamp-2 break-words">{{ topSong.title }}</p>
           <p class="text-white/70 text-xl truncate mt-1">{{ topSong.artist }}</p>
           <p class="text-white/40 text-base mt-2 font-medium">
-            {{ figures(topSong.plays, topSong.total_minutes | minutes) }}
+            {{ figures(topSong.plays, topSong.total_minutes | duration) }}
           </p>
         </div>
       </div>
@@ -101,8 +101,8 @@
             <p class="text-white/50 text-sm truncate">{{ song.artist }}</p>
           </div>
           <div class="text-right shrink-0 tabular-nums">
-            <p class="text-white/60 text-sm font-semibold">{{ lead(song.plays, song.total_minutes | minutes) }}</p>
-            <p class="text-white/30 text-xs">{{ trail(song.plays, song.total_minutes | minutes) }}</p>
+            <p class="text-white/60 text-sm font-semibold">{{ lead(song.plays, song.total_minutes | duration) }}</p>
+            <p class="text-white/30 text-xs">{{ trail(song.plays, song.total_minutes | duration) }}</p>
           </div>
         </div>
       </div>
@@ -142,7 +142,7 @@
             {{ t('cards.tracks', { count: topArtist.unique_tracks }) }}
           </p>
           <p class="text-white/40 text-base mt-2 font-medium">
-            {{ figures(topArtist.plays, topArtist.total_hours | hours) }}
+            {{ figures(topArtist.plays, topArtist.total_minutes | duration) }}
           </p>
         </div>
       </div>
@@ -171,8 +171,8 @@
             </p>
           </div>
           <div class="text-right shrink-0 tabular-nums">
-            <p class="text-white/60 text-sm font-semibold">{{ lead(artist.plays, artist.total_hours | hours) }}</p>
-            <p class="text-white/30 text-xs">{{ trail(artist.plays, artist.total_hours | hours) }}</p>
+            <p class="text-white/60 text-sm font-semibold">{{ lead(artist.plays, artist.total_minutes | duration) }}</p>
+            <p class="text-white/30 text-xs">{{ trail(artist.plays, artist.total_minutes | duration) }}</p>
           </div>
         </div>
       </div>
@@ -208,7 +208,7 @@
           <p class="text-white font-black text-4xl leading-tight line-clamp-2 break-words">{{ topAlbum.album }}</p>
           <p class="text-white/70 text-xl truncate mt-1">{{ topAlbum.album_artist }}</p>
           <p class="text-white/40 text-base mt-2 font-medium">
-            {{ figures(topAlbum.plays, topAlbum.total_minutes / 60 | hours) }}
+            {{ figures(topAlbum.plays, topAlbum.total_minutes | duration) }}
           </p>
         </div>
       </div>
@@ -235,8 +235,8 @@
             <p class="text-white/50 text-sm truncate">{{ album.album_artist }}</p>
           </div>
           <div class="text-right shrink-0 tabular-nums">
-            <p class="text-white/60 text-sm font-semibold">{{ lead(album.plays, album.total_minutes / 60 | hours) }}</p>
-            <p class="text-white/30 text-xs">{{ trail(album.plays, album.total_minutes / 60 | hours) }}</p>
+            <p class="text-white/60 text-sm font-semibold">{{ lead(album.plays, album.total_minutes | duration) }}</p>
+            <p class="text-white/30 text-xs">{{ trail(album.plays, album.total_minutes | duration) }}</p>
           </div>
         </div>
       </div>
@@ -263,13 +263,13 @@
             <p class="text-white font-semibold text-lg truncate">{{ genre.genre }}</p>
           </div>
           <span class="text-white/50 text-sm font-medium shrink-0 tabular-nums"
-            >{{ figures(genre.plays, genre.total_hours | hours) }}</span
+            >{{ figures(genre.plays, genre.total_minutes | duration) }}</span
           >
         </div>
         <div class="mt-3 h-2.5 bg-white/10 rounded-full overflow-hidden">
           <div
             class="h-full bg-white/40 rounded-full"
-            [style.width.%]="percentOf(rankValue(genre.plays, genre.total_hours), maxGenreValue)"
+            [style.width.%]="percentOf(rankValue(genre.plays, genre.total_minutes), maxGenreValue)"
           ></div>
         </div>
       </div>
@@ -334,7 +334,7 @@
         >
         <span class="text-white/40 text-xs break-words hyphens-auto"
           >{{ t('cards.playsWord', { count: m.plays }) }}
-          <span class="whitespace-nowrap">&middot; {{ m.hours | hours }}</span></span
+          <span class="whitespace-nowrap">&middot; {{ m.total_minutes | duration }}</span></span
         >
       </div>
     </div>
@@ -446,8 +446,8 @@
           <p class="text-white/60 text-sm truncate">{{ song.artist }}</p>
         </div>
         <div class="text-right shrink-0 tabular-nums">
-          <p class="text-white/60 text-sm font-semibold">{{ lead(song.late_night_plays, song.late_night_minutes | minutes) }}</p>
-          <p class="text-white/30 text-xs">{{ trail(song.late_night_plays, song.late_night_minutes | minutes) }}</p>
+          <p class="text-white/60 text-sm font-semibold">{{ lead(song.late_night_plays, song.late_night_minutes | duration) }}</p>
+          <p class="text-white/30 text-xs">{{ trail(song.late_night_plays, song.late_night_minutes | duration) }}</p>
         </div>
       </div>
     </div>
@@ -519,8 +519,8 @@
           <p class="text-white/50 text-xs truncate">{{ s.artist }}</p>
         </div>
         <div class="text-right shrink-0 tabular-nums">
-          <p class="text-white/60 text-xs font-semibold">{{ lead(s.plays, s.total_minutes | minutes) }}</p>
-          <p class="text-white/30 text-[0.65rem]">{{ trail(s.plays, s.total_minutes | minutes) }}</p>
+          <p class="text-white/60 text-xs font-semibold">{{ lead(s.plays, s.total_minutes | duration) }}</p>
+          <p class="text-white/30 text-[0.65rem]">{{ trail(s.plays, s.total_minutes | duration) }}</p>
         </div>
       </div>
     </div>
@@ -543,7 +543,7 @@
         <div class="flex items-center justify-between gap-3">
           <p class="text-white font-black text-3xl tabular-nums">{{ dec.decade | decade }}</p>
           <span class="text-white/50 text-sm font-medium tabular-nums"
-            >{{ figures(dec.total_plays, dec.total_hours | hours) }}</span
+            >{{ figures(dec.total_plays, dec.total_minutes | duration) }}</span
           >
         </div>
         <p class="text-white/40 text-xs mt-1">
@@ -552,7 +552,7 @@
         <div class="mt-3 h-2.5 bg-white/10 rounded-full overflow-hidden">
           <div
             class="h-full bg-white/40 rounded-full"
-            [style.width.%]="percentOf(rankValue(dec.total_plays, dec.total_hours), maxDecadeValue)"
+            [style.width.%]="percentOf(rankValue(dec.total_plays, dec.total_minutes), maxDecadeValue)"
           ></div>
         </div>
       </div>
@@ -589,7 +589,7 @@
             {{ recapTopArtist.artist }}
           </p>
           <p class="text-white/70 text-sm mt-1">
-            {{ figures(recapTopArtist.plays, recapTopArtist.total_hours | hours) }}
+            {{ figures(recapTopArtist.plays, recapTopArtist.total_minutes | duration) }}
           </p>
         </div>
       </div>
@@ -616,7 +616,7 @@
               <div class="min-w-0 flex-1">
                 <p class="text-white text-xs font-semibold truncate">{{ artist.artist }}</p>
                 <p class="text-white/40 text-[0.65em] truncate">
-                  {{ figures(artist.plays, artist.total_hours | hours) }}
+                  {{ figures(artist.plays, artist.total_minutes | duration) }}
                 </p>
               </div>
             </div>
@@ -652,8 +652,8 @@
     <!-- Bottom stats row -->
     <div *if="recapData" class="grid grid-cols-2 gap-3 mt-5 shrink-0">
       <div class="bg-white/10 rounded-2xl p-4 text-center min-w-0">
-        <p class="text-3xl font-black text-white">{{ recapData.total_minutes | num }}</p>
-        <p class="text-white/60 text-xs font-medium mt-1">{{ t('cards.minutesListened') }}</p>
+        <p class="text-3xl font-black text-white">{{ recapData.total_minutes | durationValue }}</p>
+        <p class="text-white/60 text-xs font-medium mt-1">{{ t(listenedKey) }}</p>
       </div>
       <div class="bg-white/10 rounded-2xl p-4 text-center min-w-0">
         <p class="text-3xl font-black text-white truncate">{{ recapData.top_genre }}</p>

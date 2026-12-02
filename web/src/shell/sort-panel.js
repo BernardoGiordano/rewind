@@ -1,17 +1,26 @@
 import { defineComponent, inject, SignalElement } from '@srljs/core';
 
 import { AppIcon } from '../components/icon/icon.js';
+import { TIME_UNIT, TIME_UNITS } from '../services/time-unit.js';
 import { REWIND_SORT, SORTS } from './rewind-sort.js';
 
 /** @import { StatSort } from '../models/types.js' */
+/** @import { TimeUnit } from '../services/time-unit.js' */
 
-/** The one place the sort is chosen: plays or listening time, each with what it ranks first. */
+/**
+ * The one place the sort and the time unit are chosen. Each sort says what it ranks
+ * first, and the unit sets how every listening time reads.
+ */
 export class AppSortPanel extends SignalElement {
   #sort = inject(REWIND_SORT);
+  #unit = inject(TIME_UNIT);
 
   sorts = SORTS;
   current = this.#sort.current;
   option = this.#sort.option;
+
+  units = TIME_UNITS;
+  unit = this.#unit.unit;
 
   connectedCallback() {
     super.connectedCallback();
@@ -25,6 +34,16 @@ export class AppSortPanel extends SignalElement {
    */
   choose(sort) {
     this.#sort.set(sort);
+    this.close();
+  }
+
+  /**
+   * Applies the unit, then asks the host to dismiss the panel.
+   *
+   * @param {TimeUnit} unit
+   */
+  chooseUnit(unit) {
+    this.#unit.select(unit);
     this.close();
   }
 
