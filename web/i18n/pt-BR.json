@@ -1,0 +1,424 @@
+{
+  "$comment": "Chaves que terminam em one/other são formas de plural, escolhidas de acordo com o valor passado em {count}. Em português, «one» cobre 0 e 1. Os números nos parâmetros são formatados para o idioma.",
+  "common": {
+    "back": "Voltar",
+    "retry": "Tentar novamente",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "previous": "Anterior",
+    "next": "Próximo"
+  },
+  "nav": {
+    "sections": "Seções",
+    "library": "Biblioteca",
+    "analytics": "Estatísticas",
+    "openMenu": "Abrir menu de opções"
+  },
+  "account": {
+    "title": "Conta",
+    "label": "Conta, sessão iniciada como {username}",
+    "signedInAs": "Sessão iniciada como",
+    "signOut": "Sair",
+    "envSession": "Este servidor inicia a sessão a partir da própria configuração, então não há sessão para encerrar."
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "black": "Preto"
+  },
+  "locale": {
+    "label": "Idioma"
+  },
+  "timeUnit": {
+    "label": "Unidade de tempo",
+    "hours": "Horas",
+    "minutes": "Minutos"
+  },
+  "links": {
+    "donate": "Doar"
+  },
+  "byline": {
+    "$comment": "Lê-se junto a um ícone de coração e ao nome do autor: Feito com ♥ por Bernardo Giordano.",
+    "madeWith": "Feito com",
+    "by": "por"
+  },
+  "units": {
+    "minutes": "{value} min",
+    "hours": "{value} h",
+    "decade": "{decade}"
+  },
+  "range": {
+    "title": "Período de escuta",
+    "titled": "Período de escuta · {label}",
+    "change": "Mudar o período de escuta; atualmente {label}",
+    "allTime": "Desde sempre",
+    "lastWeek": "Última semana",
+    "lastMonth": "Último mês",
+    "span": "{from} – {to}",
+    "spanInYear": "{from} – {to} {year}",
+    "short": {
+      "$comment": "Cabe em uma barra de 48 px sob um ícone. Mantenha com cerca de seis caracteres no máximo.",
+      "allTime": "Tudo",
+      "custom": "Personal"
+    },
+    "preset": {
+      "allTime": "Desde sempre",
+      "lastWeek": "Última semana",
+      "last30Days": "Últimos 30 dias",
+      "lastMonth": "Último mês"
+    },
+    "quickPicks": "Atalhos",
+    "years": "Anos",
+    "custom": "Período personalizado"
+  },
+  "sort": {
+    "$comment": "Como as listas classificadas ordenam suas linhas: por número de reproduções ou por tempo de escuta.",
+    "title": "Classificar por",
+    "titled": "Classificar por · {label}",
+    "change": "Mudar a classificação; atualmente {label}",
+    "plays": "Reproduções",
+    "time": "Tempo de escuta",
+    "playsHint": "Mais reproduzidas primeiro",
+    "timeHint": "Mais ouvidas primeiro",
+    "short": {
+      "$comment": "Cabe em uma barra de 48 px sob um ícone. Mantenha com cerca de seis caracteres no máximo.",
+      "plays": "Reproduz",
+      "time": "Tempo"
+    }
+  },
+  "datePicker": {
+    "previousYear": "Ano anterior",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "nextYear": "Próximo ano",
+    "from": "De",
+    "to": "Até",
+    "pickDay": "Escolha um dia",
+    "reset": "Redefinir",
+    "apply": "Aplicar o período"
+  },
+  "login": {
+    "title": "Entrar",
+    "intro": "Use seu nome de usuário e senha do Navidrome.",
+    "username": "Nome de usuário",
+    "usernamePlaceholder": "nome de usuário",
+    "password": "Senha",
+    "showPassword": "Mostrar senha",
+    "hidePassword": "Ocultar senha",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "credentialsNote": "Suas credenciais são enviadas ao seu servidor Navidrome para verificação.",
+    "missingCredentials": "Informe o nome de usuário e a senha.",
+    "failed": "Falha no login."
+  },
+  "stats": {
+    "summary": "Seu ano em música",
+    "topSongs": "Músicas mais ouvidas",
+    "topArtists": "Artistas mais ouvidos",
+    "topAlbums": "Álbuns mais ouvidos",
+    "topGenres": "Gêneros mais ouvidos",
+    "listeningClock": "Relógio de escuta",
+    "monthlyTrends": "Tendências mensais",
+    "dayOfWeek": "Dia da semana",
+    "streak": "Sequência de escuta",
+    "lateNight": "Clima da madrugada",
+    "onRepeat": "No repeat",
+    "songOfMonth": "Música do mês",
+    "favoriteDecades": "Décadas favoritas",
+    "recap": "Seu resumo"
+  },
+  "dashboard": {
+    "statistics": "Estatísticas das músicas",
+    "statisticsShort": "Estatísticas",
+    "chooseStat": "Escolha uma estatística",
+    "loading": "Carregando estatísticas…",
+    "loadFailed": "Não foi possível carregar os dados.",
+    "collapseSidebar": "Recolher barra lateral",
+    "expandSidebar": "Expandir barra lateral",
+    "toggleSidebar": "Alternar barra lateral",
+    "previousStat": "Estatística anterior",
+    "nextStat": "Próxima estatística",
+    "autoplay": "Reprodução automática",
+    "startAutoplay": "Iniciar reprodução automática",
+    "stopAutoplay": "Parar reprodução automática",
+    "pauseAutoplay": "Pausar reprodução automática",
+    "resumeAutoplay": "Retomar reprodução automática",
+    "exportImage": "Exportar imagem",
+    "music": {
+      "play": "Tocar música",
+      "mute": "Silenciar música",
+      "nowPlaying": "Tocando agora: {title} por {artist}",
+      "volume": "Volume da música"
+    },
+    "aspectRatio": "Proporção do cartão",
+    "cardMode": "Cartão em {mode}",
+    "cardModes": {
+      "portrait": "retrato",
+      "square": "quadrado",
+      "landscape": "paisagem"
+    }
+  },
+  "cards": {
+    "$comment": "Texto dos cartões de estatísticas compartilháveis. A maioria dos rótulos fica sob um número grande.",
+    "hoursListened": "horas de escuta",
+    "minutesListened": "minutos de escuta",
+    "songsPlayed": "músicas ouvidas",
+    "artists": "artistas",
+    "albums": "álbuns",
+    "uniqueSongs": "músicas diferentes",
+    "topGenre": "principal gênero",
+    "daysOfMusic": {
+      "one": "Isso é {count} dia de música!",
+      "other": "Isso é {count} dias de música!"
+    },
+    "topSong": "Música nº 1",
+    "topArtist": "Artista nº 1",
+    "topAlbum": "Álbum nº 1",
+    "plays": {
+      "one": "{count} reprodução",
+      "other": "{count} reproduções"
+    },
+    "playsCompact": {
+      "$comment": "Divide uma linha estreita com um nome e um tempo, como em 536 reproduções · 60,5 h. Abrevie se a palavra for longa.",
+      "one": "{count} reprodução",
+      "other": "{count} reproduções"
+    },
+    "playsWord": {
+      "one": "reprodução",
+      "other": "reproduções"
+    },
+    "tracks": {
+      "one": "{count} faixa",
+      "other": "{count} faixas"
+    },
+    "songCount": {
+      "one": "{count} música",
+      "other": "{count} músicas"
+    },
+    "artistCount": {
+      "one": "{count} artista",
+      "other": "{count} artistas"
+    },
+    "days": {
+      "one": "{count} dia",
+      "other": "{count} dias"
+    },
+    "consecutiveDays": {
+      "one": "dia consecutivo",
+      "other": "dias consecutivos"
+    },
+    "clockSubtitle": "Reproduções por hora do dia",
+    "peak": "Pico",
+    "longestStreak": "Maior sequência",
+    "otherStreaks": "Outras sequências",
+    "dragToReframe": "Arraste para reenquadrar",
+    "lateNightSubtitle": "Músicas que você ouviu entre meia-noite e 5h da manhã",
+    "onRepeatSubtitle": "Músicas que você reproduziu 3 vezes ou mais em um mesmo dia",
+    "columns": {
+      "track": "Faixa",
+      "artist": "Artista",
+      "album": "Álbum",
+      "genre": "Gênero",
+      "plays": "Reproduções",
+      "minutes": "Min",
+      "hours": "Horas",
+      "month": "Mês",
+      "songs": "Músicas",
+      "artists": "Artistas",
+      "days": "Dias",
+      "period": "Período",
+      "date": "Data",
+      "decade": "Década"
+    }
+  },
+  "artist": {
+    "loading": "Carregando artista…",
+    "loadFailed": "Não foi possível carregar este artista.",
+    "views": "Visões do artista",
+    "tabs": {
+      "overview": "Visão geral",
+      "patterns": "Padrões",
+      "activity": "Atividade"
+    },
+    "browseMusic": "Explorar música",
+    "kicker": "Artista",
+    "unknown": "Desconhecido",
+    "noPlays": "Nenhuma reprodução ainda",
+    "firstHeard": {
+      "one": "Primeira vez ouvido em {date} · ouvindo há {count} dia",
+      "other": "Primeira vez ouvido em {date} · ouvindo há {count} dias"
+    },
+    "metrics": {
+      "plays": "Reproduções",
+      "hours": "Horas",
+      "minutes": "Minutos",
+      "uniqueTracks": "Faixas diferentes",
+      "rank": "Posição",
+      "share": "Parcela",
+      "libraryDepth": "Profundidade da biblioteca"
+    },
+    "heatmap": {
+      "title": "Mapa de calor da atividade",
+      "playsInPeriod": {
+        "$comment": "Segue o número de reproduções, exibido em negrito.",
+        "one": "reprodução neste período",
+        "other": "reproduções neste período"
+      },
+      "cell": {
+        "one": "{date}: {count} reprodução",
+        "other": "{date}: {count} reproduções"
+      },
+      "less": "Menos",
+      "more": "Mais"
+    },
+    "topTracks": "Faixas mais ouvidas",
+    "noTracks": "Nenhuma faixa neste período.",
+    "topAlbums": "Álbuns mais ouvidos",
+    "noAlbums": "Nenhum álbum neste período.",
+    "noData": "Nenhum dado neste período.",
+    "listeningClock": "Relógio de escuta",
+    "clockBar": {
+      "one": "{hour}:00 — {count} reprodução",
+      "other": "{hour}:00 — {count} reproduções"
+    },
+    "dayOfWeek": "Dia da semana",
+    "rankTrajectory": "Trajetória de posição",
+    "rankNeedsData": "É preciso ter pelo menos 2 meses de dados para mostrar uma trajetória.",
+    "songOfMonth": "Música do mês",
+    "recent": {
+      "title": "Reproduções recentes",
+      "note": "As últimas 25 reproduções — sem limite ao período selecionado",
+      "empty": "Nenhuma reprodução ainda."
+    },
+    "lifetime": {
+      "title": "Desde sempre",
+      "firstHeard": "Primeira vez ouvido",
+      "lastHeard": "Última vez ouvido",
+      "totalPlays": "Total de reproduções",
+      "uniqueTracks": "Faixas diferentes ouvidas",
+      "libraryTracks": "Faixas da biblioteca"
+    },
+    "ago": {
+      "now": "agora mesmo",
+      "minutes": {
+        "one": "há {count} min",
+        "other": "há {count} min"
+      },
+      "hours": {
+        "one": "há {count} h",
+        "other": "há {count} h"
+      },
+      "days": {
+        "one": "há {count} d",
+        "other": "há {count} d"
+      }
+    }
+  },
+  "library": {
+    "title": "Biblioteca",
+    "kicker": "Sua coleção",
+    "intro": "Tudo o que o Rewind pode ver, incluindo músicas que você nunca ouviu. Adicione as escutas que nunca chegaram ao Navidrome.",
+    "views": "Visões da biblioteca",
+    "breadcrumb": "Trilha de navegação",
+    "kinds": {
+      "artists": {
+        "label": "Artistas",
+        "all": "Todos os artistas",
+        "noMatch": "Nada corresponde a “{query}” em artistas."
+      },
+      "albums": {
+        "label": "Álbuns",
+        "all": "Todos os álbuns",
+        "noMatch": "Nada corresponde a “{query}” em álbuns."
+      },
+      "songs": {
+        "label": "Músicas",
+        "all": "Todas as músicas",
+        "noMatch": "Nada corresponde a “{query}” em músicas."
+      }
+    },
+    "album": "Álbum",
+    "artist": "Artista",
+    "unknownArtist": "Artista desconhecido",
+    "browse": "Explorar {title}",
+    "listeningStats": "Estatísticas de escuta",
+    "listeningStatsFor": "Estatísticas de escuta de {title}",
+    "scrobbleAlbum": "Fazer scrobble do álbum",
+    "scrobbleAlbumNamed": "Fazer scrobble do álbum {title}",
+    "search": {
+      "label": "Pesquisar na sua biblioteca",
+      "placeholder": "Pesquisar artistas, álbuns ou músicas",
+      "clear": "Limpar pesquisa"
+    },
+    "loading": "Carregando biblioteca…",
+    "loadFailed": "Não foi possível carregar a biblioteca. Tente novamente.",
+    "empty": {
+      "title": "Nenhuma música encontrada",
+      "view": "Esta visão está vazia."
+    },
+    "pageRange": "{start}–{end} de",
+    "count": {
+      "songs": {
+        "one": "{count} música",
+        "other": "{count} músicas"
+      },
+      "albums": {
+        "one": "{count} álbum",
+        "other": "{count} álbuns"
+      }
+    },
+    "scrobble": {
+      "addOne": "Adicionar scrobble",
+      "addFor": "Adicionar um scrobble para {title}",
+      "add": {
+        "one": "Adicionar {count} scrobble",
+        "other": "Adicionar {count} scrobbles"
+      },
+      "listenedAt": "Ouvido em",
+      "finishedAt": "Escuta concluída em",
+      "albumHint": "As faixas são distribuídas de trás para frente a partir desse horário, conforme suas durações.",
+      "forwardNote": "Grava no Navidrome e pode repassar aos seus serviços de scrobbling conectados.",
+      "unavailable": "Scrobbles manuais precisam de uma conexão com o Navidrome. Defina NAVIDROME_URL para ativá-los.",
+      "preview": "Pré-visualização",
+      "preparing": "Preparando…",
+      "submitting": "Enviando…",
+      "invalidTime": "Escolha uma data e hora válidas.",
+      "previewFailed": "Não foi possível pré-visualizar os scrobbles.",
+      "outcomeUnknown": "Resultado do envio desconhecido. Verifique o histórico de escuta antes de tentar novamente.",
+      "added": {
+        "one": "{count} scrobble adicionado ao Navidrome.",
+        "other": "{count} scrobbles adicionados ao Navidrome."
+      },
+      "partial": {
+        "one": "{confirmed} de {count} scrobble verificado. Verifique o histórico de escuta antes de tentar novamente; algumas gravações podem ter sido concluídas.",
+        "other": "{confirmed} de {count} scrobbles verificados. Verifique o histórico de escuta antes de tentar novamente; algumas gravações podem ter sido concluídas."
+      },
+      "unverified": "Não foi possível verificar este envio. Verifique o histórico de escuta antes de tentar novamente."
+    }
+  },
+  "errors": {
+    "$comment": "Chaves pelos códigos que o servidor envia em `error`.",
+    "login_disabled": "O servidor está configurado para autenticação por variáveis de ambiente; o login está desativado.",
+    "credentials_required": "O nome de usuário e a senha são obrigatórios.",
+    "navidrome_not_configured": "NAVIDROME_URL não está configurado no servidor.",
+    "invalid_credentials": "Nome de usuário ou senha inválidos.",
+    "user_not_found": "Nenhum usuário do Navidrome encontrado com esse nome.",
+    "library_unavailable": "Não foi possível carregar esta visão da biblioteca.",
+    "invalid_selection": "Selecione uma música ou um álbum.",
+    "selection_unavailable": "Esta seleção não está mais disponível.",
+    "selection_changed": "A seleção mudou. Faça a pré-visualização novamente antes de enviar.",
+    "track_count": "Selecione entre 1 e 1.000 músicas.",
+    "missing_duration": "A duração da faixa está faltando. Faça o scrobble dessa música separadamente, com um horário válido.",
+    "invalid_time": "Escolha uma data e hora válidas.",
+    "time_not_past": "Escolha uma data e hora válidas no passado.",
+    "time_too_early": "A escuta começaria antes de 1970.",
+    "cross_site": "Envios de outro site não são permitidos.",
+    "scrobbling_not_configured": "Configure NAVIDROME_URL para adicionar scrobbles.",
+    "invalid_request_id": "Identificador de envio inválido.",
+    "request_id_used": "Envio já em andamento ou identificador já usado.",
+    "submission_pending": "Aguarde a conclusão do envio atual.",
+    "capacity_reached": "Capacidade de envio atingida. Reinicie o Rewind antes de adicionar mais.",
+    "scrobble_exists": "Já existe um scrobble em um destes horários. Verifique o histórico de escuta antes de adicionar mais."
+  }
+}
