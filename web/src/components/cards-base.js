@@ -4,6 +4,7 @@ import { DOMINANT_COLOR } from '../services/dominant-color.js';
 import { NAVIDROME } from '../services/navidrome.js';
 import { TIME_UNIT } from '../services/time-unit.js';
 import { REWIND_RANGE } from '../shell/rewind-range.js';
+import { SOUNDTRACK } from './dashboard/soundtrack.js';
 import { REWIND_SORT } from '../shell/rewind-sort.js';
 import { STAT_NAVIGATOR } from './dashboard/stat-navigator.js';
 import { STAT_STORE } from './dashboard/stat-store.js';
@@ -20,8 +21,12 @@ export class CardsBase extends SignalElement {
   #navidrome = inject(NAVIDROME);
   #store = inject(STAT_STORE);
   #nav = inject(STAT_NAVIGATOR);
+  #soundtrack = inject(SOUNDTRACK);
   #sort = inject(REWIND_SORT);
   #unit = inject(TIME_UNIT);
+
+  currentSong = this.#soundtrack.song;
+  isPlaying = this.#soundtrack.playing;
 
   selectedStat = this.#nav.current;
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
@@ -57,6 +62,13 @@ export class CardsBase extends SignalElement {
       /** @returns {ListeningClock} */
       (_, hour) => byHour.get(hour) ?? { hour, plays: 0, total_minutes: 0 },
     );
+  });
+
+  peakHour = computed(() => {
+    const list = this.listeningClock.value;
+    const first = list[0];
+    if (first === undefined) return null;
+    return list.reduce((best, h) => (h.plays > best.plays ? h : best), first);
   });
 
   /** True while ranked lists order by listening time instead of plays. */
@@ -98,6 +110,16 @@ export class CardsBase extends SignalElement {
       default: return undefined;
     }
   });
+
+  /** @param {string | undefined} id */
+  isPlayingSong(id) {
+    return this.isPlaying.value && id !== undefined && this.currentSong.value?.id === id;
+  }
+
+  /** @param {string | undefined} albumId */
+  isPlayingAlbum(albumId) {
+    return this.isPlaying.value && albumId !== undefined && this.currentSong.value?.album_id === albumId;
+  }
 
   /** The first row of each ranked list, which the cards show larger. */
   get topSong() {
