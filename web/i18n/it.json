@@ -30,6 +30,11 @@
   "locale": {
     "label": "Lingua"
   },
+  "timeUnit": {
+    "label": "Unità di tempo",
+    "hours": "Ore",
+    "minutes": "Minuti"
+  },
   "links": {
     "donate": "Dona"
   },
@@ -245,6 +250,7 @@
     "metrics": {
       "plays": "Ascolti",
       "hours": "Ore",
+      "minutes": "Minuti",
       "uniqueTracks": "Brani diversi",
       "rank": "Posizione",
       "share": "Quota",

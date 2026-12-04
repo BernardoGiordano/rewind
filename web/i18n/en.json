@@ -30,6 +30,11 @@
   "locale": {
     "label": "Language"
   },
+  "timeUnit": {
+    "label": "Time unit",
+    "hours": "Hours",
+    "minutes": "Minutes"
+  },
   "links": {
     "donate": "Donate"
   },
@@ -247,6 +252,7 @@
     "metrics": {
       "plays": "Plays",
       "hours": "Hours",
+      "minutes": "Minutes",
       "uniqueTracks": "Unique tracks",
       "rank": "Rank",
       "share": "Share",

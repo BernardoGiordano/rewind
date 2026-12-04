@@ -2,6 +2,7 @@ import { computed, inject, locale, num, signal, SignalElement, t } from '@srljs/
 
 import { DOMINANT_COLOR } from '../services/dominant-color.js';
 import { NAVIDROME } from '../services/navidrome.js';
+import { TIME_UNIT } from '../services/time-unit.js';
 import { REWIND_RANGE } from '../shell/rewind-range.js';
 import { SOUNDTRACK } from './dashboard/soundtrack.js';
 import { REWIND_SORT } from '../shell/rewind-sort.js';
@@ -22,6 +23,7 @@ export class CardsBase extends SignalElement {
   #nav = inject(STAT_NAVIGATOR);
   #soundtrack = inject(SOUNDTRACK);
   #sort = inject(REWIND_SORT);
+  #unit = inject(TIME_UNIT);
 
   currentSong = this.#soundtrack.song;
   isPlaying = this.#soundtrack.playing;
@@ -58,7 +60,7 @@ export class CardsBase extends SignalElement {
     return Array.from(
       { length: 24 },
       /** @returns {ListeningClock} */
-      (_, hour) => byHour.get(hour) ?? { hour, plays: 0, total_hours: 0 },
+      (_, hour) => byHour.get(hour) ?? { hour, plays: 0, total_minutes: 0 },
     );
   });
 
@@ -72,12 +74,22 @@ export class CardsBase extends SignalElement {
   /** True while ranked lists order by listening time instead of plays. */
   byTime = computed(() => this.#sort.current.value === 'time');
 
+  /** The caption under a total listening time, in the chosen unit. */
+  listenedKey = computed(() =>
+    this.#unit.unit.value === 'hours' ? 'cards.hoursListened' : 'cards.minutesListened',
+  );
+
+  /** The header of a table's time column, in the chosen unit. */
+  timeColumnKey = computed(() =>
+    this.#unit.unit.value === 'hours' ? 'cards.columns.hours' : 'cards.columns.minutes',
+  );
+
   /** Genre and decade bars measure the figure their list ranks by. */
   maxGenreValue = computed(() =>
-    Math.max(...this.topGenres.value.map((g) => this.rankValue(g.plays, g.total_hours)), 0),
+    Math.max(...this.topGenres.value.map((g) => this.rankValue(g.plays, g.total_minutes)), 0),
   );
   maxDecadeValue = computed(() =>
-    Math.max(...this.favoriteDecades.value.map((d) => this.rankValue(d.total_plays, d.total_hours)), 0),
+    Math.max(...this.favoriteDecades.value.map((d) => this.rankValue(d.total_plays, d.total_minutes)), 0),
   );
   maxClockPlays = computed(() => Math.max(...this.listeningClock.value.map((c) => c.plays), 1));
   maxDayPlays = computed(() => Math.max(...this.dayOfWeek.value.map((d) => d.plays), 1));
@@ -174,21 +186,19 @@ export class CardsBase extends SignalElement {
   /**
    * The header of a table's last column, which holds {@link lead}.
    *
-   * @param {string} timeKey The message naming the time column, minutes or hours.
    * @returns {string}
    */
-  leadHeader(timeKey) {
-    return t(this.byTime.value ? timeKey : 'cards.columns.plays');
+  leadHeader() {
+    return t(this.byTime.value ? this.timeColumnKey.value : 'cards.columns.plays');
   }
 
   /**
    * The header of the column before it, which holds {@link trail}.
    *
-   * @param {string} timeKey The message naming the time column, minutes or hours.
    * @returns {string}
    */
-  trailHeader(timeKey) {
-    return t(this.byTime.value ? 'cards.columns.plays' : timeKey);
+  trailHeader() {
+    return t(this.byTime.value ? 'cards.columns.plays' : this.timeColumnKey.value);
   }
 
   /**

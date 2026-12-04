@@ -1,5 +1,6 @@
-import { locale, num, registerTemplateGlobals, t } from '@srljs/core';
+import { inject, locale, num, registerTemplateGlobals, t } from '@srljs/core';
 
+import { TIME_UNIT } from './services/time-unit.js';
 import { formatDayName, formatYearMonthWithYear, padHour } from './utils/format.js';
 
 export { padHour };
@@ -44,27 +45,27 @@ export function percent(value, minFraction, maxFraction) {
 }
 
 /**
- * A duration in minutes with its unit, such as `12.5m`.
+ * A listening time in the chosen unit, without the unit, such as `3.2` or `192`.
+ * Hours keep one decimal and minutes are whole.
  *
- * @param {number} value
- * @param {number} [minFraction]
- * @param {number} [maxFraction]
+ * @param {number} minutes
  * @returns {string}
  */
-export function minutes(value, minFraction = 1, maxFraction = 1) {
-  return t('units.minutes', { value: decimal(value, minFraction, maxFraction) });
+export function durationValue(minutes) {
+  return inject(TIME_UNIT).unit.value === 'hours'
+    ? decimal(minutes / 60, 1, 1)
+    : decimal(minutes, 0, 0);
 }
 
 /**
- * A duration in hours with its unit, such as `3.2h`.
+ * A listening time in the chosen unit, with the unit, such as `3.2h` or `192m`.
  *
- * @param {number} value
- * @param {number} [minFraction]
- * @param {number} [maxFraction]
+ * @param {number} minutes
  * @returns {string}
  */
-export function hours(value, minFraction = 1, maxFraction = 1) {
-  return t('units.hours', { value: decimal(value, minFraction, maxFraction) });
+export function duration(minutes) {
+  const unit = inject(TIME_UNIT).unit.value === 'hours' ? 'units.hours' : 'units.minutes';
+  return t(unit, { value: durationValue(minutes) });
 }
 
 /**
@@ -109,15 +110,16 @@ export function weekdayShort(name) {
 
 /**
  * Helpers every template can name. Templates pipe a value through a formatter, so
- * `{{ song.total_minutes | minutes:0:1 }}` calls `minutes(song.total_minutes, 0, 1)`.
- * srl registers `t`, `num` and `dt` itself. Each reads `locale`, so a template that uses
- * one renders again when the language changes.
+ * `{{ song.total_minutes | duration }}` calls `duration(song.total_minutes)`, and each
+ * `:` adds an argument. srl registers `t`, `num` and `dt` itself. Each reads `locale`,
+ * and the durations also read the time unit, so a template that uses one renders again
+ * when either changes.
  */
 registerTemplateGlobals({
   decimal,
   percent,
-  minutes,
-  hours,
+  duration,
+  durationValue,
   decade,
   monthYear,
   weekday,
