@@ -2,6 +2,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import Database from 'better-sqlite3';
 import { soundtrackFor } from '../server/soundtrack.ts';
+import { useTimezone } from './timezone.js';
+
+// The fixture's hours and days read in UTC.
+useTimezone('UTC');
 
 const YEAR_2025 = {
   startTs: Date.UTC(2025, 0, 1) / 1000,

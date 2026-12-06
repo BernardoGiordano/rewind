@@ -1,7 +1,6 @@
 import type { Database } from 'better-sqlite3';
+import type { Range } from './range.ts';
 import { DEFAULT_SORT, rankBy, type Sort } from './sort.ts';
-
-type Range = { startTs: number; endTs: number } | null;
 
 /** A song the recap plays. `duration` is in seconds. */
 export type SoundtrackSong = {
@@ -16,10 +15,10 @@ export type Soundtrack = Partial<Record<string, SoundtrackSong>>;
 
 const SONG_COLUMNS = 'mf.id, mf.title, mf.artist, mf.album_id, mf.duration';
 
-const HOUR = `CAST(strftime('%H', s.submission_time, 'unixepoch') AS INTEGER)`;
-const MONTH = `strftime('%Y-%m', s.submission_time, 'unixepoch')`;
-const WEEKDAY = `strftime('%w', s.submission_time, 'unixepoch')`;
-const DAY = `date(s.submission_time, 'unixepoch')`;
+const HOUR = `CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER)`;
+const MONTH = `strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime')`;
+const WEEKDAY = `strftime('%w', s.submission_time, 'unixepoch', 'localtime')`;
+const DAY = `date(s.submission_time, 'unixepoch', 'localtime')`;
 const GENRE = `g.value->>'$.value'`;
 
 /**

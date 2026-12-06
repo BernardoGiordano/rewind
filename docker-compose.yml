@@ -10,5 +10,6 @@ services:
       - NAVIDROME_URL=${NAVIDROME_URL}
       - SESSION_SECRET=${SESSION_SECRET:-changeme}
       - DB_PATH=/data/navidrome.db
+      - TZ=${TZ:-UTC}
     volumes:
       - ${NAVIDROME_BASE_PATH}/navidrome:/data:ro
