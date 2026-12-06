@@ -185,7 +185,7 @@ describe('rangeLabel', () => {
     expect(customRangeLabel('2026-09-07', '2026-09-14', ptBR, today)).toBe('Última semana');
     expect(customRangeLabel('2024-03-01', '2024-03-31', ptBR, today)).toBe('Março de 2024');
     expect(customRangeLabel('2024-03-02', '2024-03-20', ptBR, today)).toBe(
-      '2 de mar. – 20 de mar. 2024',
+      '2 de mar. – 20 de mar. de 2024',
     );
     expect(customRangeLabel('2024-12-20', '2025-01-10', ptBR, today)).toBe(
       '20 de dez. de 2024 – 10 de jan. de 2025',

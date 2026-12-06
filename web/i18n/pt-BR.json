@@ -1,5 +1,5 @@
 {
-  "$comment": "Chaves que terminam em one/other são formas de plural, escolhidas de acordo com o valor passado em {count}. Em português, «one» cobre 0 e 1. Os números nos parâmetros são formatados para o idioma.",
+  "$comment": "Chaves que terminam em one/other são formas de plural, escolhidas de acordo com o valor passado em {count}. Em português, “one” cobre 0 e 1. Os números nos parâmetros são formatados para o idioma.",
   "common": {
     "back": "Voltar",
     "retry": "Tentar novamente",
@@ -16,8 +16,8 @@
   },
   "account": {
     "title": "Conta",
-    "label": "Conta, sessão iniciada como {username}",
-    "signedInAs": "Sessão iniciada como",
+    "label": "Conta, conectado como {username}",
+    "signedInAs": "Conectado como",
     "signOut": "Sair",
     "envSession": "Este servidor inicia a sessão a partir da própria configuração, então não há sessão para encerrar."
   },
@@ -56,11 +56,11 @@
     "lastWeek": "Última semana",
     "lastMonth": "Último mês",
     "span": "{from} – {to}",
-    "spanInYear": "{from} – {to} {year}",
+    "spanInYear": "{from} – {to} de {year}",
     "short": {
       "$comment": "Cabe em uma barra de 48 px sob um ícone. Mantenha com cerca de seis caracteres no máximo.",
       "allTime": "Tudo",
-      "custom": "Personal"
+      "custom": "Pers."
     },
     "preset": {
       "allTime": "Desde sempre",
@@ -80,10 +80,10 @@
     "plays": "Reproduções",
     "time": "Tempo de escuta",
     "playsHint": "Mais reproduzidas primeiro",
-    "timeHint": "Mais ouvidas primeiro",
+    "timeHint": "Maior tempo de escuta primeiro",
     "short": {
       "$comment": "Cabe em uma barra de 48 px sob um ícone. Mantenha com cerca de seis caracteres no máximo.",
-      "plays": "Reproduz",
+      "plays": "Reprod.",
       "time": "Tempo"
     }
   },
@@ -139,11 +139,11 @@
     "toggleSidebar": "Alternar barra lateral",
     "previousStat": "Estatística anterior",
     "nextStat": "Próxima estatística",
-    "autoplay": "Reprodução automática",
-    "startAutoplay": "Iniciar reprodução automática",
-    "stopAutoplay": "Parar reprodução automática",
-    "pauseAutoplay": "Pausar reprodução automática",
-    "resumeAutoplay": "Retomar reprodução automática",
+    "autoplay": "Avanço automático",
+    "startAutoplay": "Iniciar avanço automático",
+    "stopAutoplay": "Parar avanço automático",
+    "pauseAutoplay": "Pausar avanço automático",
+    "resumeAutoplay": "Retomar avanço automático",
     "exportImage": "Exportar imagem",
     "music": {
       "play": "Tocar música",
@@ -152,7 +152,7 @@
       "volume": "Volume da música"
     },
     "aspectRatio": "Proporção do cartão",
-    "cardMode": "Cartão em {mode}",
+    "cardMode": "Cartão no formato {mode}",
     "cardModes": {
       "portrait": "retrato",
       "square": "quadrado",
@@ -169,8 +169,8 @@
     "uniqueSongs": "músicas diferentes",
     "topGenre": "principal gênero",
     "daysOfMusic": {
-      "one": "Isso é {count} dia de música!",
-      "other": "Isso é {count} dias de música!"
+      "one": "É {count} dia de música!",
+      "other": "São {count} dias de música!"
     },
     "topSong": "Música nº 1",
     "topArtist": "Artista nº 1",
@@ -181,8 +181,8 @@
     },
     "playsCompact": {
       "$comment": "Divide uma linha estreita com um nome e um tempo, como em 536 reproduções · 60,5 h. Abrevie se a palavra for longa.",
-      "one": "{count} reprodução",
-      "other": "{count} reproduções"
+      "one": "{count} reprod.",
+      "other": "{count} reprod."
     },
     "playsWord": {
       "one": "reprodução",
@@ -246,8 +246,8 @@
     "unknown": "Desconhecido",
     "noPlays": "Nenhuma reprodução ainda",
     "firstHeard": {
-      "one": "Primeira vez ouvido em {date} · ouvindo há {count} dia",
-      "other": "Primeira vez ouvido em {date} · ouvindo há {count} dias"
+      "one": "Primeira escuta em {date} · há {count} dia",
+      "other": "Primeira escuta em {date} · há {count} dias"
     },
     "metrics": {
       "plays": "Reproduções",
@@ -255,7 +255,7 @@
       "minutes": "Minutos",
       "uniqueTracks": "Faixas diferentes",
       "rank": "Posição",
-      "share": "Parcela",
+      "share": "Porcentagem",
       "libraryDepth": "Profundidade da biblioteca"
     },
     "heatmap": {
@@ -287,14 +287,14 @@
     "rankNeedsData": "É preciso ter pelo menos 2 meses de dados para mostrar uma trajetória.",
     "songOfMonth": "Música do mês",
     "recent": {
-      "title": "Reproduções recentes",
+      "title": "Scrobbles recentes",
       "note": "As últimas 25 reproduções — sem limite ao período selecionado",
-      "empty": "Nenhuma reprodução ainda."
+      "empty": "Nenhum scrobble ainda."
     },
     "lifetime": {
       "title": "Desde sempre",
-      "firstHeard": "Primeira vez ouvido",
-      "lastHeard": "Última vez ouvido",
+      "firstHeard": "Primeira escuta",
+      "lastHeard": "Última escuta",
       "totalPlays": "Total de reproduções",
       "uniqueTracks": "Faixas diferentes ouvidas",
       "libraryTracks": "Faixas da biblioteca"
