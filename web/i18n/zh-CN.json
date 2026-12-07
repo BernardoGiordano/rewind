@@ -39,14 +39,14 @@
     "donate": "捐赠"
   },
   "byline": {
-    "$comment": "与爱心图标及作者姓名连读：用心制作 ♥ 作者：Bernardo Giordano。",
-    "madeWith": "用心制作",
-    "by": "作者："
+    "$comment": "与爱心图标及作者姓名连读：用 ♥ 制作，作者 Bernardo Giordano。",
+    "madeWith": "用",
+    "by": "制作，作者"
   },
   "units": {
     "minutes": "{value} 分钟",
     "hours": "{value} 小时",
-    "decade": "{decade} 年代"
+    "decade": "{decade}"
   },
   "range": {
     "title": "听歌时间范围",
@@ -55,8 +55,8 @@
     "allTime": "全部时间",
     "lastWeek": "最近一周",
     "lastMonth": "上个月",
-    "span": "{from} 至 {to}",
-    "spanInYear": "{year} 年 {from} 至 {to}",
+    "span": "{from}至{to}",
+    "spanInYear": "{year}年{from}至{to}",
     "short": {
       "$comment": "显示在图标下方宽 48 px 的侧栏中，请控制在约六个字符以内。",
       "allTime": "全部",
@@ -357,7 +357,7 @@
       "title": "未找到音乐",
       "view": "暂无内容。"
     },
-    "pageRange": "第 {start} 至 {end} 项，总数：",
+    "pageRange": "第 {start} 至 {end} 项，共",
     "count": {
       "songs": {
         "one": "{count} 首歌曲",
