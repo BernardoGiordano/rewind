@@ -1,4 +1,4 @@
 {
   "$schema": "../node_modules/@srljs/core/lib/core/remotes/app.manifest.schema.json",
-  "i18n": { "supportedLocales": ["en", "it", "es", "fr", "pt-BR"], "bundles": ["/i18n/{locale}.json"] }
+  "i18n": { "supportedLocales": ["en", "it", "es", "fr", "pt-BR", "zh-CN"], "bundles": ["/i18n/{locale}.json"] }
 }

@@ -1,0 +1,424 @@
+{
+  "$comment": "以 one/other 结尾的键表示单复数形式，根据传入的 {count} 值选择。简体中文统一使用 other 形式，占位符中的数字会按当前语言格式化。",
+  "common": {
+    "back": "返回",
+    "retry": "重试",
+    "close": "关闭",
+    "cancel": "取消",
+    "previous": "上一页",
+    "next": "下一页"
+  },
+  "nav": {
+    "sections": "栏目",
+    "library": "音乐库",
+    "analytics": "统计分析",
+    "openMenu": "打开选项菜单"
+  },
+  "account": {
+    "title": "账户",
+    "label": "账户，当前登录用户为 {username}",
+    "signedInAs": "当前登录用户",
+    "signOut": "退出登录",
+    "envSession": "服务器已配置为自动登录，因此没有可结束的会话。"
+  },
+  "theme": {
+    "label": "主题",
+    "light": "浅色",
+    "dark": "深色",
+    "black": "纯黑"
+  },
+  "locale": {
+    "label": "语言"
+  },
+  "timeUnit": {
+    "label": "时间单位",
+    "hours": "小时",
+    "minutes": "分钟"
+  },
+  "links": {
+    "donate": "捐赠"
+  },
+  "byline": {
+    "$comment": "与爱心图标及作者姓名连读：用心制作 ♥ 作者：Bernardo Giordano。",
+    "madeWith": "用心制作",
+    "by": "作者："
+  },
+  "units": {
+    "minutes": "{value} 分钟",
+    "hours": "{value} 小时",
+    "decade": "{decade} 年代"
+  },
+  "range": {
+    "title": "听歌时间范围",
+    "titled": "听歌时间范围 · {label}",
+    "change": "更改听歌时间范围，当前为 {label}",
+    "allTime": "全部时间",
+    "lastWeek": "最近一周",
+    "lastMonth": "上个月",
+    "span": "{from} 至 {to}",
+    "spanInYear": "{year} 年 {from} 至 {to}",
+    "short": {
+      "$comment": "显示在图标下方宽 48 px 的侧栏中，请控制在约六个字符以内。",
+      "allTime": "全部",
+      "custom": "自定义"
+    },
+    "preset": {
+      "allTime": "全部时间",
+      "lastWeek": "最近一周",
+      "last30Days": "最近 30 天",
+      "lastMonth": "上个月"
+    },
+    "quickPicks": "快捷选择",
+    "years": "年份",
+    "custom": "自定义时间范围"
+  },
+  "sort": {
+    "$comment": "排行榜的排序方式：按播放次数或听歌时长排序。",
+    "title": "排序依据",
+    "titled": "排序依据 · {label}",
+    "change": "更改排序，当前按{label}排序",
+    "plays": "播放次数",
+    "time": "听歌时长",
+    "playsHint": "按播放次数从多到少排序",
+    "timeHint": "按听歌时长从长到短排序",
+    "short": {
+      "$comment": "显示在图标下方宽 48 px 的侧栏中，请控制在约六个字符以内。",
+      "plays": "次数",
+      "time": "时长"
+    }
+  },
+  "datePicker": {
+    "previousYear": "上一年",
+    "previousMonth": "上个月",
+    "nextMonth": "下个月",
+    "nextYear": "下一年",
+    "from": "开始日期",
+    "to": "结束日期",
+    "pickDay": "选择日期",
+    "reset": "重置",
+    "apply": "应用时间范围"
+  },
+  "login": {
+    "title": "登录",
+    "intro": "使用你的 Navidrome 用户名和密码登录。",
+    "username": "用户名",
+    "usernamePlaceholder": "用户名",
+    "password": "密码",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "submit": "登录",
+    "submitting": "正在登录……",
+    "credentialsNote": "登录凭据将发送到你的 Navidrome 服务器进行验证。",
+    "missingCredentials": "请输入用户名和密码。",
+    "failed": "登录失败。"
+  },
+  "stats": {
+    "summary": "你的年度音乐回顾",
+    "topSongs": "最常听的歌曲",
+    "topArtists": "最常听的艺人",
+    "topAlbums": "最常听的专辑",
+    "topGenres": "最常听的流派",
+    "listeningClock": "听歌时段分布",
+    "monthlyTrends": "月度趋势",
+    "dayOfWeek": "一周听歌分布",
+    "streak": "连续听歌",
+    "lateNight": "深夜听歌",
+    "onRepeat": "反复播放",
+    "songOfMonth": "每月榜首歌曲",
+    "favoriteDecades": "偏爱的年代",
+    "recap": "你的音乐回顾"
+  },
+  "dashboard": {
+    "statistics": "听歌统计",
+    "statisticsShort": "统计",
+    "chooseStat": "选择统计项",
+    "loading": "正在加载统计数据……",
+    "loadFailed": "数据加载失败。",
+    "collapseSidebar": "收起侧栏",
+    "expandSidebar": "展开侧栏",
+    "toggleSidebar": "显示或隐藏侧栏",
+    "previousStat": "上一个统计项",
+    "nextStat": "下一个统计项",
+    "autoplay": "自动轮播",
+    "startAutoplay": "开始自动轮播",
+    "stopAutoplay": "停止自动轮播",
+    "pauseAutoplay": "暂停自动轮播",
+    "resumeAutoplay": "继续自动轮播",
+    "exportImage": "导出图片",
+    "music": {
+      "play": "播放音乐",
+      "mute": "静音",
+      "nowPlaying": "正在播放：{title}，艺人：{artist}",
+      "volume": "音乐音量"
+    },
+    "aspectRatio": "卡片宽高比",
+    "cardMode": "{mode}卡片",
+    "cardModes": {
+      "portrait": "竖版",
+      "square": "方形",
+      "landscape": "横版"
+    }
+  },
+  "cards": {
+    "$comment": "可分享的统计卡片上的文字。大多数标签显示在大号数字下方。",
+    "hoursListened": "听歌时长（小时）",
+    "minutesListened": "听歌时长（分钟）",
+    "songsPlayed": "播放次数",
+    "artists": "艺人数",
+    "albums": "专辑数",
+    "uniqueSongs": "不同歌曲数",
+    "topGenre": "最常听的流派",
+    "daysOfMusic": {
+      "one": "相当于听了 {count} 天的音乐！",
+      "other": "相当于听了 {count} 天的音乐！"
+    },
+    "topSong": "榜首歌曲",
+    "topArtist": "榜首艺人",
+    "topAlbum": "榜首专辑",
+    "plays": {
+      "one": "播放 {count} 次",
+      "other": "播放 {count} 次"
+    },
+    "playsCompact": {
+      "$comment": "与名称和时长共用一行，空间有限，例如：536 次 · 60.5 小时。用词较长时请缩写。",
+      "one": "{count} 次",
+      "other": "{count} 次"
+    },
+    "playsWord": {
+      "one": "播放次数",
+      "other": "播放次数"
+    },
+    "tracks": {
+      "one": "{count} 首歌曲",
+      "other": "{count} 首歌曲"
+    },
+    "songCount": {
+      "one": "{count} 首歌曲",
+      "other": "{count} 首歌曲"
+    },
+    "artistCount": {
+      "one": "{count} 位艺人",
+      "other": "{count} 位艺人"
+    },
+    "days": {
+      "one": "{count} 天",
+      "other": "{count} 天"
+    },
+    "consecutiveDays": {
+      "one": "连续听歌天数",
+      "other": "连续听歌天数"
+    },
+    "clockSubtitle": "按小时统计的播放次数",
+    "peak": "高峰时段",
+    "longestStreak": "最长连续听歌天数",
+    "otherStreaks": "其他连续听歌记录",
+    "dragToReframe": "拖动调整构图",
+    "lateNightSubtitle": "午夜至凌晨 5 点之间听过的歌曲",
+    "onRepeatSubtitle": "单日播放至少 3 次的歌曲",
+    "columns": {
+      "track": "歌曲",
+      "artist": "艺人",
+      "album": "专辑",
+      "genre": "流派",
+      "plays": "播放次数",
+      "minutes": "分钟",
+      "hours": "小时",
+      "month": "月份",
+      "songs": "歌曲",
+      "artists": "艺人",
+      "days": "天数",
+      "period": "时间范围",
+      "date": "日期",
+      "decade": "年代"
+    }
+  },
+  "artist": {
+    "loading": "正在加载艺人信息……",
+    "loadFailed": "无法加载此艺人的信息。",
+    "views": "艺人视图",
+    "tabs": {
+      "overview": "概览",
+      "patterns": "听歌习惯",
+      "activity": "听歌记录"
+    },
+    "browseMusic": "浏览音乐",
+    "kicker": "艺人",
+    "unknown": "未知",
+    "noPlays": "暂无播放记录",
+    "firstHeard": {
+      "one": "首次聆听于 {date}，已听了 {count} 天",
+      "other": "首次聆听于 {date}，已听了 {count} 天"
+    },
+    "metrics": {
+      "plays": "播放次数",
+      "hours": "小时",
+      "minutes": "分钟",
+      "uniqueTracks": "不同歌曲数",
+      "rank": "排名",
+      "share": "播放次数占比",
+      "libraryDepth": "已听歌曲占比"
+    },
+    "heatmap": {
+      "title": "听歌热力图",
+      "playsInPeriod": {
+        "$comment": "接在以粗体显示的播放次数后面。",
+        "one": "次播放（所选时间范围内）",
+        "other": "次播放（所选时间范围内）"
+      },
+      "cell": {
+        "one": "{date}：播放 {count} 次",
+        "other": "{date}：播放 {count} 次"
+      },
+      "less": "少",
+      "more": "多"
+    },
+    "topTracks": "最常听的歌曲",
+    "noTracks": "此时间范围内暂无歌曲播放记录。",
+    "topAlbums": "最常听的专辑",
+    "noAlbums": "此时间范围内暂无专辑播放记录。",
+    "noData": "此时间范围内暂无数据。",
+    "listeningClock": "听歌时段分布",
+    "clockBar": {
+      "one": "{hour}:00，播放 {count} 次",
+      "other": "{hour}:00，播放 {count} 次"
+    },
+    "dayOfWeek": "一周听歌分布",
+    "rankTrajectory": "排名变化",
+    "rankNeedsData": "至少需要 2 个月的数据才能显示排名变化。",
+    "songOfMonth": "每月榜首歌曲",
+    "recent": {
+      "title": "最近播放记录",
+      "note": "最近 25 条播放记录，不受所选时间范围限制",
+      "empty": "暂无播放记录。"
+    },
+    "lifetime": {
+      "title": "累计统计",
+      "firstHeard": "首次聆听",
+      "lastHeard": "最近聆听",
+      "totalPlays": "总播放次数",
+      "uniqueTracks": "听过的不同歌曲数",
+      "libraryTracks": "音乐库歌曲数"
+    },
+    "ago": {
+      "now": "刚刚",
+      "minutes": {
+        "one": "{count} 分钟前",
+        "other": "{count} 分钟前"
+      },
+      "hours": {
+        "one": "{count} 小时前",
+        "other": "{count} 小时前"
+      },
+      "days": {
+        "one": "{count} 天前",
+        "other": "{count} 天前"
+      }
+    }
+  },
+  "library": {
+    "title": "音乐库",
+    "kicker": "你的音乐收藏",
+    "intro": "浏览 Rewind 可访问的所有音乐，包括从未播放过的歌曲。补录 Navidrome 中缺失的播放记录。",
+    "views": "音乐库视图",
+    "breadcrumb": "导航路径",
+    "kinds": {
+      "artists": {
+        "label": "艺人",
+        "all": "全部艺人",
+        "noMatch": "未找到与“{query}”匹配的艺人。"
+      },
+      "albums": {
+        "label": "专辑",
+        "all": "全部专辑",
+        "noMatch": "未找到与“{query}”匹配的专辑。"
+      },
+      "songs": {
+        "label": "歌曲",
+        "all": "全部歌曲",
+        "noMatch": "未找到与“{query}”匹配的歌曲。"
+      }
+    },
+    "album": "专辑",
+    "artist": "艺人",
+    "unknownArtist": "未知艺人",
+    "browse": "浏览 {title}",
+    "listeningStats": "听歌统计",
+    "listeningStatsFor": "{title} 的听歌统计",
+    "scrobbleAlbum": "添加专辑播放记录",
+    "scrobbleAlbumNamed": "添加专辑 {title} 的播放记录",
+    "search": {
+      "label": "搜索音乐库",
+      "placeholder": "搜索艺人、专辑或歌曲",
+      "clear": "清除搜索"
+    },
+    "loading": "正在加载音乐库……",
+    "loadFailed": "无法加载音乐库，请重试。",
+    "empty": {
+      "title": "未找到音乐",
+      "view": "暂无内容。"
+    },
+    "pageRange": "第 {start} 至 {end} 项，总数：",
+    "count": {
+      "songs": {
+        "one": "{count} 首歌曲",
+        "other": "{count} 首歌曲"
+      },
+      "albums": {
+        "one": "{count} 张专辑",
+        "other": "{count} 张专辑"
+      }
+    },
+    "scrobble": {
+      "addOne": "添加播放记录",
+      "addFor": "为 {title} 添加播放记录",
+      "add": {
+        "one": "添加 {count} 条播放记录",
+        "other": "添加 {count} 条播放记录"
+      },
+      "listenedAt": "播放时间",
+      "finishedAt": "播放结束时间",
+      "albumHint": "以此为结束时间，根据每首歌曲的时长倒推播放时间。",
+      "forwardNote": "记录将写入 Navidrome，并可能转发到你已连接的播放记录服务。",
+      "unavailable": "手动添加播放记录需要连接 Navidrome。请设置 NAVIDROME_URL 以启用此功能。",
+      "preview": "预览",
+      "preparing": "正在准备……",
+      "submitting": "正在提交……",
+      "invalidTime": "请选择有效的日期和时间。",
+      "previewFailed": "无法预览播放记录。",
+      "outcomeUnknown": "提交结果未知，请查看播放历史后再重试。",
+      "added": {
+        "one": "已向 Navidrome 添加 {count} 条播放记录。",
+        "other": "已向 Navidrome 添加 {count} 条播放记录。"
+      },
+      "partial": {
+        "one": "共 {count} 条播放记录，已确认写入 {confirmed} 条。其余记录也可能已成功写入，请查看播放历史后再重试。",
+        "other": "共 {count} 条播放记录，已确认写入 {confirmed} 条。其余记录也可能已成功写入，请查看播放历史后再重试。"
+      },
+      "unverified": "无法确认此次提交的结果，请查看播放历史后再重试。"
+    }
+  },
+  "errors": {
+    "$comment": "键名对应服务器在 `error` 中发送的代码。",
+    "login_disabled": "服务器已配置为通过环境变量进行身份验证，登录功能已禁用。",
+    "credentials_required": "请输入用户名和密码。",
+    "navidrome_not_configured": "服务器未配置 NAVIDROME_URL。",
+    "invalid_credentials": "用户名或密码错误。",
+    "user_not_found": "未找到使用此用户名的 Navidrome 用户。",
+    "library_unavailable": "无法加载此音乐库视图。",
+    "invalid_selection": "请选择一首歌曲或一张专辑。",
+    "selection_unavailable": "所选内容已不可用。",
+    "selection_changed": "所选内容已更改，请重新预览后再提交。",
+    "track_count": "请选择 1 至 1000 首歌曲。",
+    "missing_duration": "缺少歌曲时长，请使用有效时间戳单独添加这首歌曲的播放记录。",
+    "invalid_time": "请选择有效的日期和时间。",
+    "time_not_past": "请选择早于当前时间的有效日期和时间。",
+    "time_too_early": "播放开始时间不能早于 1970 年。",
+    "cross_site": "不允许跨站提交。",
+    "scrobbling_not_configured": "请配置 NAVIDROME_URL 以添加播放记录。",
+    "invalid_request_id": "提交标识符无效。",
+    "request_id_used": "提交正在进行，或此标识符已被使用。",
+    "submission_pending": "请等待当前提交完成。",
+    "capacity_reached": "提交数量已达上限，请重启 Rewind 后再添加。",
+    "scrobble_exists": "其中至少一个时间点已有播放记录，请查看播放历史后再添加。"
+  }
+}
