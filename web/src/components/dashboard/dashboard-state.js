@@ -55,13 +55,21 @@ export class DashboardState {
     );
     for (const node of fitting) node.setAttribute(FITS_ATTR, '');
 
+    // html2canvas caches at most 100 images and evicts the oldest first, so a list of
+    // 99 covers below the featured one drops the featured cover from the image. Only
+    // the covers that show in the card go to the export.
+    /** @type {Set<Element>} */
+    const hidden = new Set(
+      [...card.querySelectorAll('img')].filter((img) => !overlaps(img, img.closest('.card-scroll') ?? card)),
+    );
+
     let canvas;
     try {
       canvas = await html2canvas(card, {
         scale: 2,
         useCORS: true,
         backgroundColor: null,
-        ignoreElements: (element) => element.classList.contains('export-ignore'),
+        ignoreElements: (element) => element.classList.contains('export-ignore') || hidden.has(element),
         onclone: (doc) => {
           doc.querySelectorAll('.export-show').forEach((node) => {
             if (hasInlineStyle(node)) node.style.opacity = '1';
@@ -91,6 +99,18 @@ export class DashboardState {
  */
 function hasInlineStyle(node) {
   return 'style' in node;
+}
+
+/**
+ * Whether any part of a node shows inside a frame that clips it.
+ *
+ * @param {Element} node
+ * @param {Element} frame
+ */
+function overlaps(node, frame) {
+  const box = node.getBoundingClientRect();
+  const clip = frame.getBoundingClientRect();
+  return box.bottom > clip.top && box.top < clip.bottom && box.right > clip.left && box.left < clip.right;
 }
 
 /** @returns {CardMode} */
