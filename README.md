@@ -44,6 +44,7 @@ Create a `.env` file next to your `docker-compose.yml`:
 NAVIDROME_URL=http://your-navidrome-instance-ip:4533
 NAVIDROME_BASE_PATH=/path/to/your/navidrome/data
 SESSION_SECRET=some-random-secret
+TZ=Europe/Rome
 ```
 
 Then use the following compose file:
@@ -61,6 +62,7 @@ services:
       - NAVIDROME_URL=${NAVIDROME_URL}
       - SESSION_SECRET=${SESSION_SECRET:-changeme}
       - DB_PATH=/data/navidrome.db
+      - TZ=${TZ:-UTC}
     volumes:
       - ${NAVIDROME_BASE_PATH}/navidrome:/data:ro
 ```
@@ -109,6 +111,7 @@ npm test
 | `NAVIDROME_USER` | (Optional) Pin Rewind to a single Navidrome user — see _Authentication_ below |
 | `NAVIDROME_API_KEY` | (Optional) Password / API key for the pinned user above |
 | `SESSION_SECRET` | (Optional) Secret used to sign session cookies. If unset, Rewind generates one and persists it to `.rewind-session-secret` in the working directory. |
+| `TZ` | (Optional) Timezone for the stats, as an IANA name (e.g. `America/New_York`). Ranges start and end at local midnight, and the listening clock, weekdays, months and streaks follow local time. Defaults to the system timezone, which is UTC in the Docker image. |
 
 Cover art fetching requires `NAVIDROME_URL` to be set. If it's not, Rewind will still work; you just won't see album artwork on the cards.
 

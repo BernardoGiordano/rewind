@@ -2,6 +2,7 @@ import type { Database } from 'better-sqlite3';
 import BetterSqlite3 from 'better-sqlite3';
 import express from 'express';
 import { libraryRouter } from './library.ts';
+import { resolveRange, type Range } from './range.ts';
 import { soundtrackFor } from './soundtrack.ts';
 import { parseSort, rankBy, type Sort } from './sort.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -49,44 +50,6 @@ function queryAll<T>(db: Database, sql: string, params: (string | number | null)
 
 function queryOne<T>(db: Database, sql: string, params: (string | number | null)[] = []): T | null {
   return (db.prepare(sql).get(...params) as T) ?? null;
-}
-
-function yearBounds(year: number): { startTs: number; endTs: number } {
-  const startTs = Math.floor(new Date(`${year}-01-01T00:00:00Z`).getTime() / 1000);
-  const endTs = Math.floor(new Date(`${year + 1}-01-01T00:00:00Z`).getTime() / 1000);
-  return { startTs, endTs };
-}
-
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-function customBounds(from: string, to: string): { startTs: number; endTs: number } {
-  if (!ISO_DATE_RE.test(from) || !ISO_DATE_RE.test(to)) {
-    throw new Error('Invalid date format; expected YYYY-MM-DD');
-  }
-  const startTs = Math.floor(new Date(`${from}T00:00:00Z`).getTime() / 1000);
-  const toDate = new Date(`${to}T00:00:00Z`);
-  toDate.setUTCDate(toDate.getUTCDate() + 1);
-  const endTs = Math.floor(toDate.getTime() / 1000);
-  if (!Number.isFinite(startTs) || !Number.isFinite(endTs) || endTs <= startTs) {
-    throw new Error('Invalid date range');
-  }
-  return { startTs, endTs };
-}
-
-type Range = { startTs: number; endTs: number } | null;
-
-function resolveRange(
-  yearParam: string | undefined,
-  fromParam: string | undefined,
-  toParam: string | undefined,
-): Range {
-  if (fromParam && toParam) return customBounds(fromParam, toParam);
-  if (yearParam) {
-    const y = parseInt(yearParam, 10);
-    if (!Number.isFinite(y)) throw new Error('Invalid year');
-    return yearBounds(y);
-  }
-  return null;
 }
 
 // --- Auth context resolution (env transparent mode or session cookie) ---
@@ -566,7 +529,7 @@ app.get('/api/years', (req, res) => {
     const rows = queryAll<{ year: string }>(
       db,
       `
-      SELECT DISTINCT strftime('%Y', submission_time, 'unixepoch') AS year
+      SELECT DISTINCT strftime('%Y', submission_time, 'unixepoch', 'localtime') AS year
       FROM scrobbles
       WHERE user_id = ?
       ORDER BY year DESC
@@ -879,7 +842,7 @@ function getListeningClock(db: Database, uid: string, range: NonNullable<Range>)
   return queryAll(
     db,
     `
-    SELECT CAST(strftime('%H', s.submission_time, 'unixepoch') AS INTEGER) AS hour,
+    SELECT CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) AS hour,
       COUNT(*) AS plays,
       ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
@@ -896,7 +859,7 @@ function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>) 
   return queryAll(
     db,
     `
-    SELECT strftime('%Y-%m', s.submission_time, 'unixepoch') AS month,
+    SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
       COUNT(*) AS plays,
       COUNT(DISTINCT mf.id) AS unique_songs,
       COUNT(DISTINCT mf.artist_id) AS unique_artists,
@@ -916,7 +879,7 @@ function getDayOfWeek(db: Database, uid: string, range: NonNullable<Range>) {
     db,
     `
     SELECT
-      CASE CAST(strftime('%w', s.submission_time, 'unixepoch') AS INTEGER)
+      CASE CAST(strftime('%w', s.submission_time, 'unixepoch', 'localtime') AS INTEGER)
         WHEN 0 THEN 'Sunday' WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday'
         WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday'
         WHEN 6 THEN 'Saturday'
@@ -926,8 +889,8 @@ function getDayOfWeek(db: Database, uid: string, range: NonNullable<Range>) {
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
-    GROUP BY strftime('%w', s.submission_time, 'unixepoch')
-    ORDER BY ((CAST(strftime('%w', s.submission_time, 'unixepoch') AS INTEGER) + 6) % 7) ASC
+    GROUP BY strftime('%w', s.submission_time, 'unixepoch', 'localtime')
+    ORDER BY ((CAST(strftime('%w', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) + 6) % 7) ASC
   `,
     [uid, startTs, endTs],
   );
@@ -939,7 +902,7 @@ function getStreak(db: Database, uid: string, range: NonNullable<Range>) {
     db,
     `
     WITH daily_plays AS (
-      SELECT DISTINCT date(s.submission_time, 'unixepoch') AS play_date
+      SELECT DISTINCT date(s.submission_time, 'unixepoch', 'localtime') AS play_date
       FROM scrobbles s
       WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
     ),
@@ -967,7 +930,7 @@ function getLateNight(db: Database, uid: string, range: NonNullable<Range>, sort
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
-      AND CAST(strftime('%H', s.submission_time, 'unixepoch') AS INTEGER) BETWEEN 0 AND 4
+      AND CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) BETWEEN 0 AND 4
     GROUP BY mf.id ORDER BY ${rankBy(sort)}, mf.id LIMIT 100
   `,
     [uid, startTs, endTs],
@@ -979,7 +942,7 @@ function getOnRepeat(db: Database, uid: string, range: NonNullable<Range>) {
   return queryAll(
     db,
     `
-    SELECT date(s.submission_time, 'unixepoch') AS the_date,
+    SELECT date(s.submission_time, 'unixepoch', 'localtime') AS the_date,
       mf.id AS id, mf.title, mf.artist, mf.artist_id, mf.album_id, COUNT(*) AS plays_that_day
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
@@ -997,12 +960,12 @@ function getSongOfMonth(db: Database, uid: string, range: NonNullable<Range>, so
     db,
     `
     WITH monthly_counts AS (
-      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch') AS month,
+      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
         mf.id AS id, mf.title, mf.artist, COUNT(*) AS plays,
         ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
         mf.album_id, mf.artist_id,
         ROW_NUMBER() OVER (
-          PARTITION BY strftime('%Y-%m', s.submission_time, 'unixepoch')
+          PARTITION BY strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime')
           ORDER BY ${rankBy(sort)}, mf.id
         ) AS rn
       FROM scrobbles s
@@ -1254,7 +1217,7 @@ function getArtistHeatmap(db: Database, uid: string, artistId: string, range: Ra
   return queryAll(
     db,
     `
-    SELECT date(s.submission_time, 'unixepoch') AS day, COUNT(*) AS plays
+    SELECT date(s.submission_time, 'unixepoch', 'localtime') AS day, COUNT(*) AS plays
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
@@ -1304,7 +1267,7 @@ function getArtistClock(db: Database, uid: string, artistId: string, range: Rang
   return queryAll(
     db,
     `
-    SELECT CAST(strftime('%H', s.submission_time, 'unixepoch') AS INTEGER) AS hour,
+    SELECT CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) AS hour,
       COUNT(*) AS plays
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
@@ -1321,7 +1284,7 @@ function getArtistDayOfWeek(db: Database, uid: string, artistId: string, range: 
     db,
     `
     SELECT
-      CASE CAST(strftime('%w', s.submission_time, 'unixepoch') AS INTEGER)
+      CASE CAST(strftime('%w', s.submission_time, 'unixepoch', 'localtime') AS INTEGER)
         WHEN 0 THEN 'Sunday' WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday'
         WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday'
         WHEN 6 THEN 'Saturday'
@@ -1330,8 +1293,8 @@ function getArtistDayOfWeek(db: Database, uid: string, artistId: string, range: 
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
-    GROUP BY strftime('%w', s.submission_time, 'unixepoch')
-    ORDER BY ((CAST(strftime('%w', s.submission_time, 'unixepoch') AS INTEGER) + 6) % 7) ASC
+    GROUP BY strftime('%w', s.submission_time, 'unixepoch', 'localtime')
+    ORDER BY ((CAST(strftime('%w', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) + 6) % 7) ASC
   `,
     [uid, artistId, ...rc.params],
   );
@@ -1343,7 +1306,7 @@ function getArtistRankTrajectory(db: Database, uid: string, artistId: string, ra
     db,
     `
     WITH monthly AS (
-      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch') AS month,
+      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
         mf.artist_id, COUNT(*) AS plays, SUM(mf.duration) AS duration
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
@@ -1367,11 +1330,11 @@ function getArtistSongOfMonth(db: Database, uid: string, artistId: string, range
     db,
     `
     WITH monthly_counts AS (
-      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch') AS month,
+      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
         mf.title, mf.album_id, COUNT(*) AS plays,
         ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
         ROW_NUMBER() OVER (
-          PARTITION BY strftime('%Y-%m', s.submission_time, 'unixepoch')
+          PARTITION BY strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime')
           ORDER BY ${rankBy(sort)}, mf.id
         ) AS rn
       FROM scrobbles s

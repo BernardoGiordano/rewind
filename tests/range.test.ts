@@ -19,6 +19,8 @@ const en = bundleI18n('en');
 const it_ = bundleI18n('it');
 const es = bundleI18n('es');
 const fr = bundleI18n('fr');
+const ptBR = bundleI18n('pt-BR');
+const zhCN = bundleI18n('zh-CN');
 
 const reader = (params: Record<string, string>) => ({
   get: (name: string) => params[name] ?? null,
@@ -177,6 +179,26 @@ describe('rangeLabel', () => {
     expect(customRangeLabel('2024-03-02', '2024-03-20', fr, today)).toBe('2 mars – 20 mars 2024');
     expect(customRangeLabel('2024-12-20', '2025-01-10', fr, today)).toBe(
       '20 déc. 2024 – 10 janv. 2025',
+    );
+  });
+  it('writes the same ranges in Brazilian Portuguese', () => {
+    expect(rangeLabel(ALL_TIME, ptBR)).toBe('Desde sempre');
+    expect(customRangeLabel('2026-09-07', '2026-09-14', ptBR, today)).toBe('Última semana');
+    expect(customRangeLabel('2024-03-01', '2024-03-31', ptBR, today)).toBe('Março de 2024');
+    expect(customRangeLabel('2024-03-02', '2024-03-20', ptBR, today)).toBe(
+      '2 de mar. – 20 de mar. de 2024',
+    );
+    expect(customRangeLabel('2024-12-20', '2025-01-10', ptBR, today)).toBe(
+      '20 de dez. de 2024 – 10 de jan. de 2025',
+    );
+  });
+  it('writes the same ranges in Simplified Chinese', () => {
+    expect(rangeLabel(ALL_TIME, zhCN)).toBe('全部时间');
+    expect(customRangeLabel('2026-09-07', '2026-09-14', zhCN, today)).toBe('最近一周');
+    expect(customRangeLabel('2024-03-01', '2024-03-31', zhCN, today)).toBe('2024年3月');
+    expect(customRangeLabel('2024-03-02', '2024-03-20', zhCN, today)).toBe('2024年3月2日至3月20日');
+    expect(customRangeLabel('2024-12-20', '2025-01-10', zhCN, today)).toBe(
+      '2024年12月20日至2025年1月10日',
     );
   });
 });
