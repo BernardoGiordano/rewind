@@ -35,6 +35,10 @@ beforeEach(() => {
   song.run('other', 'Other', 'B', 'b', 'y', 120, 0, 2015, genre('Pop'));
   song.run('gone', 'Gone', 'B', 'b', 'y', 50, 1, 2015, genre('Pop'));
 
+  // Navidrome credits each track's main artist, plus any guests a test adds.
+  db.exec(`CREATE TABLE media_file_artists AS SELECT id AS media_file_id, artist_id,
+    'artist' AS role FROM media_file`);
+
   const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', ?, ?)`);
 
   // Other has the most plays. Long has the most minutes (Gone is short, so B does not outlisten A).
@@ -70,6 +74,21 @@ describe('soundtrackFor', () => {
     expect(songs['listening-clock']).toBe('other');
     expect(songs['streak']).toBe('other');
     expect(songs['song-of-month']).toBe('other');
+  });
+
+  it('credits a play to every artist on the track, but not to album artists', () => {
+    db.prepare(
+      `INSERT INTO media_file VALUES ('duet', 'Duet', 'C feat. D', 'c', 'z', 30, 0, 2015, ?)`,
+    ).run(genre('Pop'));
+    const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'duet', ?)`);
+    for (let i = 0; i < 7; i++) scrobble.run(at(13, 12, i * 5));
+
+    // D leads no track but guests on Duet and Short, so its 11 plays beat B's 10.
+    // A, album artist of Other and Short, would outrank D if album artists counted.
+    db.exec(`INSERT INTO media_file_artists VALUES ('duet', 'c', 'artist'), ('duet', 'd', 'artist'),
+      ('short', 'd', 'artist'), ('other', 'a', 'albumartist'), ('short', 'a', 'albumartist')`);
+
+    expect(ids(soundtrackFor(db, 'listener', YEAR_2025))['top-artists']).toBe('duet');
   });
 
   it('ranks songs and entries by listening time when sorted by time', () => {

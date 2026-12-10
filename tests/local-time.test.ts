@@ -45,6 +45,8 @@ describe('soundtrackFor in the server timezone', () => {
 
     const song = db.prepare(`INSERT INTO media_file VALUES (?, ?, 'A', 'a', 'x', 200, 0, 2020, '{}')`);
     for (const id of ['party', 'evening', 'night']) song.run(id, id);
+    db.exec(`CREATE TABLE media_file_artists AS SELECT id AS media_file_id, artist_id,
+      'artist' AS role FROM media_file`);
 
     const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', ?, ?)`);
 

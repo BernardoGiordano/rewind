@@ -1,4 +1,5 @@
 import type { Database } from 'better-sqlite3';
+import { creditedArtists, creditsArtist } from './artists.ts';
 import type { Range } from './range.ts';
 import { DEFAULT_SORT, rankBy, type Sort } from './sort.ts';
 
@@ -42,7 +43,7 @@ export function soundtrackFor(
   const result: Soundtrack = {
     summary: top,
     'top-songs': top,
-    'top-artists': songs.within('mf.artist_id', songs.topKey('mf.artist_id', byEntry)),
+    'top-artists': songs.byArtist(songs.topArtist()),
     'top-albums': songs.within('mf.album_id', songs.topKey('mf.album_id', byEntry)),
     'top-genres': songs.inGenre(songs.topGenre()),
     'favorite-decades': songs.inDecade(songs.topDecade()),
@@ -113,6 +114,25 @@ class SongQuery {
       GROUP BY 1 ORDER BY ${order}, 1 LIMIT 1`,
       this.#params(),
     )?.value;
+  }
+
+  /** The top artist, counting a play for every artist the track credits, the lowest id on a tie. */
+  topArtist(): string | undefined {
+    return this.#get<{ value: string }>(
+      `SELECT mfa.artist_id AS value
+      FROM scrobbles s
+      JOIN media_file mf ON s.media_file_id = mf.id
+      ${creditedArtists()}
+      WHERE s.user_id = ?${this.#rangeSql()}
+      GROUP BY 1 ORDER BY ${rankBy(this.#sort)}, 1 LIMIT 1`,
+      this.#params(),
+    )?.value;
+  }
+
+  /** The top song that credits `artist`. */
+  byArtist(artist: string | undefined): SoundtrackSong | undefined {
+    if (artist === undefined) return undefined;
+    return this.top(` AND ${creditsArtist()}`, [artist]);
   }
 
   topGenre(): string | undefined {
