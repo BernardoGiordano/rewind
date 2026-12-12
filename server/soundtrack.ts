@@ -11,7 +11,29 @@ export type SoundtrackSong = {
   duration: number;
 };
 
-export type Soundtrack = Partial<Record<string, SoundtrackSong>>;
+/** The stat keys a slide plays by. */
+type SoundtrackStat =
+  | 'summary'
+  | 'top-songs'
+  | 'top-artists'
+  | 'top-albums'
+  | 'top-genres'
+  | 'favorite-decades'
+  | 'recap'
+  | 'listening-clock'
+  | 'monthly-trends'
+  | 'day-of-week'
+  | 'streak'
+  | 'late-night'
+  | 'on-repeat'
+  | 'song-of-month';
+
+/**
+ * One song per stat slide, plus the tracks the user played on the top album.
+ */
+export type Soundtrack = Partial<Record<SoundtrackStat, SoundtrackSong>> & {
+  albumPool?: SoundtrackSong[];
+};
 
 const SONG_COLUMNS = 'mf.id, mf.title, mf.artist, mf.album_id, mf.duration';
 
@@ -27,7 +49,8 @@ const GENRE = `g.value->>'$.value'`;
  * A slide that ranks songs plays its #1 row. A slide that ranks something else plays
  * the top song inside its #1 entry: the top artist, album, genre or decade, the
  * busiest hour, weekday or month, or the longest streak. Songs and entries rank by
- * `sort`, as the cards do. A slide with nothing to show gets no song.
+ * `sort`, as the cards do. A slide with nothing to show gets no song. The top album
+ * also brings the tracks the user played on it, which its slide plays in rotation.
  */
 export function soundtrackFor(
   db: Database,
@@ -38,12 +61,14 @@ export function soundtrackFor(
   const songs = new SongQuery(db, uid, range, sort);
   const top = songs.top();
   const byEntry = rankBy(sort);
+  const album = songs.topKey('mf.album_id', byEntry);
 
   const result: Soundtrack = {
     summary: top,
     'top-songs': top,
     'top-artists': songs.within('mf.artist_id', songs.topKey('mf.artist_id', byEntry)),
-    'top-albums': songs.within('mf.album_id', songs.topKey('mf.album_id', byEntry)),
+    'top-albums': songs.within('mf.album_id', album),
+    albumPool: songs.albumPool(album),
     'top-genres': songs.inGenre(songs.topGenre()),
     'favorite-decades': songs.inDecade(songs.topDecade()),
     recap: top,
@@ -135,6 +160,20 @@ class SongQuery {
     return this.top(filter, [genre]);
   }
 
+  /** The tracks the user played on the album, most played first, then in track order. */
+  albumPool(albumId: unknown): SoundtrackSong[] {
+    if (albumId === undefined || albumId === null) return [];
+    return this.#all<SoundtrackSong>(
+      `SELECT ${SONG_COLUMNS}
+      FROM scrobbles s
+      JOIN media_file mf ON s.media_file_id = mf.id
+      WHERE s.user_id = ?${this.#rangeSql()} AND mf.album_id = ? AND COALESCE(mf.missing, 0) = 0
+      GROUP BY mf.id
+      ORDER BY COUNT(*) DESC, COALESCE(mf.disc_number, 1), COALESCE(mf.track_number, 1), mf.id`,
+      [...this.#params(), albumId],
+    );
+  }
+
   /** All time ranks decades from annotated play counts, as the card does, because scrobbles start late. */
   topDecade(): number | undefined {
     if (this.#range) {
@@ -223,6 +262,10 @@ class SongQuery {
   /** The user, then the range bounds when there is a range. */
   #params(): unknown[] {
     return this.#range ? [this.#uid, this.#range.startTs, this.#range.endTs] : [this.#uid];
+  }
+
+  #all<T>(sql: string, params: unknown[]): T[] {
+    return this.#db.prepare(sql).all(...params) as T[];
   }
 
   #get<T>(sql: string, params: unknown[]): T | undefined {

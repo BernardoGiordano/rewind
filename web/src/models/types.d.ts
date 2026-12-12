@@ -181,7 +181,9 @@ export interface SoundtrackSong {
 }
 
 /** The song each slide plays. A slide with nothing to show has none. */
-export type SoundtrackSongs = Partial<Record<StatType, SoundtrackSong>>;
+export type SoundtrackSongs = Partial<Record<StatType, SoundtrackSong>> & {
+  albumPool?: SoundtrackSong[];
+};
 
 /** Each stat's response, keyed by the stat that returns it. */
 export interface StatData {

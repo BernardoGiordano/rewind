@@ -386,8 +386,15 @@ class Deck {
  */
 function songFor(songs, stat, current) {
   const own = songs[stat];
+  const pool = stat === 'top-albums' ? (songs.albumPool ?? []) : [];
+  if (pool.length > 1) {
+    const others = pool.filter((song) => song.id !== current?.id);
+    return others[Math.floor(Math.random() * others.length)];
+  }
+
   if (own) return own;
-  if (current && Object.values(songs).some((song) => song?.id === current.id)) return current;
+  const known = Object.values(songs).flat();
+  if (current && known.some((song) => song?.id === current.id)) return current;
   return songs.summary ?? null;
 }
 
