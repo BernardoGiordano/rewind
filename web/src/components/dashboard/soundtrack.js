@@ -75,6 +75,9 @@ export class Soundtrack {
 
   playing = computed(() => this.#playing.value);
   song = computed(() => this.#song.value);
+
+  /** The song the soundtrack loaded for each slide, whether or not one plays now. */
+  songs = computed(() => this.#songs.value);
   volume = computed(() => this.#volume.value);
 
   /**

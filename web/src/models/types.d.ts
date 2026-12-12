@@ -44,6 +44,7 @@ export interface I18n {
 }
 
 export interface TopSong {
+  id?: string;
   title: string;
   artist: string;
   album: string;
@@ -113,6 +114,7 @@ export interface ListeningStreak {
 }
 
 export interface LateNightTrack {
+  id?: string;
   title: string;
   artist: string;
   late_night_plays: number;
@@ -122,6 +124,7 @@ export interface LateNightTrack {
 }
 
 export interface OnRepeatEntry {
+  id?: string;
   the_date: string;
   title: string;
   artist: string;
@@ -131,6 +134,7 @@ export interface OnRepeatEntry {
 }
 
 export interface SongOfMonth {
+  id?: string;
   month: string;
   title: string;
   artist: string;
