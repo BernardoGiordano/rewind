@@ -4,6 +4,7 @@ import { DOMINANT_COLOR } from '../services/dominant-color.js';
 import { NAVIDROME } from '../services/navidrome.js';
 import { TIME_UNIT } from '../services/time-unit.js';
 import { REWIND_RANGE } from '../shell/rewind-range.js';
+import { SOUNDTRACK } from './dashboard/soundtrack.js';
 import { REWIND_SORT } from '../shell/rewind-sort.js';
 import { STAT_NAVIGATOR } from './dashboard/stat-navigator.js';
 import { STAT_STORE } from './dashboard/stat-store.js';
@@ -11,6 +12,9 @@ import { formatYearMonth, formatYearMonthWithYear } from '../utils/format.js';
 import { watch } from '../utils/watch.js';
 
 /** @import { ListeningClock } from '../models/types.js' */
+
+/** Room above the tallest clock bar for the peak callout, as a multiple of its height. */
+const CALLOUT_HEADROOM = 1.35;
 
 /**
  * What every card aspect shares: the stat on screen, its data, and the gradient drawn
@@ -20,8 +24,12 @@ export class CardsBase extends SignalElement {
   #navidrome = inject(NAVIDROME);
   #store = inject(STAT_STORE);
   #nav = inject(STAT_NAVIGATOR);
+  #soundtrack = inject(SOUNDTRACK);
   #sort = inject(REWIND_SORT);
   #unit = inject(TIME_UNIT);
+
+  currentSong = this.#soundtrack.song;
+  isPlaying = this.#soundtrack.playing;
 
   selectedStat = this.#nav.current;
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
@@ -59,6 +67,19 @@ export class CardsBase extends SignalElement {
     );
   });
 
+  peakHour = computed(() => {
+    const list = this.listeningClock.value;
+    const first = list[0];
+    if (first === undefined) return null;
+    return list.reduce((best, h) => (h.plays > best.plays ? h : best), first);
+  });
+
+  /** The most-played song inside the busiest hour, as the soundtrack names it. */
+  peakSong = computed(() => this.#soundtrack.songs.value['listening-clock'] ?? null);
+
+  /** The song the top-genres slide plays: the one inside its #1 genre. */
+  genreSong = computed(() => this.#soundtrack.songs.value['top-genres'] ?? null);
+
   /** True while ranked lists order by listening time instead of plays. */
   byTime = computed(() => this.#sort.current.value === 'time');
 
@@ -80,6 +101,12 @@ export class CardsBase extends SignalElement {
     Math.max(...this.favoriteDecades.value.map((d) => this.rankValue(d.total_plays, d.total_minutes)), 0),
   );
   maxClockPlays = computed(() => Math.max(...this.listeningClock.value.map((c) => c.plays), 1));
+
+  /** Tops the clock chart, leaving the callout room above the best hour only when it shows. */
+  clockMax = computed(() => {
+    const max = this.maxClockPlays.value;
+    return this.peakSong.value && this.peakHour.value ? max * CALLOUT_HEADROOM : max;
+  });
   maxDayPlays = computed(() => Math.max(...this.dayOfWeek.value.map((d) => d.plays), 1));
   maxMonthPlays = computed(() => Math.max(...this.monthlyTrends.value.map((m) => m.plays), 1));
 
@@ -98,6 +125,16 @@ export class CardsBase extends SignalElement {
       default: return undefined;
     }
   });
+
+  /** @param {string | undefined} id */
+  isPlayingSong(id) {
+    return this.isPlaying.value && id !== undefined && this.currentSong.value?.id === id;
+  }
+
+  /** @param {string | undefined} albumId */
+  isPlayingAlbum(albumId) {
+    return this.isPlaying.value && albumId !== undefined && this.currentSong.value?.album_id === albumId;
+  }
 
   /** The first row of each ranked list, which the cards show larger. */
   get topSong() {
