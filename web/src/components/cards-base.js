@@ -77,6 +77,9 @@ export class CardsBase extends SignalElement {
   /** The most-played song inside the busiest hour, as the soundtrack names it. */
   peakSong = computed(() => this.#soundtrack.songs.value['listening-clock'] ?? null);
 
+  /** The song the top-genres slide plays: the one inside its #1 genre. */
+  genreSong = computed(() => this.#soundtrack.songs.value['top-genres'] ?? null);
+
   /** True while ranked lists order by listening time instead of plays. */
   byTime = computed(() => this.#sort.current.value === 'time');
 

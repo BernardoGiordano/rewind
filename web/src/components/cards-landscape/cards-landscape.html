@@ -508,6 +508,9 @@
               </td>
               <td class="max-w-0 pr-6 py-1.5">
                 <p class="text-white font-semibold text-base truncate">{{ genre.genre }}</p>
+                <p *if="i === 0 && genreSong" class="text-white/50 text-xs truncate mt-0.5">
+                  {{ genreSong.title }} · {{ genreSong.artist }}
+                </p>
               </td>
               <td class="pr-6 py-1.5">
                 <div class="h-7 bg-white/10 rounded-lg overflow-hidden">
