@@ -87,7 +87,7 @@
           <p class="text-white/50 text-xs font-black uppercase tracking-[0.25em] mb-1">
             {{ t('cards.topSong') }}
           </p>
-          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words">{{ topSong.title }}</p>
+          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words"><app-equalizer *if="isPlayingSong(topSong.id)"></app-equalizer>{{ topSong.title }}</p>
           <p class="text-white/70 text-base truncate mt-0.5">{{ topSong.artist }}</p>
           <div class="flex items-center gap-3 mt-2 text-sm tabular-nums">
             <span [class]="byTime ? 'text-white/30' : 'text-white/60 font-bold'"
@@ -165,7 +165,7 @@
                   <p
                     class="text-white font-semibold text-sm truncate group-hover:underline decoration-white/50 underline-offset-2"
                   >
-                    {{ song.title }}
+                    <app-equalizer *if="isPlayingSong(song.id)"></app-equalizer>{{ song.title }}
                   </p>
                   <p class="text-white/50 text-xs truncate">{{ song.artist }}</p>
                 </td>
@@ -351,7 +351,7 @@
           <p class="text-white/50 text-xs font-black uppercase tracking-[0.25em] mb-1">
             {{ t('cards.topAlbum') }}
           </p>
-          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words">{{ topAlbum.album }}</p>
+          <p class="text-white font-black text-2xl leading-tight line-clamp-2 break-words"><app-equalizer *if="isPlayingAlbum(topAlbum.album_id)"></app-equalizer>{{ topAlbum.album }}</p>
           <p class="text-white/70 text-base truncate mt-0.5">{{ topAlbum.album_artist }}</p>
           <div class="flex items-center gap-3 mt-2 text-sm tabular-nums">
             <span [class]="byTime ? 'text-white/30' : 'text-white/60 font-bold'"
@@ -426,7 +426,7 @@
                   </div>
                 </td>
                 <td class="max-w-0 pr-4 py-1.5">
-                  <p class="text-white font-semibold text-sm truncate">{{ album.album }}</p>
+                  <p class="text-white font-semibold text-sm truncate"><app-equalizer *if="isPlayingAlbum(album.album_id)"></app-equalizer>{{ album.album }}</p>
                   <p
                     class="text-white/50 text-xs truncate group-hover:underline decoration-white/50 underline-offset-2"
                   >
@@ -555,8 +555,27 @@
       <div class="flex-1 flex items-end gap-1.5 min-h-0">
         <div
           *for="hour of clock; key: hour.hour"
-          class="flex-1 flex flex-col items-center justify-end h-full min-w-0"
+          class="relative flex-1 flex flex-col items-center justify-end h-full min-w-0"
         >
+          <div
+            *if="peakSong && peakHour?.hour === hour.hour"
+            class="absolute inset-x-0 pointer-events-none z-10"
+            [style.bottom.%]="percentOf(hour.plays, clockMax)"
+          >
+            <div class="absolute left-1/2 -translate-x-1/2 bottom-5 w-px h-6 bg-gradient-to-t from-white/0 to-white/70"></div>
+            <div
+              class="absolute bottom-11 w-max max-w-[18rem] bg-black/60 backdrop-blur-md border border-white/15 rounded-xl p-2 pr-3 flex items-center gap-2.5 shadow-lg"
+              [class]="hour.hour <= 4 ? 'left-0' : hour.hour >= 20 ? 'right-0' : 'left-1/2 -translate-x-1/2'"
+            >
+              <div class="w-8 h-8 rounded-lg overflow-hidden shrink-0 bg-white/10">
+                <app-cover [.cover-id]="peakSong.album_id" [.size]="100"></app-cover>
+              </div>
+              <div class="min-w-0">
+                <p class="text-white text-sm font-semibold truncate leading-tight"><app-equalizer *if="isPlayingSong(peakSong.id)"></app-equalizer>{{ peakSong.title }}</p>
+                <p class="text-white/60 text-xs truncate leading-tight mt-0.5">{{ peakSong.artist }}</p>
+              </div>
+            </div>
+          </div>
           <span class="text-white/60 text-xs font-mono mb-1 tabular-nums leading-none"
             >{{ hour.plays > 0 ? (hour.plays | num) : '' }}</span
           >
@@ -567,7 +586,7 @@
                       : hour.hour >= 6 && hour.hour <= 10
                         ? 'bg-white/50'
                         : 'bg-white/35'"
-            [style.height.%]="percentOf(hour.plays, maxClockPlays)"
+            [style.height.%]="percentOf(hour.plays, clockMax)"
             [style.min-height.px]="hour.plays > 0 ? 2 : 0"
           ></div>
         </div>
@@ -862,7 +881,7 @@
                 </div>
               </td>
               <td class="max-w-0 pr-4 py-1.5">
-                <p class="text-white font-semibold text-sm truncate">{{ track.title }}</p>
+                <p class="text-white font-semibold text-sm truncate"><app-equalizer *if="isPlayingSong(track.id)"></app-equalizer>{{ track.title }}</p>
                 <p
                   class="text-white/60 text-xs truncate group-hover:underline decoration-white/50 underline-offset-2"
                 >
@@ -942,7 +961,7 @@
                 </div>
               </td>
               <td class="max-w-0 pr-4 py-1.5">
-                <p class="text-white font-semibold text-sm truncate">{{ entry.title }}</p>
+                <p class="text-white font-semibold text-sm truncate"><app-equalizer *if="isPlayingSong(entry.id)"></app-equalizer>{{ entry.title }}</p>
                 <p
                   class="text-white/50 text-xs truncate group-hover:underline decoration-white/50 underline-offset-2"
                 >
@@ -1028,7 +1047,7 @@
                   </div>
                 </td>
                 <td class="max-w-0 pl-3 pr-4 py-2">
-                  <p class="text-white font-semibold text-base truncate">{{ s.title }}</p>
+                  <p class="text-white font-semibold text-base truncate"><app-equalizer *if="isPlayingSong(s.id)"></app-equalizer>{{ s.title }}</p>
                   <p
                     class="text-white/50 text-sm truncate group-hover:underline decoration-white/50 underline-offset-2"
                   >
@@ -1300,7 +1319,7 @@
                       {{ i + 1 }}
                     </td>
                     <td class="max-w-0 pr-2 py-1.5">
-                      <p class="text-white text-sm font-semibold truncate">{{ song.title }}</p>
+                      <p class="text-white text-sm font-semibold truncate"><app-equalizer *if="isPlayingSong(song.id)"></app-equalizer>{{ song.title }}</p>
                       <p
                         class="text-white/40 text-xs truncate group-hover:underline decoration-white/50 underline-offset-2"
                       >
