@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
 import Database from 'better-sqlite3';
-import { soundtrackFor } from '../server/soundtrack.ts';
+import { peakHourFor, soundtrackFor } from '../server/soundtrack.ts';
 import { useTimezone } from './timezone.js';
 
 // The fixture's hours and days read in UTC.
@@ -110,5 +110,37 @@ describe('soundtrackFor', () => {
   it('has no song for a range without listens', () => {
     const empty = { startTs: Date.UTC(2024, 0, 1) / 1000, endTs: Date.UTC(2025, 0, 1) / 1000 };
     expect(Object.values(soundtrackFor(db, 'listener', empty)).filter(Boolean)).toEqual([]);
+  });
+});
+
+describe('peakHourFor', () => {
+  it('names the busiest hour and the song its clock slide plays', () => {
+    for (const sort of ['plays', 'time'] as const) {
+      const peak = peakHourFor(db, 'listener', YEAR_2025, sort);
+
+      expect(peak?.hour).toBe(15);
+      expect(peak?.song).toEqual(soundtrackFor(db, 'listener', YEAR_2025, sort)['listening-clock']);
+    }
+  });
+
+  it('takes the lowest hour on a tie', () => {
+    db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'short', ?)`).run(at(9, 2));
+
+    const peak = peakHourFor(db, 'listener', YEAR_2025);
+
+    expect(peak?.hour).toBe(2);
+    expect(peak?.song?.id).toBe('short');
+  });
+
+  it('keeps the hour without a song when only missing files played in it', () => {
+    const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'gone', ?)`);
+    for (let day = 9; day <= 13; day++) scrobble.run(at(day, 16));
+
+    expect(peakHourFor(db, 'listener', YEAR_2025)).toEqual({ hour: 16, song: undefined });
+  });
+
+  it('has no peak for a range without listens', () => {
+    const empty = { startTs: Date.UTC(2024, 0, 1) / 1000, endTs: Date.UTC(2025, 0, 1) / 1000 };
+    expect(peakHourFor(db, 'listener', empty)).toBeUndefined();
   });
 });
