@@ -50,8 +50,10 @@ export class DashboardState {
     // html2canvas measures text a little wider than the browser does, so a truncating
     // element sized to its own text, such as a short genre name, gains an ellipsis in
     // the image. Mark the ones that fit on screen and let their clones clip instead.
-    const fitting = [...card.querySelectorAll('*')].filter(
-      (node) => getComputedStyle(node).textOverflow === 'ellipsis' && node.scrollWidth <= node.clientWidth,
+    const fitting = withoutIgnored(card, () =>
+      [...card.querySelectorAll('*')].filter(
+        (node) => getComputedStyle(node).textOverflow === 'ellipsis' && node.scrollWidth <= node.clientWidth,
+      ),
     );
     for (const node of fitting) node.setAttribute(FITS_ATTR, '');
 
@@ -99,6 +101,28 @@ export class DashboardState {
  */
 function hasInlineStyle(node) {
   return 'style' in node;
+}
+
+/**
+ * Run `measure` with the card's `.export-ignore` elements out of the layout, as the
+ * export draws it. Nothing paints before they return, so the screen never changes.
+ *
+ * @template T
+ * @param {Element} card
+ * @param {() => T} measure
+ * @returns {T}
+ */
+function withoutIgnored(card, measure) {
+  const ignored = [...card.querySelectorAll('.export-ignore')].filter(hasInlineStyle);
+  const display = ignored.map((node) => node.style.display);
+  for (const node of ignored) node.style.display = 'none';
+  try {
+    return measure();
+  } finally {
+    ignored.forEach((node, i) => {
+      node.style.display = display[i] ?? '';
+    });
+  }
 }
 
 /**
