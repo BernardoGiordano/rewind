@@ -76,6 +76,8 @@ export interface TopGenre {
   genre: string;
   plays: number;
   total_minutes: number;
+  /** The song the genres slide plays, on the #1 genre only. */
+  song?: SoundtrackSong;
 }
 
 export interface ListeningSummary {
