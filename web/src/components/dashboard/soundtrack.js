@@ -1,5 +1,7 @@
 import { computed, currentPath, effect, signal, token, untracked } from '@srljs/core';
 
+import { songFor } from './soundtrack-song.js';
+
 /** @import { InjectionToken } from '@core/foundation/types.js' */
 /** @import { SoundtrackSong, SoundtrackSongs, StatRange, StatSort, StatType } from '../../models/types.js' */
 /** @import { NavidromeService } from '../../services/navidrome.js' */
@@ -35,7 +37,8 @@ export const SOUNDTRACK = token('Soundtrack');
 /**
  * Music behind the recap, one song per slide.
  *
- * Each slide plays a song tied to what it shows, which the server picks. Moving to
+ * Each slide plays a song tied to what it shows. The server picks it, except on the top
+ * albums slide, which plays a random track the user played on the album. Moving to
  * another slide crossfades to its song, and a slide without one keeps the music going.
  * A song that ends starts over. Music plays while the dashboard is on screen, unless
  * the user muted it. Browsers refuse sound until the page has had an interaction, so
@@ -54,6 +57,9 @@ export class Soundtrack {
   #songs = signal(/** @type {SoundtrackSongs} */ ({}));
   #song = signal(/** @type {SoundtrackSong | null} */ (null));
   #playing = signal(false);
+
+  /** The slide the music last followed. */
+  #stat = /** @type {StatType | null} */ (null);
 
   /** The range, sort and history version the songs answer. */
   #songsKey = /** @type {string | null} */ (null);
@@ -210,7 +216,8 @@ export class Soundtrack {
   #follow(songs, stat) {
     clearTimeout(this.#switchTimer);
     const current = this.#song.value;
-    const next = songFor(songs, stat, current);
+    const next = songFor(songs, stat, current, stat !== this.#stat);
+    this.#stat = stat;
     if (next?.id === current?.id) return;
 
     // The first song starts at once. Later ones wait for the slide to settle.
@@ -393,29 +400,6 @@ class Deck {
   stopFade() {
     clearInterval(this.#fadeTimer);
   }
-}
-
-/**
- * The song for `stat`. A slide without its own song keeps the current one, if the
- * range's soundtrack has it, or plays the range's top song.
- *
- * @param {SoundtrackSongs} songs
- * @param {StatType} stat
- * @param {SoundtrackSong | null} current
- * @returns {SoundtrackSong | null}
- */
-function songFor(songs, stat, current) {
-  const own = songs[stat];
-  const pool = stat === 'top-albums' ? (songs.albumPool ?? []) : [];
-  if (pool.length > 1) {
-    const others = pool.filter((song) => song.id !== current?.id);
-    return others[Math.floor(Math.random() * others.length)];
-  }
-
-  if (own) return own;
-  const known = Object.values(songs).flat();
-  if (current && known.some((song) => song?.id === current.id)) return current;
-  return songs.summary ?? null;
 }
 
 /** @returns {number} */

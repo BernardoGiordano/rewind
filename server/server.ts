@@ -432,7 +432,7 @@ app.get('/api/cover/:id', (req, res) => {
   proxyReq.end();
 });
 
-// --- /api/soundtrack — one song per stat slide ---
+// --- /api/soundtrack — one song per stat slide, plus the top album's tracks ---
 
 app.get('/api/soundtrack', (req, res) => {
   try {

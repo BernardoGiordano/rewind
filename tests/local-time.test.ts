@@ -40,13 +40,10 @@ describe('soundtrackFor in the server timezone', () => {
   beforeEach(() => {
     db = new Database(':memory:');
     db.exec(`CREATE TABLE media_file (id TEXT, title TEXT, artist TEXT, artist_id TEXT,
-        album_id TEXT, duration REAL, missing INTEGER, year INTEGER, tags TEXT,
-        disc_number INTEGER, track_number INTEGER);
+        album_id TEXT, duration REAL, missing INTEGER, year INTEGER, tags TEXT);
       CREATE TABLE scrobbles (user_id TEXT, media_file_id TEXT, submission_time INTEGER);`);
 
-    const song = db.prepare(
-      `INSERT INTO media_file VALUES (?, ?, 'A', 'a', 'x', 200, 0, 2020, '{}', 1, 1)`,
-    );
+    const song = db.prepare(`INSERT INTO media_file VALUES (?, ?, 'A', 'a', 'x', 200, 0, 2020, '{}')`);
     for (const id of ['party', 'evening', 'night']) song.run(id, id);
     db.exec(`CREATE TABLE media_file_artists AS SELECT id AS media_file_id, artist_id,
       'artist' AS role FROM media_file`);

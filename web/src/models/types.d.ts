@@ -188,7 +188,10 @@ export interface SoundtrackSong {
   duration: number;
 }
 
-/** The song each slide plays. A slide with nothing to show has none. */
+/**
+ * The song each slide plays. A slide with nothing to show has none. The top albums slide
+ * picks from `albumPool`, the tracks the user played on the album.
+ */
 export type SoundtrackSongs = Partial<Record<StatType, SoundtrackSong>> & {
   albumPool?: SoundtrackSong[];
 };

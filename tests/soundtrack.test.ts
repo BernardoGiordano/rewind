@@ -28,12 +28,11 @@ const pool = (soundtrack: ReturnType<typeof soundtrackFor>) =>
 beforeEach(() => {
   db = new Database(':memory:');
   db.exec(`CREATE TABLE media_file (id TEXT, title TEXT, artist TEXT, artist_id TEXT,
-      album_id TEXT, duration REAL, missing INTEGER, year INTEGER, tags TEXT,
-      disc_number INTEGER, track_number INTEGER);
+      album_id TEXT, duration REAL, missing INTEGER, year INTEGER, tags TEXT);
     CREATE TABLE scrobbles (user_id TEXT, media_file_id TEXT, submission_time INTEGER);
     CREATE TABLE annotation (item_id TEXT, item_type TEXT, user_id TEXT, play_count INTEGER);`);
 
-  const song = db.prepare('INSERT INTO media_file VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)');
+  const song = db.prepare('INSERT INTO media_file VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)');
   song.run('long', 'Long', 'A', 'a', 'x', 600, 0, 1995, genre('Metal'));
   song.run('short', 'Short', 'B', 'b', 'y', 100, 0, 2015, genre('Pop'));
   song.run('other', 'Other', 'B', 'b', 'y', 120, 0, 2015, genre('Pop'));
@@ -89,7 +88,7 @@ describe('soundtrackFor', () => {
 
   it('credits a play to every artist on the track, but not to album artists', () => {
     db.prepare(
-      `INSERT INTO media_file VALUES ('duet', 'Duet', 'C feat. D', 'c', 'z', 30, 0, 2015, ?, NULL, NULL)`,
+      `INSERT INTO media_file VALUES ('duet', 'Duet', 'C feat. D', 'c', 'z', 30, 0, 2015, ?)`,
     ).run(genre('Pop'));
     const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'duet', ?)`);
     for (let i = 0; i < 7; i++) scrobble.run(at(13, 12, i * 5));
@@ -148,29 +147,10 @@ describe('soundtrackFor', () => {
     expect(soundtrack.albumPool).toEqual([]);
   });
 
-  it("pools the top album's tracks the user played, most played first", () => {
-    const soundtrack = soundtrackFor(db, 'listener', YEAR_2025);
-
-    expect(ids(soundtrack)['top-albums']).toBe('other');
-    expect(pool(soundtrack)).toEqual(['other', 'short']);
-  });
-
-  it('leaves a track the user never played out of the pool', () => {
-    // Theirs sits on the top album, but only someone else played it, so the slide keeps its own song.
-    const soundtrack = soundtrackFor(db, 'listener', YEAR_2025);
-
-    expect(pool(soundtrack)).not.toContain('theirs');
-    expect(ids(soundtrack)['top-albums']).toBe('other');
-  });
-
-  it('leaves tracks played outside the range out of the pool', () => {
-    expect(pool(soundtrackFor(db, 'listener', null))).toContain('later');
-    expect(pool(soundtrackFor(db, 'listener', YEAR_2025))).not.toContain('later');
-  });
-
-  it('leaves missing tracks out of the pool', () => {
-    // Gone is on the top album and the listener played it in range, but its file is missing.
-    expect(pool(soundtrackFor(db, 'listener', YEAR_2025))).not.toContain('gone');
+  it('pools only the tracks of the top album the user played in the range', () => {
+    // Theirs was played by someone else, Gone is missing, and Later was played in 2026.
+    expect(pool(soundtrackFor(db, 'listener', YEAR_2025))).toEqual(['other', 'short']);
+    expect(pool(soundtrackFor(db, 'listener', null))).toEqual(['later', 'other', 'short']);
   });
 
   it('pools nothing for a user without plays, and plays no song', () => {
@@ -239,9 +219,9 @@ describe('topGenreFor', () => {
   });
 
   it('keeps the genre without a song when only missing files played in it', () => {
-    db.prepare(
-      `INSERT INTO media_file VALUES ('lost', 'Lost', 'C', 'c', 'z', 30, 1, 2015, ?, NULL, NULL)`,
-    ).run(genre('Jazz'));
+    db.prepare(`INSERT INTO media_file VALUES ('lost', 'Lost', 'C', 'c', 'z', 30, 1, 2015, ?)`).run(
+      genre('Jazz'),
+    );
     const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'lost', ?)`);
     for (let i = 0; i < 20; i++) scrobble.run(at(14, 12, i));
 

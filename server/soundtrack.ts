@@ -56,8 +56,10 @@ const GENRE = `g.value->>'$.value'`;
  * A slide that ranks songs plays its #1 row. A slide that ranks something else plays
  * the top song inside its #1 entry: the top artist, album, genre or decade, the
  * busiest hour, weekday or month, or the longest streak. Songs and entries rank by
- * `sort`, as the cards do. A slide with nothing to show gets no song. The top album
- * also brings the tracks the user played on it, which its slide plays in rotation.
+ * `sort`, as the cards do. A slide with nothing to show gets no song.
+ *
+ * `albumPool` holds the tracks the user played on the top album. The albums slide plays
+ * a random one on each visit instead of the album's top song.
  */
 export function soundtrackFor(
   db: Database,
@@ -226,7 +228,7 @@ class SongQuery {
     return this.top(filter, [genre]);
   }
 
-  /** The tracks the user played on the album, most played first, then in track order. */
+  /** The tracks the user played on the album, skipping missing files. */
   albumPool(albumId: unknown): SoundtrackSong[] {
     if (albumId === undefined || albumId === null) return [];
     return this.#all<SoundtrackSong>(
@@ -234,8 +236,7 @@ class SongQuery {
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
       WHERE s.user_id = ?${this.#rangeSql()} AND mf.album_id = ? AND COALESCE(mf.missing, 0) = 0
-      GROUP BY mf.id
-      ORDER BY COUNT(*) DESC, COALESCE(mf.disc_number, 1), COALESCE(mf.track_number, 1), mf.id`,
+      GROUP BY mf.id ORDER BY mf.id`,
       [...this.#params(), albumId],
     );
   }
