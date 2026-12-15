@@ -4,7 +4,7 @@ import express from 'express';
 import { creditedArtists, creditsArtist } from './artists.ts';
 import { libraryRouter } from './library.ts';
 import { resolveRange, type Range } from './range.ts';
-import { peakHourFor, soundtrackFor } from './soundtrack.ts';
+import { peakHourFor, soundtrackFor, topGenreFor } from './soundtrack.ts';
 import { parseSort, rankBy, type Sort } from './sort.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -574,7 +574,7 @@ app.get('/api/stats/:type', (req, res) => {
         result = getTopAlbums(db, uid, range, sort);
         break;
       case 'top-genres':
-        result = getTopGenres(db, uid, range, sort);
+        result = getTopGenresWithSong(db, uid, range, sort);
         break;
       case 'listening-clock':
         result = range ? getListeningClock(db, uid, range, sort) : [];
@@ -724,9 +724,11 @@ function getTopAlbums(db: Database, uid: string, range: Range, sort: Sort) {
   );
 }
 
+type GenreRow = { genre: string; plays: number; total_minutes: number };
+
 function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
   if (range) {
-    return queryAll(
+    return queryAll<GenreRow>(
       db,
       `
       SELECT g.value->>'$.value' AS genre, COUNT(*) AS plays,
@@ -741,7 +743,7 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
       [uid, range.startTs, range.endTs],
     );
   }
-  return queryAll(
+  return queryAll<GenreRow>(
     db,
     `
     SELECT g.value->>'$.value' AS genre, COUNT(*) AS plays,
@@ -754,6 +756,15 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
     GROUP BY 1 ORDER BY ${rankBy(sort)}, 1 LIMIT 100
   `,
     [uid],
+  );
+}
+
+// The #1 genre carries the song its slide plays, so the card can name it.
+// The recap reads only the genre names, so it calls getTopGenres and skips this query.
+function getTopGenresWithSong(db: Database, uid: string, range: Range, sort: Sort) {
+  const top = topGenreFor(db, uid, range, sort);
+  return getTopGenres(db, uid, range, sort).map((g) =>
+    top?.song && g.genre === top.genre ? { ...g, song: top.song } : g,
   );
 }
 

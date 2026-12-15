@@ -17,6 +17,9 @@ export type Soundtrack = Partial<Record<string, SoundtrackSong>>;
 /** The busiest hour of a range and the song its clock slide plays, if any. */
 export type PeakHour = { hour: number; song: SoundtrackSong | undefined };
 
+/** The #1 genre of a range and the song its genres slide plays, if any. */
+export type TopGenreSong = { genre: string; song: SoundtrackSong | undefined };
+
 const SONG_COLUMNS = 'mf.id, mf.title, mf.artist, mf.album_id, mf.duration';
 
 const HOUR = `CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER)`;
@@ -48,7 +51,7 @@ export function soundtrackFor(
     'top-songs': top,
     'top-artists': songs.byArtist(songs.topArtist()),
     'top-albums': songs.within('mf.album_id', songs.topKey('mf.album_id', byEntry)),
-    'top-genres': songs.inGenre(songs.topGenre()),
+    'top-genres': songs.topGenreSong()?.song,
     'favorite-decades': songs.inDecade(songs.topDecade()),
     recap: top,
   };
@@ -83,6 +86,19 @@ export function peakHourFor(
   sort: Sort = DEFAULT_SORT,
 ): PeakHour | undefined {
   return new SongQuery(db, uid, range, sort).peakHour();
+}
+
+/**
+ * The #1 genre of `range` and its top song, the same song the genres slide plays.
+ * The top genres send it on their first row, so the card names it without music.
+ */
+export function topGenreFor(
+  db: Database,
+  uid: string,
+  range: Range,
+  sort: Sort = DEFAULT_SORT,
+): TopGenreSong | undefined {
+  return new SongQuery(db, uid, range, sort).topGenreSong();
 }
 
 /** Queries over one user's scrobbles in one range, ranked by one sort. */
@@ -169,6 +185,13 @@ class SongQuery {
       GROUP BY 1 ORDER BY ${rankBy(this.#sort)}, 1 LIMIT 1`,
       this.#params(),
     )?.value;
+  }
+
+  /** The genre that ranks first by `sort`, the lowest name on a tie, and its top song. */
+  topGenreSong(): TopGenreSong | undefined {
+    const genre = this.topGenre();
+    if (genre === undefined) return undefined;
+    return { genre, song: this.inGenre(genre) };
   }
 
   inGenre(genre: string | undefined): SoundtrackSong | undefined {

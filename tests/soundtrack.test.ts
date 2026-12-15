@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
 import Database from 'better-sqlite3';
-import { peakHourFor, soundtrackFor } from '../server/soundtrack.ts';
+import { peakHourFor, soundtrackFor, topGenreFor } from '../server/soundtrack.ts';
 import { useTimezone } from './timezone.js';
 
 // The fixture's hours and days read in UTC.
@@ -161,5 +161,37 @@ describe('peakHourFor', () => {
   it('has no peak for a range without listens', () => {
     const empty = { startTs: Date.UTC(2024, 0, 1) / 1000, endTs: Date.UTC(2025, 0, 1) / 1000 };
     expect(peakHourFor(db, 'listener', empty)).toBeUndefined();
+  });
+});
+
+describe('topGenreFor', () => {
+  it('names the #1 genre and the song its genres slide plays', () => {
+    // Pop has the most plays and Metal the most minutes.
+    for (const [sort, name] of [
+      ['plays', 'Pop'],
+      ['time', 'Metal'],
+    ] as const) {
+      for (const range of [YEAR_2025, null]) {
+        const top = topGenreFor(db, 'listener', range, sort);
+
+        expect(top?.genre).toBe(name);
+        expect(top?.song).toEqual(soundtrackFor(db, 'listener', range, sort)['top-genres']);
+      }
+    }
+  });
+
+  it('keeps the genre without a song when only missing files played in it', () => {
+    db.prepare(`INSERT INTO media_file VALUES ('lost', 'Lost', 'C', 'c', 'z', 30, 1, 2015, ?)`).run(
+      genre('Jazz'),
+    );
+    const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'lost', ?)`);
+    for (let i = 0; i < 20; i++) scrobble.run(at(14, 12, i));
+
+    expect(topGenreFor(db, 'listener', YEAR_2025)).toEqual({ genre: 'Jazz', song: undefined });
+  });
+
+  it('has no top genre for a range without listens', () => {
+    const empty = { startTs: Date.UTC(2024, 0, 1) / 1000, endTs: Date.UTC(2025, 0, 1) / 1000 };
+    expect(topGenreFor(db, 'listener', empty)).toBeUndefined();
   });
 });
