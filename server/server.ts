@@ -1,9 +1,10 @@
 import type { Database } from 'better-sqlite3';
 import BetterSqlite3 from 'better-sqlite3';
 import express from 'express';
+import { creditedArtists, creditsArtist } from './artists.ts';
 import { libraryRouter } from './library.ts';
 import { resolveRange, type Range } from './range.ts';
-import { soundtrackFor } from './soundtrack.ts';
+import { peakHourFor, soundtrackFor, topGenreFor } from './soundtrack.ts';
 import { parseSort, rankBy, type Sort } from './sort.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
@@ -573,10 +574,10 @@ app.get('/api/stats/:type', (req, res) => {
         result = getTopAlbums(db, uid, range, sort);
         break;
       case 'top-genres':
-        result = getTopGenres(db, uid, range, sort);
+        result = getTopGenresWithSong(db, uid, range, sort);
         break;
       case 'listening-clock':
-        result = range ? getListeningClock(db, uid, range) : [];
+        result = range ? getListeningClock(db, uid, range, sort) : [];
         break;
       case 'monthly-trends':
         result = range ? getMonthlyTrends(db, uid, range) : [];
@@ -617,39 +618,26 @@ app.get('/api/stats/:type', (req, res) => {
 // --- Query functions ---
 
 function getSummary(db: Database, uid: string, range: Range) {
-  if (range) {
-    return queryOne(
-      db,
-      `
-      SELECT
-        COUNT(*) AS total_plays,
-        COUNT(DISTINCT mf.id) AS unique_songs,
-        COUNT(DISTINCT mf.artist_id) AS unique_artists,
-        COUNT(DISTINCT mf.album_id) AS unique_albums,
-        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
-        ROUND(SUM(mf.duration) / 86400.0, 1) AS total_days
-      FROM scrobbles s
-      JOIN media_file mf ON s.media_file_id = mf.id
-      WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
-    `,
-      [uid, range.startTs, range.endTs],
-    );
-  }
+  const rc = rangeClause(range);
   return queryOne(
     db,
     `
+    WITH played AS (
+      SELECT mf.id, mf.album_id, mf.duration
+      FROM scrobbles s
+      JOIN media_file mf ON s.media_file_id = mf.id
+      WHERE s.user_id = ?${rc.sql}
+    )
     SELECT
       COUNT(*) AS total_plays,
-      COUNT(DISTINCT mf.id) AS unique_songs,
-      COUNT(DISTINCT mf.artist_id) AS unique_artists,
-      COUNT(DISTINCT mf.album_id) AS unique_albums,
-      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
-      ROUND(SUM(mf.duration) / 86400.0, 1) AS total_days
-    FROM scrobbles s
-    JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ?
+      COUNT(DISTINCT id) AS unique_songs,
+      (SELECT COUNT(DISTINCT mfa.artist_id) FROM played p ${creditedArtists('p.id')}) AS unique_artists,
+      COUNT(DISTINCT album_id) AS unique_albums,
+      ROUND(SUM(duration) / 60.0, 1) AS total_minutes,
+      ROUND(SUM(duration) / 86400.0, 1) AS total_days
+    FROM played
   `,
-    [uid],
+    [uid, ...rc.params],
   );
 }
 
@@ -658,7 +646,7 @@ function getTopSongs(db: Database, uid: string, range: Range, sort: Sort) {
     return queryAll(
       db,
       `
-      SELECT mf.title, mf.artist, mf.album, COUNT(*) AS plays,
+      SELECT mf.id, mf.title, mf.artist, mf.album, COUNT(*) AS plays,
         ROUND(mf.duration * COUNT(*) / 60.0, 1) AS total_minutes,
         mf.album_id, mf.artist_id
       FROM scrobbles s
@@ -672,7 +660,7 @@ function getTopSongs(db: Database, uid: string, range: Range, sort: Sort) {
   return queryAll(
     db,
     `
-    SELECT mf.title, mf.artist, mf.album, COUNT(*) AS plays,
+    SELECT mf.id, mf.title, mf.artist, mf.album, COUNT(*) AS plays,
       ROUND(mf.duration * COUNT(*) / 60.0, 1) AS total_minutes,
       mf.album_id, mf.artist_id
     FROM scrobbles s
@@ -685,24 +673,7 @@ function getTopSongs(db: Database, uid: string, range: Range, sort: Sort) {
 }
 
 function getTopArtists(db: Database, uid: string, range: Range, sort: Sort) {
-  if (range) {
-    return queryAll(
-      db,
-      `
-      SELECT COALESCE(a.name, mf.artist) AS artist,
-        COUNT(*) AS plays,
-        COUNT(DISTINCT mf.id) AS unique_tracks,
-        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
-        mf.artist_id
-      FROM scrobbles s
-      JOIN media_file mf ON s.media_file_id = mf.id
-      LEFT JOIN artist a ON a.id = mf.artist_id
-      WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
-      GROUP BY mf.artist_id ORDER BY ${rankBy(sort)}, mf.artist_id LIMIT 100
-    `,
-      [uid, range.startTs, range.endTs],
-    );
-  }
+  const rc = rangeClause(range);
   return queryAll(
     db,
     `
@@ -710,14 +681,15 @@ function getTopArtists(db: Database, uid: string, range: Range, sort: Sort) {
       COUNT(*) AS plays,
       COUNT(DISTINCT mf.id) AS unique_tracks,
       ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
-      mf.artist_id
+      mfa.artist_id
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    LEFT JOIN artist a ON a.id = mf.artist_id
-    WHERE s.user_id = ?
-    GROUP BY mf.artist_id ORDER BY ${rankBy(sort)}, mf.artist_id LIMIT 100
+    ${creditedArtists()}
+    LEFT JOIN artist a ON a.id = mfa.artist_id
+    WHERE s.user_id = ?${rc.sql}
+    GROUP BY mfa.artist_id ORDER BY ${rankBy(sort)}, mfa.artist_id LIMIT 100
   `,
-    [uid],
+    [uid, ...rc.params],
   );
 }
 
@@ -752,9 +724,11 @@ function getTopAlbums(db: Database, uid: string, range: Range, sort: Sort) {
   );
 }
 
+type GenreRow = { genre: string; plays: number; total_minutes: number };
+
 function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
   if (range) {
-    return queryAll(
+    return queryAll<GenreRow>(
       db,
       `
       SELECT g.value->>'$.value' AS genre, COUNT(*) AS plays,
@@ -769,7 +743,7 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
       [uid, range.startTs, range.endTs],
     );
   }
-  return queryAll(
+  return queryAll<GenreRow>(
     db,
     `
     SELECT g.value->>'$.value' AS genre, COUNT(*) AS plays,
@@ -785,9 +759,18 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
   );
 }
 
-function getListeningClock(db: Database, uid: string, range: NonNullable<Range>) {
+// The #1 genre carries the song its slide plays, so the card can name it.
+// The recap reads only the genre names, so it calls getTopGenres and skips this query.
+function getTopGenresWithSong(db: Database, uid: string, range: Range, sort: Sort) {
+  const top = topGenreFor(db, uid, range, sort);
+  return getTopGenres(db, uid, range, sort).map((g) =>
+    top?.song && g.genre === top.genre ? { ...g, song: top.song } : g,
+  );
+}
+
+function getListeningClock(db: Database, uid: string, range: NonNullable<Range>, sort: Sort) {
   const { startTs, endTs } = range;
-  return queryAll(
+  const hours = queryAll<{ hour: number; plays: number; total_minutes: number }>(
     db,
     `
     SELECT CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) AS hour,
@@ -800,6 +783,10 @@ function getListeningClock(db: Database, uid: string, range: NonNullable<Range>)
   `,
     [uid, startTs, endTs],
   );
+
+  // The busiest hour carries the song its slide plays, so the card can name it.
+  const peak = peakHourFor(db, uid, range, sort);
+  return hours.map((h) => (peak?.song && h.hour === peak.hour ? { ...h, song: peak.song } : h));
 }
 
 function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>) {
@@ -807,15 +794,21 @@ function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>) 
   return queryAll(
     db,
     `
-    SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
+    WITH played AS (
+      SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
+        mf.id, mf.duration
+      FROM scrobbles s
+      JOIN media_file mf ON s.media_file_id = mf.id
+      WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
+    )
+    SELECT m.month,
       COUNT(*) AS plays,
-      COUNT(DISTINCT mf.id) AS unique_songs,
-      COUNT(DISTINCT mf.artist_id) AS unique_artists,
-      ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
-    FROM scrobbles s
-    JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
-    GROUP BY month ORDER BY month
+      COUNT(DISTINCT m.id) AS unique_songs,
+      (SELECT COUNT(DISTINCT mfa.artist_id) FROM played p ${creditedArtists('p.id')}
+        WHERE p.month = m.month) AS unique_artists,
+      ROUND(SUM(m.duration) / 60.0, 1) AS total_minutes
+    FROM played m
+    GROUP BY m.month ORDER BY m.month
   `,
     [uid, startTs, endTs],
   );
@@ -872,7 +865,7 @@ function getLateNight(db: Database, uid: string, range: NonNullable<Range>, sort
   return queryAll(
     db,
     `
-    SELECT mf.title, mf.artist, COUNT(*) AS late_night_plays,
+    SELECT mf.id, mf.title, mf.artist, COUNT(*) AS late_night_plays,
       ROUND(SUM(mf.duration) / 60.0, 1) AS late_night_minutes,
       mf.album_id, mf.artist_id
     FROM scrobbles s
@@ -891,7 +884,7 @@ function getOnRepeat(db: Database, uid: string, range: NonNullable<Range>) {
     db,
     `
     SELECT date(s.submission_time, 'unixepoch', 'localtime') AS the_date,
-      mf.title, mf.artist, mf.artist_id, mf.album_id, COUNT(*) AS plays_that_day
+      mf.id, mf.title, mf.artist, mf.artist_id, mf.album_id, COUNT(*) AS plays_that_day
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
     WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
@@ -909,7 +902,7 @@ function getSongOfMonth(db: Database, uid: string, range: NonNullable<Range>, so
     `
     WITH monthly_counts AS (
       SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
-        mf.title, mf.artist, COUNT(*) AS plays,
+        mf.id, mf.title, mf.artist, COUNT(*) AS plays,
         ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes,
         mf.album_id, mf.artist_id,
         ROW_NUMBER() OVER (
@@ -921,7 +914,7 @@ function getSongOfMonth(db: Database, uid: string, range: NonNullable<Range>, so
       WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
       GROUP BY month, mf.id
     )
-    SELECT month, title, artist, plays, total_minutes, album_id, artist_id
+    SELECT month, id, title, artist, plays, total_minutes, album_id, artist_id
     FROM monthly_counts WHERE rn = 1 ORDER BY month
   `,
     [uid, startTs, endTs],
@@ -929,18 +922,23 @@ function getSongOfMonth(db: Database, uid: string, range: NonNullable<Range>, so
 }
 
 function getFavoriteDecades(db: Database, uid: string, range: Range, sort: Sort) {
+  const artists = `(SELECT COUNT(DISTINCT mfa.artist_id) FROM played p ${creditedArtists('p.id')}
+    WHERE p.decade = d.decade) AS unique_artists`;
   if (range) {
     return queryAll(
       db,
       `
-      SELECT (mf.year / 10) * 10 AS decade, COUNT(*) AS total_plays,
-        COUNT(DISTINCT mf.artist_id) AS unique_artists,
-        ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
-      FROM scrobbles s
-      JOIN media_file mf ON s.media_file_id = mf.id
-      WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
-        AND mf.year > 0
-      GROUP BY decade ORDER BY ${rankBy(sort)}, decade LIMIT 100
+      WITH played AS (
+        SELECT (mf.year / 10) * 10 AS decade, mf.id, mf.duration
+        FROM scrobbles s
+        JOIN media_file mf ON s.media_file_id = mf.id
+        WHERE s.user_id = ? AND s.submission_time >= ? AND s.submission_time < ?
+          AND mf.year > 0
+      )
+      SELECT d.decade, COUNT(*) AS total_plays, ${artists},
+        ROUND(SUM(d.duration) / 60.0, 1) AS total_minutes
+      FROM played d
+      GROUP BY d.decade ORDER BY ${rankBy(sort, 'COUNT(*)', 'SUM(d.duration)')}, d.decade LIMIT 100
     `,
       [uid, range.startTs, range.endTs],
     );
@@ -948,13 +946,16 @@ function getFavoriteDecades(db: Database, uid: string, range: Range, sort: Sort)
   return queryAll(
     db,
     `
-    SELECT (mf.year / 10) * 10 AS decade, SUM(a.play_count) AS total_plays,
-      COUNT(DISTINCT mf.artist_id) AS unique_artists,
-      ROUND(SUM(mf.duration * a.play_count) / 60.0, 1) AS total_minutes
-    FROM annotation a
-    JOIN media_file mf ON a.item_id = mf.id
-    WHERE a.item_type = 'media_file' AND a.user_id = ? AND a.play_count > 0 AND mf.year > 0
-    GROUP BY decade ORDER BY ${rankBy(sort, 'SUM(a.play_count)', 'SUM(mf.duration * a.play_count)')}, decade LIMIT 100
+    WITH played AS (
+      SELECT (mf.year / 10) * 10 AS decade, mf.id, mf.duration, a.play_count
+      FROM annotation a
+      JOIN media_file mf ON a.item_id = mf.id
+      WHERE a.item_type = 'media_file' AND a.user_id = ? AND a.play_count > 0 AND mf.year > 0
+    )
+    SELECT d.decade, SUM(d.play_count) AS total_plays, ${artists},
+      ROUND(SUM(d.duration * d.play_count) / 60.0, 1) AS total_minutes
+    FROM played d
+    GROUP BY d.decade ORDER BY ${rankBy(sort, 'SUM(d.play_count)', 'SUM(d.duration * d.play_count)')}, d.decade LIMIT 100
   `,
     [uid],
   );
@@ -969,6 +970,7 @@ function getRecap(db: Database, uid: string, range: Range, sort: Sort) {
     artist_id: string;
   }>;
   const topSongs = getTopSongs(db, uid, range, sort) as Array<{
+    id: string;
     title: string;
     artist: string;
     album: string;
@@ -1043,21 +1045,33 @@ function rangeClause(range: Range, alias = 's'): { sql: string; params: number[]
 
 function getArtistProfile(db: Database, uid: string, artistId: string, range: Range, sort: Sort) {
   const rc = rangeClause(range);
+
+  // Null when no track credits the artist.
+  const named = queryOne<{ artist: string | null }>(
+    db,
+    `
+    SELECT CASE WHEN COUNT(*) > 0 THEN
+        COALESCE((SELECT a.name FROM artist a WHERE a.id = ?), MAX(mf.artist))
+      END AS artist
+    FROM media_file mf
+    WHERE ${creditsArtist()}
+  `,
+    [artistId, artistId],
+  );
+
   const inRange = queryOne<{
-    artist: string | null;
     plays: number;
     unique_tracks: number;
     total_minutes: number;
   }>(
     db,
     `
-    SELECT COALESCE((SELECT a.name FROM artist a WHERE a.id = mf.artist_id), MAX(mf.artist)) AS artist,
-      COUNT(*) AS plays,
+    SELECT COUNT(*) AS plays,
       COUNT(DISTINCT mf.id) AS unique_tracks,
       ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+    WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
   `,
     [uid, artistId, ...rc.params],
   );
@@ -1077,12 +1091,13 @@ function getArtistProfile(db: Database, uid: string, artistId: string, range: Ra
     db,
     `
     WITH ranked AS (
-      SELECT mf.artist_id,
-        RANK() OVER (ORDER BY ${rankBy(sort)}, mf.artist_id) AS rnk
+      SELECT mfa.artist_id,
+        RANK() OVER (ORDER BY ${rankBy(sort)}, mfa.artist_id) AS rnk
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
+      ${creditedArtists()}
       WHERE s.user_id = ?${rc.sql}
-      GROUP BY mf.artist_id
+      GROUP BY mfa.artist_id
     )
     SELECT rnk,
       (SELECT COUNT(*) FROM ranked) AS total_artists
@@ -1106,24 +1121,10 @@ function getArtistProfile(db: Database, uid: string, artistId: string, range: Ra
       COUNT(DISTINCT mf.id) AS lifetime_unique_tracks
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?
+    WHERE s.user_id = ? AND ${creditsArtist()}
   `,
     [uid, artistId],
   );
-
-  // Fallback name if not in range but exists in library
-  let artistName = inRange?.artist ?? null;
-  if (!artistName) {
-    const anyRow = queryOne<{ artist: string }>(
-      db,
-      `
-      SELECT COALESCE((SELECT a.name FROM artist a WHERE a.id = mf.artist_id), mf.artist) AS artist
-      FROM media_file mf WHERE mf.artist_id = ? LIMIT 1
-    `,
-      [artistId],
-    );
-    artistName = anyRow?.artist ?? null;
-  }
 
   // Library depth: tracks the user has ever played vs. total tracks by artist in library
   const libraryDepth = queryOne<{ played_tracks: number; library_tracks: number }>(
@@ -1132,8 +1133,8 @@ function getArtistProfile(db: Database, uid: string, artistId: string, range: Ra
     SELECT
       (SELECT COUNT(DISTINCT mf.id)
         FROM scrobbles s JOIN media_file mf ON s.media_file_id = mf.id
-        WHERE s.user_id = ? AND mf.artist_id = ?) AS played_tracks,
-      (SELECT COUNT(*) FROM media_file mf WHERE mf.artist_id = ?) AS library_tracks
+        WHERE s.user_id = ? AND ${creditsArtist()}) AS played_tracks,
+      (SELECT COUNT(*) FROM media_file mf WHERE ${creditsArtist()}) AS library_tracks
   `,
     [uid, artistId, artistId],
   );
@@ -1143,7 +1144,7 @@ function getArtistProfile(db: Database, uid: string, artistId: string, range: Ra
 
   return {
     artist_id: artistId,
-    artist: artistName,
+    artist: named?.artist ?? null,
     plays: inRange?.plays ?? 0,
     unique_tracks: inRange?.unique_tracks ?? 0,
     total_minutes: inRange?.total_minutes ?? 0,
@@ -1167,7 +1168,7 @@ function getArtistHeatmap(db: Database, uid: string, artistId: string, range: Ra
     SELECT date(s.submission_time, 'unixepoch', 'localtime') AS day, COUNT(*) AS plays
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+    WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
     GROUP BY day ORDER BY day
   `,
     [uid, artistId, ...rc.params],
@@ -1184,7 +1185,7 @@ function getArtistTopTracks(db: Database, uid: string, artistId: string, range: 
       ROUND(mf.duration * COUNT(*) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+    WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
     GROUP BY mf.id ORDER BY ${rankBy(sort)}, mf.id LIMIT 100
   `,
     [uid, artistId, ...rc.params],
@@ -1202,7 +1203,7 @@ function getArtistTopAlbums(db: Database, uid: string, artistId: string, range: 
       ROUND(SUM(mf.duration) / 60.0, 1) AS total_minutes
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+    WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
     GROUP BY mf.album_id ORDER BY ${rankBy(sort)}, mf.album_id LIMIT 50
   `,
     [uid, artistId, ...rc.params],
@@ -1218,7 +1219,7 @@ function getArtistClock(db: Database, uid: string, artistId: string, range: Rang
       COUNT(*) AS plays
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+    WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
     GROUP BY hour ORDER BY hour
   `,
     [uid, artistId, ...rc.params],
@@ -1239,7 +1240,7 @@ function getArtistDayOfWeek(db: Database, uid: string, artistId: string, range: 
       COUNT(*) AS plays
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+    WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
     GROUP BY strftime('%w', s.submission_time, 'unixepoch', 'localtime')
     ORDER BY ((CAST(strftime('%w', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) + 6) % 7) ASC
   `,
@@ -1254,11 +1255,12 @@ function getArtistRankTrajectory(db: Database, uid: string, artistId: string, ra
     `
     WITH monthly AS (
       SELECT strftime('%Y-%m', s.submission_time, 'unixepoch', 'localtime') AS month,
-        mf.artist_id, COUNT(*) AS plays, SUM(mf.duration) AS duration
+        mfa.artist_id, COUNT(*) AS plays, SUM(mf.duration) AS duration
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
+      ${creditedArtists()}
       WHERE s.user_id = ?${rc.sql}
-      GROUP BY month, mf.artist_id
+      GROUP BY month, mfa.artist_id
     ),
     ranked AS (
       SELECT month, artist_id, plays,
@@ -1286,7 +1288,7 @@ function getArtistSongOfMonth(db: Database, uid: string, artistId: string, range
         ) AS rn
       FROM scrobbles s
       JOIN media_file mf ON s.media_file_id = mf.id
-      WHERE s.user_id = ? AND mf.artist_id = ?${rc.sql}
+      WHERE s.user_id = ? AND ${creditsArtist()}${rc.sql}
       GROUP BY month, mf.id
     )
     SELECT month, title, album_id, plays, total_minutes FROM monthly_counts WHERE rn = 1 ORDER BY month
@@ -1302,7 +1304,7 @@ function getArtistRecentScrobbles(db: Database, uid: string, artistId: string) {
     SELECT mf.title, mf.album, mf.album_id, s.submission_time AS played_at
     FROM scrobbles s
     JOIN media_file mf ON s.media_file_id = mf.id
-    WHERE s.user_id = ? AND mf.artist_id = ?
+    WHERE s.user_id = ? AND ${creditsArtist()}
     ORDER BY s.submission_time DESC LIMIT 25
   `,
     [uid, artistId],

@@ -1,4 +1,5 @@
 import type { Database } from 'better-sqlite3';
+import { creditedArtists, creditsArtist } from './artists.ts';
 import type { Range } from './range.ts';
 import { DEFAULT_SORT, rankBy, type Sort } from './sort.ts';
 
@@ -35,6 +36,12 @@ export type Soundtrack = Partial<Record<SoundtrackStat, SoundtrackSong>> & {
   albumPool?: SoundtrackSong[];
 };
 
+/** The busiest hour of a range and the song its clock slide plays, if any. */
+export type PeakHour = { hour: number; song: SoundtrackSong | undefined };
+
+/** The #1 genre of a range and the song its genres slide plays, if any. */
+export type TopGenreSong = { genre: string; song: SoundtrackSong | undefined };
+
 const SONG_COLUMNS = 'mf.id, mf.title, mf.artist, mf.album_id, mf.duration';
 
 const HOUR = `CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER)`;
@@ -66,10 +73,10 @@ export function soundtrackFor(
   const result: Soundtrack = {
     summary: top,
     'top-songs': top,
-    'top-artists': songs.within('mf.artist_id', songs.topKey('mf.artist_id', byEntry)),
+    'top-artists': songs.byArtist(songs.topArtist()),
     'top-albums': songs.within('mf.album_id', album),
     albumPool: songs.albumPool(album),
-    'top-genres': songs.inGenre(songs.topGenre()),
+    'top-genres': songs.topGenreSong()?.song,
     'favorite-decades': songs.inDecade(songs.topDecade()),
     recap: top,
   };
@@ -78,7 +85,7 @@ export function soundtrackFor(
   if (range) {
     const streak = songs.longestStreak();
     Object.assign(result, {
-      'listening-clock': songs.within(HOUR, songs.topKey(HOUR, 'COUNT(*) DESC')),
+      'listening-clock': songs.peakHour()?.song,
       'monthly-trends': songs.within(MONTH, songs.topKey(MONTH, 'COUNT(*) DESC')),
       'day-of-week': songs.within(WEEKDAY, songs.topKey(WEEKDAY, 'COUNT(*) DESC')),
       streak: streak
@@ -91,6 +98,32 @@ export function soundtrackFor(
   }
 
   return result;
+}
+
+/**
+ * The busiest hour of `range` and its top song, the same song the clock slide plays.
+ * The listening clock sends it with the hours, so the card names it without music.
+ */
+export function peakHourFor(
+  db: Database,
+  uid: string,
+  range: NonNullable<Range>,
+  sort: Sort = DEFAULT_SORT,
+): PeakHour | undefined {
+  return new SongQuery(db, uid, range, sort).peakHour();
+}
+
+/**
+ * The #1 genre of `range` and its top song, the same song the genres slide plays.
+ * The top genres send it on their first row, so the card names it without music.
+ */
+export function topGenreFor(
+  db: Database,
+  uid: string,
+  range: Range,
+  sort: Sort = DEFAULT_SORT,
+): TopGenreSong | undefined {
+  return new SongQuery(db, uid, range, sort).topGenreSong();
 }
 
 /** Queries over one user's scrobbles in one range, ranked by one sort. */
@@ -128,6 +161,13 @@ class SongQuery {
     return this.top(` AND ${key} = ?`, [value]);
   }
 
+  /** The hour with the most plays, the lowest on a tie, and its top song by `sort`. */
+  peakHour(): PeakHour | undefined {
+    const hour = this.topKey(HOUR, 'COUNT(*) DESC');
+    if (typeof hour !== 'number') return undefined;
+    return { hour, song: this.within(HOUR, hour) };
+  }
+
   /** The value of `key` that ranks first by `order` over the range, the lowest value on a tie. */
   topKey(key: string, order: string): unknown {
     return this.#get<{ value: unknown }>(
@@ -138,6 +178,25 @@ class SongQuery {
       GROUP BY 1 ORDER BY ${order}, 1 LIMIT 1`,
       this.#params(),
     )?.value;
+  }
+
+  /** The top artist, counting a play for every artist the track credits, the lowest id on a tie. */
+  topArtist(): string | undefined {
+    return this.#get<{ value: string }>(
+      `SELECT mfa.artist_id AS value
+      FROM scrobbles s
+      JOIN media_file mf ON s.media_file_id = mf.id
+      ${creditedArtists()}
+      WHERE s.user_id = ?${this.#rangeSql()}
+      GROUP BY 1 ORDER BY ${rankBy(this.#sort)}, 1 LIMIT 1`,
+      this.#params(),
+    )?.value;
+  }
+
+  /** The top song that credits `artist`. */
+  byArtist(artist: string | undefined): SoundtrackSong | undefined {
+    if (artist === undefined) return undefined;
+    return this.top(` AND ${creditsArtist()}`, [artist]);
   }
 
   topGenre(): string | undefined {
@@ -151,6 +210,13 @@ class SongQuery {
       GROUP BY 1 ORDER BY ${rankBy(this.#sort)}, 1 LIMIT 1`,
       this.#params(),
     )?.value;
+  }
+
+  /** The genre that ranks first by `sort`, the lowest name on a tie, and its top song. */
+  topGenreSong(): TopGenreSong | undefined {
+    const genre = this.topGenre();
+    if (genre === undefined) return undefined;
+    return { genre, song: this.inGenre(genre) };
   }
 
   inGenre(genre: string | undefined): SoundtrackSong | undefined {

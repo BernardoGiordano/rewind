@@ -12,6 +12,9 @@ import { watch } from '../utils/watch.js';
 
 /** @import { ListeningClock } from '../models/types.js' */
 
+/** Room above the tallest clock bar for the peak callout, as a multiple of its height. */
+const CALLOUT_HEADROOM = 1.35;
+
 /**
  * What every card aspect shares: the stat on screen, its data, and the gradient drawn
  * from the hero cover. Each aspect is a subclass with its own template.
@@ -59,6 +62,20 @@ export class CardsBase extends SignalElement {
     );
   });
 
+  /** The busiest hour, the lowest on a tie, as the server picks it. */
+  peakHour = computed(() => {
+    const list = this.listeningClock.value;
+    const first = list[0];
+    if (first === undefined) return null;
+    return list.reduce((best, h) => (h.plays > best.plays ? h : best), first);
+  });
+
+  /** The busiest hour's top song by the current sort, the one its slide plays. */
+  peakSong = computed(() => this.peakHour.value?.song ?? null);
+
+  /** The #1 genre's top song by the current sort, the one its slide plays. */
+  genreSong = computed(() => this.topGenres.value[0]?.song ?? null);
+
   /** True while ranked lists order by listening time instead of plays. */
   byTime = computed(() => this.#sort.current.value === 'time');
 
@@ -80,6 +97,12 @@ export class CardsBase extends SignalElement {
     Math.max(...this.favoriteDecades.value.map((d) => this.rankValue(d.total_plays, d.total_minutes)), 0),
   );
   maxClockPlays = computed(() => Math.max(...this.listeningClock.value.map((c) => c.plays), 1));
+
+  /** The value at the top of the clock chart, with room for the peak callout when it shows. */
+  clockScaleTop = computed(() => {
+    const max = this.maxClockPlays.value;
+    return this.peakSong.value ? max * CALLOUT_HEADROOM : max;
+  });
   maxDayPlays = computed(() => Math.max(...this.dayOfWeek.value.map((d) => d.plays), 1));
   maxMonthPlays = computed(() => Math.max(...this.monthlyTrends.value.map((m) => m.plays), 1));
 
@@ -98,6 +121,26 @@ export class CardsBase extends SignalElement {
       default: return undefined;
     }
   });
+
+  /**
+   * @param {ListeningClock} hour
+   * @returns {boolean}
+   */
+  isPeakHour(hour) {
+    return this.peakHour.value?.hour === hour.hour;
+  }
+
+  /**
+   * Keeps the peak callout inside the chart. Hours near either end align it to that end.
+   *
+   * @param {ListeningClock} hour
+   * @returns {string}
+   */
+  calloutAlign(hour) {
+    if (hour.hour <= 4) return 'left-0';
+    if (hour.hour >= 20) return 'right-0';
+    return 'left-1/2 -translate-x-1/2';
+  }
 
   /** The first row of each ranked list, which the cards show larger. */
   get topSong() {

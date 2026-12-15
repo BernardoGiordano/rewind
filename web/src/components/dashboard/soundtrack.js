@@ -78,6 +78,26 @@ export class Soundtrack {
   volume = computed(() => this.#volume.value);
 
   /**
+   * Whether the song with `id` is playing now.
+   *
+   * @param {string | undefined} id
+   * @returns {boolean}
+   */
+  playsSong(id) {
+    return this.#playing.value && id !== undefined && this.#song.value?.id === id;
+  }
+
+  /**
+   * Whether a song from the album with `id` is playing now.
+   *
+   * @param {string | undefined} id
+   * @returns {boolean}
+   */
+  playsAlbum(id) {
+    return this.#playing.value && id !== undefined && this.#song.value?.album_id === id;
+  }
+
+  /**
    * @param {NavidromeService} navidrome
    * @param {RewindRange} range
    * @param {RewindSort} sort

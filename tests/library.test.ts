@@ -33,7 +33,7 @@ beforeEach(async () => {
       order_artist_name TEXT, order_album_name TEXT);
     CREATE TABLE artist (id TEXT, name TEXT, large_image_url TEXT);
     CREATE TABLE scrobbles (user_id TEXT, media_file_id TEXT, submission_time INTEGER);
-    INSERT INTO artist VALUES ('artist', 'Artist', ''),
+    INSERT INTO artist VALUES ('artist', 'Artist', ''), ('guest', 'Guest', ''),
       ('private', 'Private', 'https://example.test/private.jpg');
     INSERT INTO user VALUES ('listener', 0), ('other', 0);
     INSERT INTO user_library VALUES ('listener', 1), ('other', 2);
@@ -42,6 +42,9 @@ beforeEach(async () => {
       ('a', 'First', 'Artist', 'artist', 'Album', 'album', 'Artist', 'artist', 180, 1, 1, 0, 1, 1999, 'artist', 'album'),
       ('secret', 'Hidden', 'Private', 'private', 'Private', 'private', 'Private', 'private', 30, 1, 1, 0, 2, 2001, 'private', 'private'),
       ('missing', 'Gone', 'Artist', 'artist', 'Album', 'album', 'Artist', 'artist', 30, 1, 2, 1, 1, 1999, 'artist', 'album');
+    CREATE TABLE media_file_artists AS SELECT id AS media_file_id, artist_id,
+      'artist' AS role FROM media_file;
+    INSERT INTO media_file_artists VALUES ('b', 'guest', 'artist');
     INSERT INTO scrobbles VALUES ('other', 'a', 100);`);
   submissions = [];
   recordLimit = Infinity;
@@ -143,6 +146,11 @@ describe('library and manual scrobbles', () => {
     expect(artist.context.artist).toEqual({ id: 'artist', name: 'Artist', cover_id: 'album' });
     const other = await (await fetch(base + '/api/library?kind=albums&artist=private')).json();
     expect(other.context).toEqual({});
+  });
+  it('browses a guest artist through the tracks that credit them', async () => {
+    const guest = await (await fetch(base + '/api/library?kind=songs&artist=guest')).json();
+    expect(guest.items.map((item: { id: string }) => item.id)).toEqual(['b']);
+    expect(guest.context.artist).toEqual({ id: 'guest', name: 'Guest', cover_id: 'album' });
   });
   it('requires authentication and rejects inaccessible selections', async () => {
     expect(
