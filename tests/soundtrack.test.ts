@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest';
 import Database from 'better-sqlite3';
-import { soundtrackFor } from '../server/soundtrack.ts';
+import { peakHourFor, soundtrackFor } from '../server/soundtrack.ts';
 import { useTimezone } from './timezone.js';
 
 // The fixture's hours and days read in UTC.
@@ -34,6 +34,10 @@ beforeEach(() => {
   song.run('short', 'Short', 'B', 'b', 'y', 100, 0, 2015, genre('Pop'));
   song.run('other', 'Other', 'B', 'b', 'y', 120, 0, 2015, genre('Pop'));
   song.run('gone', 'Gone', 'B', 'b', 'y', 50, 1, 2015, genre('Pop'));
+
+  // Navidrome credits each track's main artist, plus any guests a test adds.
+  db.exec(`CREATE TABLE media_file_artists AS SELECT id AS media_file_id, artist_id,
+    'artist' AS role FROM media_file`);
 
   const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', ?, ?)`);
 
@@ -70,6 +74,21 @@ describe('soundtrackFor', () => {
     expect(songs['listening-clock']).toBe('other');
     expect(songs['streak']).toBe('other');
     expect(songs['song-of-month']).toBe('other');
+  });
+
+  it('credits a play to every artist on the track, but not to album artists', () => {
+    db.prepare(
+      `INSERT INTO media_file VALUES ('duet', 'Duet', 'C feat. D', 'c', 'z', 30, 0, 2015, ?)`,
+    ).run(genre('Pop'));
+    const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'duet', ?)`);
+    for (let i = 0; i < 7; i++) scrobble.run(at(13, 12, i * 5));
+
+    // D leads no track but guests on Duet and Short, so its 11 plays beat B's 10.
+    // A, album artist of Other and Short, would outrank D if album artists counted.
+    db.exec(`INSERT INTO media_file_artists VALUES ('duet', 'c', 'artist'), ('duet', 'd', 'artist'),
+      ('short', 'd', 'artist'), ('other', 'a', 'albumartist'), ('short', 'a', 'albumartist')`);
+
+    expect(ids(soundtrackFor(db, 'listener', YEAR_2025))['top-artists']).toBe('duet');
   });
 
   it('ranks songs and entries by listening time when sorted by time', () => {
@@ -110,5 +129,37 @@ describe('soundtrackFor', () => {
   it('has no song for a range without listens', () => {
     const empty = { startTs: Date.UTC(2024, 0, 1) / 1000, endTs: Date.UTC(2025, 0, 1) / 1000 };
     expect(Object.values(soundtrackFor(db, 'listener', empty)).filter(Boolean)).toEqual([]);
+  });
+});
+
+describe('peakHourFor', () => {
+  it('names the busiest hour and the song its clock slide plays', () => {
+    for (const sort of ['plays', 'time'] as const) {
+      const peak = peakHourFor(db, 'listener', YEAR_2025, sort);
+
+      expect(peak?.hour).toBe(15);
+      expect(peak?.song).toEqual(soundtrackFor(db, 'listener', YEAR_2025, sort)['listening-clock']);
+    }
+  });
+
+  it('takes the lowest hour on a tie', () => {
+    db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'short', ?)`).run(at(9, 2));
+
+    const peak = peakHourFor(db, 'listener', YEAR_2025);
+
+    expect(peak?.hour).toBe(2);
+    expect(peak?.song?.id).toBe('short');
+  });
+
+  it('keeps the hour without a song when only missing files played in it', () => {
+    const scrobble = db.prepare(`INSERT INTO scrobbles VALUES ('listener', 'gone', ?)`);
+    for (let day = 9; day <= 13; day++) scrobble.run(at(day, 16));
+
+    expect(peakHourFor(db, 'listener', YEAR_2025)).toEqual({ hour: 16, song: undefined });
+  });
+
+  it('has no peak for a range without listens', () => {
+    const empty = { startTs: Date.UTC(2024, 0, 1) / 1000, endTs: Date.UTC(2025, 0, 1) / 1000 };
+    expect(peakHourFor(db, 'listener', empty)).toBeUndefined();
   });
 });

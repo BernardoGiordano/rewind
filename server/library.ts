@@ -1,6 +1,7 @@
 import type { Database } from 'better-sqlite3';
 import express from 'express';
 import { createHash } from 'node:crypto';
+import { creditsArtist } from './artists.ts';
 
 type Auth = { uid: string; username: string; password: string };
 type Track = {
@@ -29,6 +30,9 @@ const scope = `COALESCE(mf.missing, 0) = 0 AND (
   OR EXISTS (SELECT 1 FROM user u WHERE u.id = @uid AND u.is_admin = 1))`;
 const trackColumns = `mf.id, mf.title, mf.artist, mf.album, mf.album_id, mf.artist_id,
   mf.duration, mf.disc_number, mf.track_number`;
+
+// Tracks of the `@artist` drill-down: its album artist's, or any track crediting it.
+const byArtist = `(mf.album_artist_id = @artist OR ${creditsArtist('@artist')})`;
 
 /** A selection the server refuses. `code` names the reason for the client to translate. */
 class SelectionError extends Error {
@@ -92,7 +96,7 @@ function describeContext(
            (SELECT a.id FROM artist a WHERE a.id = @artist AND a.large_image_url <> ''),
            MIN(mf.album_id)) AS cover_id
          FROM media_file mf
-         WHERE ${scope} AND (mf.artist_id = @artist OR mf.album_artist_id = @artist)`,
+         WHERE ${scope} AND ${byArtist}`,
       )
       .get({ uid, artist: artistId }) as Named | undefined;
     if (row?.name) context.artist = { id: artistId, name: row.name, cover_id: row.cover_id };
@@ -134,7 +138,7 @@ export function libraryRouter(deps: Dependencies): express.Router {
         artist: String(req.query['artist'] ?? ''),
         album: String(req.query['album'] ?? ''),
       };
-      const where = `${scope} AND (@artist = '' OR mf.artist_id = @artist OR mf.album_artist_id = @artist)
+      const where = `${scope} AND (@artist = '' OR ${byArtist})
         AND (@album = '' OR mf.album_id = @album)
         AND (mf.title LIKE @q ESCAPE '\\' OR mf.artist LIKE @q ESCAPE '\\' OR mf.album LIKE @q ESCAPE '\\')`;
       // `sort_key` mirrors Navidrome's own ordering columns, which strip leading

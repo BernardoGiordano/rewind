@@ -4,7 +4,6 @@ import { DOMINANT_COLOR } from '../services/dominant-color.js';
 import { NAVIDROME } from '../services/navidrome.js';
 import { TIME_UNIT } from '../services/time-unit.js';
 import { REWIND_RANGE } from '../shell/rewind-range.js';
-import { SOUNDTRACK } from './dashboard/soundtrack.js';
 import { REWIND_SORT } from '../shell/rewind-sort.js';
 import { STAT_NAVIGATOR } from './dashboard/stat-navigator.js';
 import { STAT_STORE } from './dashboard/stat-store.js';
@@ -24,12 +23,8 @@ export class CardsBase extends SignalElement {
   #navidrome = inject(NAVIDROME);
   #store = inject(STAT_STORE);
   #nav = inject(STAT_NAVIGATOR);
-  #soundtrack = inject(SOUNDTRACK);
   #sort = inject(REWIND_SORT);
   #unit = inject(TIME_UNIT);
-
-  currentSong = this.#soundtrack.song;
-  isPlaying = this.#soundtrack.playing;
 
   selectedStat = this.#nav.current;
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
@@ -67,6 +62,7 @@ export class CardsBase extends SignalElement {
     );
   });
 
+  /** The busiest hour, the lowest on a tie, as the server picks it. */
   peakHour = computed(() => {
     const list = this.listeningClock.value;
     const first = list[0];
@@ -74,8 +70,8 @@ export class CardsBase extends SignalElement {
     return list.reduce((best, h) => (h.plays > best.plays ? h : best), first);
   });
 
-  /** The most-played song inside the busiest hour, as the soundtrack names it. */
-  peakSong = computed(() => this.#soundtrack.songs.value['listening-clock'] ?? null);
+  /** The busiest hour's top song by the current sort, the one its slide plays. */
+  peakSong = computed(() => this.peakHour.value?.song ?? null);
 
   /** The song the top-genres slide plays: the one inside its #1 genre. */
   genreSong = computed(() => this.#soundtrack.songs.value['top-genres'] ?? null);
@@ -102,10 +98,10 @@ export class CardsBase extends SignalElement {
   );
   maxClockPlays = computed(() => Math.max(...this.listeningClock.value.map((c) => c.plays), 1));
 
-  /** Tops the clock chart, leaving the callout room above the best hour only when it shows. */
-  clockMax = computed(() => {
+  /** The value at the top of the clock chart, with room for the peak callout when it shows. */
+  clockScaleTop = computed(() => {
     const max = this.maxClockPlays.value;
-    return this.peakSong.value && this.peakHour.value ? max * CALLOUT_HEADROOM : max;
+    return this.peakSong.value ? max * CALLOUT_HEADROOM : max;
   });
   maxDayPlays = computed(() => Math.max(...this.dayOfWeek.value.map((d) => d.plays), 1));
   maxMonthPlays = computed(() => Math.max(...this.monthlyTrends.value.map((m) => m.plays), 1));
@@ -126,14 +122,24 @@ export class CardsBase extends SignalElement {
     }
   });
 
-  /** @param {string | undefined} id */
-  isPlayingSong(id) {
-    return this.isPlaying.value && id !== undefined && this.currentSong.value?.id === id;
+  /**
+   * @param {ListeningClock} hour
+   * @returns {boolean}
+   */
+  isPeakHour(hour) {
+    return this.peakHour.value?.hour === hour.hour;
   }
 
-  /** @param {string | undefined} albumId */
-  isPlayingAlbum(albumId) {
-    return this.isPlaying.value && albumId !== undefined && this.currentSong.value?.album_id === albumId;
+  /**
+   * Keeps the peak callout inside the chart. Hours near either end align it to that end.
+   *
+   * @param {ListeningClock} hour
+   * @returns {string}
+   */
+  calloutAlign(hour) {
+    if (hour.hour <= 4) return 'left-0';
+    if (hour.hour >= 20) return 'right-0';
+    return 'left-1/2 -translate-x-1/2';
   }
 
   /** The first row of each ranked list, which the cards show larger. */

@@ -264,7 +264,8 @@ app-dashboard-menu-actions {
   display: contents;
 }
 
-.equalizer {
+/* Bars beside the title now playing. Sized in em, so they scale with that title. */
+app-equalizer {
   display: inline-flex;
   align-items: flex-end;
   gap: 0.125em;
@@ -272,20 +273,24 @@ app-dashboard-menu-actions {
   margin-inline-end: 0.4em;
 }
 
-.equalizer i {
+app-equalizer[hidden] {
+  display: none;
+}
+
+app-equalizer > i {
   width: 0.1875em;
   height: 100%;
-  border-radius: 1px;
+  border-radius: 0.0625em;
   background: currentColor;
   transform-origin: bottom;
   animation: equalizer 0.9s ease-in-out infinite alternate;
 }
 
-.equalizer i:nth-child(2) {
+app-equalizer > i:nth-child(2) {
   animation-delay: -0.3s;
 }
 
-.equalizer i:nth-child(3) {
+app-equalizer > i:nth-child(3) {
   animation-delay: -0.6s;
 }
 
@@ -299,7 +304,7 @@ app-dashboard-menu-actions {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .equalizer i {
+  app-equalizer > i {
     animation: none;
     transform: scaleY(0.6);
   }
