@@ -73,15 +73,6 @@ app-slide[data-aspect='landscape'] .slide {
   white-space: nowrap;
 }
 
-/* Raised out of the card, with the light from above: hardly another colour, a bright rim
-   on top and a shadow below. */
-.slide-brand {
-  color: color-mix(in oklab, var(--ink) 26%, var(--ground));
-  text-shadow:
-    0 -0.055em 0.01em rgb(255 255 255 / 0.48),
-    0 0.07em 0.05em rgb(0 0 0 / 0.55);
-}
-
 /* A list that can outgrow its card scrolls in place. The fade hints at more rows below,
    and the bottom padding lets the last row clear it. */
 .slide-scroll {
