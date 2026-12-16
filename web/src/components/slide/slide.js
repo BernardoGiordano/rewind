@@ -27,6 +27,8 @@ import { AppPanCover } from '../pan-cover.js';
 import { requestArtist } from './artist-click.js';
 import { fitText } from './fit-text.js';
 import { paintContours } from './contours/painter.js';
+import { layerLegend } from './cutpaper/layers.js';
+import { paintCutPaper } from './cutpaper/painter.js';
 import { paintGrooves } from './grooves/painter.js';
 import { legendOf, TIMELINE_STATS } from './grooves/rings.js';
 import { AppSlideRow } from './slide-row.js';
@@ -69,6 +71,7 @@ const DESIGN_SIZE = /** @type {const} */ ({
 const LOOKS = {
   grooves: { paint: paintGrooves, timelineStats: TIMELINE_STATS, legend: legendOf },
   contours: { paint: paintContours },
+  cutpaper: { paint: paintCutPaper, legend: layerLegend },
 };
 
 /** Labels under charts that run over the hours of a day or the days of a month. @type {Partial<Record<StatType, string[]>>} */

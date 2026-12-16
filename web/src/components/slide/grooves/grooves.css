@@ -1,8 +1,14 @@
-/* Grooves: listening drawn as the grooves of a record, over one deep colour per slide. */
+/* Grooves: listening drawn as the grooves of a record, over one deep colour per slide.
+
+   The image export puts a baseline one font size below the top of its text. The ascent
+   makes that true. The font's own is 107%, and its descent of 37.5% shrinks by as much,
+   so text keeps its place on screen to within a pixel. */
 @font-face {
   font-family: 'Jost';
   font-weight: 400 700;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 30.5%;
   src: url('/fonts/jost/jost-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -13,6 +19,8 @@
   font-family: 'Jost';
   font-weight: 400 700;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 30.5%;
   src: url('/fonts/jost/jost-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,

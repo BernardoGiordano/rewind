@@ -163,12 +163,12 @@
           >
             <div
               *for="stat of stats; key: stat.type; index as i"
-              class="flex-1 h-0.5 bg-white/30 rounded-full overflow-hidden"
+              class="flex-1 h-0.5 bg-overlay-dim rounded-full overflow-hidden"
             >
-              <div *if="i < statIndex" class="h-full w-full bg-white rounded-full"></div>
+              <div *if="i < statIndex" class="h-full w-full bg-overlay rounded-full"></div>
               <div
                 *else *if="i === statIndex"
-                class="h-full bg-white rounded-full"
+                class="h-full bg-overlay rounded-full"
                 [class.stories-bar-active]="!autoplayPaused"
                 [class.stories-bar-paused]="autoplayPaused"
               ></div>
@@ -180,11 +180,11 @@
           <button
             type="button"
             (click)="prevStat()"
-            class="export-ignore cursor-pointer absolute left-3 top-1/2 -translate-y-1/2 z-10 hidden medium-up:flex items-center justify-center w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 text-white opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 transition-opacity"
+            class="export-ignore cursor-pointer absolute left-3 top-1/2 -translate-y-1/2 z-10 hidden medium-up:flex items-center justify-center w-8 h-8 rounded-full bg-overlay-fill hover:bg-overlay-fill-hover text-overlay opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 transition-opacity"
             [aria-label]="t('dashboard.previousStat')"
           >
             <svg
-              class="w-4 h-4 text-white"
+              class="w-4 h-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke-width="2.5"
@@ -198,11 +198,11 @@
           <button
             type="button"
             (click)="nextStat()"
-            class="export-ignore cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 z-10 hidden medium-up:flex items-center justify-center w-8 h-8 rounded-full bg-black/25 hover:bg-black/40 text-white opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 transition-opacity"
+            class="export-ignore cursor-pointer absolute right-3 top-1/2 -translate-y-1/2 z-10 hidden medium-up:flex items-center justify-center w-8 h-8 rounded-full bg-overlay-fill hover:bg-overlay-fill-hover text-overlay opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100 transition-opacity"
             [aria-label]="t('dashboard.nextStat')"
           >
             <svg
-              class="w-4 h-4 text-white"
+              class="w-4 h-4"
               fill="none"
               viewBox="0 0 24 24"
               stroke-width="2.5"
@@ -218,7 +218,7 @@
             type="button"
             (click)="openStatSheet()"
             [aria-expanded]="statSheetOpen"
-            class="export-ignore cursor-pointer medium-up:hidden absolute bottom-3 left-3 z-20 flex items-center gap-1.5 max-w-[55%] pl-3 pr-2 py-1.5 rounded-full bg-black/45 backdrop-blur-sm text-white text-sm font-medium hover:bg-black/60 transition-colors"
+            class="export-ignore cursor-pointer medium-up:hidden absolute bottom-3 left-3 z-20 flex items-center gap-1.5 max-w-[55%] pl-3 pr-2 py-1.5 rounded-full bg-overlay-pill backdrop-blur-sm text-overlay text-sm font-medium hover:bg-overlay-pill-hover transition-colors"
           >
             <span class="truncate">{{ t(selectedDef?.labelKey ?? 'dashboard.statisticsShort') }}</span>
             <app-icon name="heroChevronDown" class="w-4 h-4 shrink-0 rotate-180" aria-hidden="true"></app-icon>
@@ -230,7 +230,7 @@
               *if="autoplay"
               type="button"
               (click)="toggleAutoplayPause()"
-              class="cursor-pointer w-8 h-8 rounded-full bg-black/25 flex items-center justify-center text-white hover:bg-black/40 transition-colors"
+              class="cursor-pointer w-8 h-8 rounded-full bg-overlay-fill flex items-center justify-center text-overlay hover:bg-overlay-fill-hover transition-colors"
               [aria-label]="t(autoplayPaused ? 'dashboard.resumeAutoplay' : 'dashboard.pauseAutoplay')"
             >
               <svg *if="autoplayPaused" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -251,7 +251,7 @@
             <button
               type="button"
               (click)="exportCard()"
-              class="cursor-pointer w-8 h-8 rounded-full bg-black/25 flex items-center justify-center text-white hover:bg-black/40 transition-colors"
+              class="cursor-pointer w-8 h-8 rounded-full bg-overlay-fill flex items-center justify-center text-overlay hover:bg-overlay-fill-hover transition-colors"
               [aria-label]="t('dashboard.exportImage')"
               [title]="t('dashboard.exportImage')"
             >

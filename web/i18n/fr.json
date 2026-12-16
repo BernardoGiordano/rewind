@@ -30,7 +30,8 @@
   "cardStyle": {
     "label": "Style des cartes",
     "grooves": "Sillons",
-    "contours": "Contours"
+    "contours": "Contours",
+    "cutpaper": "Papier découpé"
   },
   "locale": {
     "label": "Langue"
@@ -218,6 +219,11 @@
     "onRepeatSubtitle": "Titres écoutés 3 fois ou plus dans la même journée",
     "playsByHour": "Écoutes par heure de la journée",
     "playsByDay": "Écoutes par jour du mois",
+    "layers": {
+      "$comment": "Explique l'illustration, qui dessine une série comme des couches de papier découpé. Une ligne courte au pied de la carte.",
+      "one": "Chaque couche est une semaine entière",
+      "other": "Chaque couche vaut {count} semaines entières"
+    },
     "rings": {
       "$comment": "Explique l'illustration, qui dessine les écoutes comme les sillons d'un disque. Une ligne courte au pied de la carte.",
       "day": "Chaque anneau est un jour",

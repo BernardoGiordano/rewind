@@ -30,7 +30,8 @@
   "cardStyle": {
     "label": "Estilo de las tarjetas",
     "grooves": "Surcos",
-    "contours": "Contornos"
+    "contours": "Contornos",
+    "cutpaper": "Papel recortado"
   },
   "locale": {
     "label": "Idioma"
@@ -216,6 +217,11 @@
     "onRepeatSubtitle": "Canciones que escuchaste 3 o más veces en un mismo día",
     "playsByHour": "Reproducciones por hora del día",
     "playsByDay": "Reproducciones por día del mes",
+    "layers": {
+      "$comment": "Explica la ilustración, que dibuja una racha como capas de papel recortado. Una línea corta al pie de la tarjeta.",
+      "one": "Cada capa es una semana completa",
+      "other": "Cada capa: {count} semanas completas"
+    },
     "rings": {
       "$comment": "Explica la ilustración, que dibuja las escuchas como los surcos de un disco. Una línea corta al pie de la tarjeta.",
       "day": "Cada anillo es un día",

@@ -30,7 +30,8 @@
   "cardStyle": {
     "label": "卡片样式",
     "grooves": "唱片纹",
-    "contours": "等高线"
+    "contours": "等高线",
+    "cutpaper": "剪纸"
   },
   "locale": {
     "label": "语言"
@@ -218,6 +219,11 @@
     "onRepeatSubtitle": "单日播放至少 3 次的歌曲",
     "playsByHour": "按小时统计的播放次数",
     "playsByDay": "按日期统计的播放次数",
+    "layers": {
+      "$comment": "说明卡片图案：用层层剪纸表现连续听歌的天数。位于卡片底部，一行短句。",
+      "one": "每一层代表完整的一周",
+      "other": "每一层代表完整的 {count} 周"
+    },
     "rings": {
       "$comment": "说明卡片图案：用唱片纹路表现听歌记录。位于卡片底部，一行短句。",
       "day": "每一圈代表一天",

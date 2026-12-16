@@ -30,7 +30,8 @@
   "cardStyle": {
     "label": "Card style",
     "grooves": "Grooves",
-    "contours": "Contours"
+    "contours": "Contours",
+    "cutpaper": "Cut Paper"
   },
   "locale": {
     "label": "Language"
@@ -218,6 +219,11 @@
     "onRepeatSubtitle": "Songs you played 3+ times in a single day",
     "playsByHour": "Plays by hour of day",
     "playsByDay": "Plays by day of month",
+    "layers": {
+      "$comment": "Explains the artwork, which draws a streak as layers of cut paper. One short line at the foot of a card.",
+      "one": "Each layer is one full week",
+      "other": "Each layer is {count} full weeks"
+    },
     "rings": {
       "$comment": "Explains the artwork, which draws listening as the grooves of a record. One short line at the foot of a card.",
       "day": "Each ring is one day",

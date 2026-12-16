@@ -30,7 +30,8 @@
   "cardStyle": {
     "label": "Stile delle schede",
     "grooves": "Solchi",
-    "contours": "Contorni"
+    "contours": "Contorni",
+    "cutpaper": "Carta ritagliata"
   },
   "locale": {
     "label": "Lingua"
@@ -216,6 +217,11 @@
     "onRepeatSubtitle": "Brani ascoltati 3 o più volte in un solo giorno",
     "playsByHour": "Ascolti per ora del giorno",
     "playsByDay": "Ascolti per giorno del mese",
+    "layers": {
+      "$comment": "Spiega la grafica, che disegna una serie come strati di carta ritagliata. Una riga breve in fondo alla scheda.",
+      "one": "Ogni strato è una settimana intera",
+      "other": "Ogni strato vale {count} settimane intere"
+    },
     "rings": {
       "$comment": "Spiega la grafica, che disegna gli ascolti come i solchi di un disco. Una riga breve in fondo alla scheda.",
       "day": "Ogni anello è un giorno",

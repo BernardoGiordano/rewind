@@ -162,7 +162,8 @@ function showsWhole(entry) {
   const frame = entry.parentElement?.getBoundingClientRect();
   if (!frame) return true;
   const { top } = entry.getBoundingClientRect();
-  const { bottom } = (entry.lastElementChild ?? entry).getBoundingClientRect();
+  const shown = [...entry.children].filter((child) => child.getClientRects().length > 0);
+  const { bottom } = (shown.at(-1) ?? entry).getBoundingClientRect();
   return top >= frame.top - 1 && bottom <= frame.bottom + 1;
 }
 

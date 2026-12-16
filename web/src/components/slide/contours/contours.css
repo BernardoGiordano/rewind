@@ -1,12 +1,18 @@
 /* Contours: glowing bands on near-black, wide heavy type in one accent, hairline rules.
 
    Widths of one font get names of their own. The image export draws text by family name
-   and ignores font-stretch, so a width set that way would come out normal. */
+   and ignores font-stretch, so a width set that way would come out normal.
+
+   The export also puts a baseline one font size below the top of its text. The ascent
+   makes that true. The font's own is 87.8%, and its descent of 21% grows by as much, so
+   text keeps its place on screen to within a pixel. */
 @font-face {
   font-family: 'Archivo';
   font-weight: 400 900;
   font-stretch: 100%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -18,6 +24,8 @@
   font-weight: 400 900;
   font-stretch: 100%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -28,6 +36,8 @@
   font-weight: 400 900;
   font-stretch: 112%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -39,6 +49,8 @@
   font-weight: 400 900;
   font-stretch: 112%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -49,6 +61,8 @@
   font-weight: 400 900;
   font-stretch: 125%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -60,6 +74,8 @@
   font-weight: 400 900;
   font-stretch: 125%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
@@ -71,6 +87,8 @@
   font-weight: 900;
   font-stretch: 62%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-slim-italic-latin-ext.woff2') format('woff2');
   unicode-range:
     U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
@@ -83,6 +101,8 @@
   font-weight: 900;
   font-stretch: 62%;
   font-display: swap;
+  ascent-override: 100%;
+  descent-override: 33.2%;
   src: url('/fonts/archivo/archivo-slim-italic-latin.woff2') format('woff2');
   unicode-range:
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,

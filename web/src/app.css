@@ -2,6 +2,7 @@
 @import './components/slide/slide.css';
 @import './components/slide/grooves/grooves.css';
 @import './components/slide/contours/contours.css';
+@import './components/slide/cutpaper/cutpaper.css';
 
 @source '../src/**/*.js';
 @source '../src/**/*.html';
@@ -54,6 +55,14 @@
 
   --color-accent: oklch(64.5% 0.246 16.439);
   --color-accent-strong: oklch(58.6% 0.253 17.585);
+
+  /* Controls over the card. A card style with light cards sets darker ones. */
+  --color-overlay: #fff;
+  --color-overlay-dim: rgb(255 255 255 / 0.3);
+  --color-overlay-fill: rgb(0 0 0 / 0.25);
+  --color-overlay-fill-hover: rgb(0 0 0 / 0.4);
+  --color-overlay-pill: rgb(0 0 0 / 0.45);
+  --color-overlay-pill-hover: rgb(0 0 0 / 0.6);
 }
 
 /* ThemeService adds html.dark for the dark and black themes. */
