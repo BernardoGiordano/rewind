@@ -35,13 +35,16 @@ export function summaryTitle(range, i18n, today = new Date()) {
   }
   if (range.kind === 'all-time') return i18n.t('stats.summaryByRange.allTime');
 
-  /** @param {ReturnType<typeof rangePresets>} presets */
-  const matches = (presets) =>
-    presets.find((p) => p.labelKey !== 'range.preset.allTime' && sameRange(p.range, range));
+  const preset = rangePresets(today).find(
+    (p) => p.labelKey !== 'range.preset.allTime' && sameRange(p.range, range),
+  );
+  if (preset) return i18n.t(preset.labelKey.replace('range.preset.', 'stats.summaryByRange.'));
+
+  // A rolling week picked yesterday still reads as last week, as it does in rangeLabel.
   const yesterday = new Date(today);
   yesterday.setDate(today.getDate() - 1);
-  const preset = matches(rangePresets(today)) ?? matches(rangePresets(yesterday));
-  if (preset) return i18n.t(preset.labelKey.replace('range.preset.', 'stats.summaryByRange.'));
+  const lastWeek = rangePresets(yesterday).find((p) => p.labelKey === 'range.preset.lastWeek');
+  if (lastWeek && sameRange(lastWeek.range, range)) return i18n.t('stats.summaryByRange.lastWeek');
   return i18n.t('stats.summaryByRange.custom');
 }
 

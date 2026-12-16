@@ -262,4 +262,29 @@ describe('summaryTitle', () => {
     expect(summaryTitle({ kind: 'year', year: '2026' }, en, today)).toBe('Your Year in Music');
     expect(summaryTitle(CUSTOM, en, today)).toBe('This Period in Music');
   });
+
+  it('keeps yesterday rolling weeks as last week, even across a year boundary', () => {
+    const yesterday = new Date(2026, 2, 14);
+    const lastWeek = rangePresets(yesterday).find((p) => p.labelKey === 'range.preset.lastWeek')!.range;
+    expect(summaryTitle(lastWeek, en, today)).toBe('Your Last Week in Music');
+
+    const newYear = new Date(2026, 0, 3);
+    const prevYear = new Date(2026, 0, 2);
+    const boundaryWeek = rangePresets(prevYear).find(
+      (p) => p.labelKey === 'range.preset.lastWeek',
+    )!.range;
+    expect(summaryTitle(boundaryWeek, en, newYear)).toBe('Your Last Week in Music');
+  });
+
+  it('does not promote other yesterday windows to quick-pick titles', () => {
+    const yesterday = new Date(2026, 2, 14);
+    const last30 = rangePresets(yesterday).find((p) => p.labelKey === 'range.preset.last30Days')!.range;
+    expect(summaryTitle(last30, en, today)).toBe('This Period in Music');
+
+    const firstOfMonth = new Date(2026, 3, 1);
+    const prevMonth = rangePresets(new Date(2026, 2, 31)).find(
+      (p) => p.labelKey === 'range.preset.lastMonth',
+    )!.range;
+    expect(summaryTitle(prevMonth, en, firstOfMonth)).toBe('This Period in Music');
+  });
 });
