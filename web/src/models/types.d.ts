@@ -334,6 +334,8 @@ export interface SlideFormat extends I18n {
   listenedKey: string;
   /** True while ranked lists order by listening time instead of plays. */
   byTime: boolean;
+  /** The summary card's title for the chosen period, when the caller knows it. */
+  summaryTitle?: string;
 }
 
 export interface ArtistHeatmapDay {

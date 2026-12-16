@@ -3,15 +3,18 @@ import {
   currentPath,
   defineComponent,
   inject,
+  locale,
   navigate,
   queryParams,
   signal,
   SignalElement,
+  t,
   untracked,
 } from '@srljs/core';
 
 import { AppArt } from '../art/art.js';
 import { AppIcon } from '../icon/icon.js';
+import { statLabel } from '../../models/stats.js';
 import { AppSlide } from '../slide/slide.js';
 import { AppTornEdge } from '../torn-edge.js';
 import { NAVIDROME } from '../../services/navidrome.js';
@@ -30,7 +33,7 @@ import { STAT_STORE } from './stat-store.js';
 import { STAT_PARAM } from './stat-traversal.js';
 import { watch } from '../../utils/watch.js';
 
-/** @import { StatType } from '../../models/types.js' */
+/** @import { StatDefinition, StatType } from '../../models/types.js' */
 
 /** Horizontal travel that counts as a swipe rather than a tap. */
 const SWIPE_THRESHOLD_PX = 48;
@@ -66,6 +69,11 @@ export class Dashboard extends SignalElement {
   error = this.#store.error;
 
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
+
+  /** @param {StatDefinition} def */
+  statLabel(def) {
+    return statLabel(def, this.#range.current.value, { t, locale: locale.value });
+  }
 
   /** A compact viewport has no room for anything but the portrait card. */
   effectiveCardMode = computed(() =>

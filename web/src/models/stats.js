@@ -1,4 +1,6 @@
-/** @import { StatDefinition } from './types.js' */
+import { rangePresets, sameRange } from './range.js';
+
+/** @import { I18n, StatDefinition, StatRange } from './types.js' */
 
 /** @type {StatDefinition[]} */
 export const STAT_DEFINITIONS = [
@@ -17,3 +19,38 @@ export const STAT_DEFINITIONS = [
   { type: 'favorite-decades', labelKey: 'stats.favoriteDecades', icon: 'heroRadio', yearOnly: false },
   { type: 'recap', labelKey: 'stats.recap', icon: 'heroHeart', yearOnly: false },
 ];
+
+/**
+ * The summary card's title follows the chosen listening period.
+ *
+ * @param {StatRange} range
+ * @param {I18n} i18n
+ * @param {Date} [today]
+ * @returns {string}
+ */
+export function summaryTitle(range, i18n, today = new Date()) {
+  if (range.kind === 'year') return i18n.t('stats.summaryByRange.year', { year: range.year });
+  if (range.kind === 'all-time') return i18n.t('stats.summaryByRange.allTime');
+
+  /** @param {ReturnType<typeof rangePresets>} presets */
+  const matches = (presets) =>
+    presets.find((p) => p.labelKey !== 'range.preset.allTime' && sameRange(p.range, range));
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const preset = matches(rangePresets(today)) ?? matches(rangePresets(yesterday));
+  if (preset) return i18n.t(preset.labelKey.replace('range.preset.', 'stats.summaryByRange.'));
+  return i18n.t('stats.summary');
+}
+
+/**
+ * A stat's label for the current range, so the summary reads the same everywhere.
+ *
+ * @param {StatDefinition} def
+ * @param {StatRange} range
+ * @param {I18n} i18n
+ * @param {Date} [today]
+ * @returns {string}
+ */
+export function statLabel(def, range, i18n, today = new Date()) {
+  return def.type === 'summary' ? summaryTitle(range, i18n, today) : i18n.t(def.labelKey);
+}

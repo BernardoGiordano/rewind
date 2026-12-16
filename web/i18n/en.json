@@ -121,6 +121,13 @@
   },
   "stats": {
     "summary": "Your Year in Music",
+    "summaryByRange": {
+      "allTime": "Your All Time in Music",
+      "lastWeek": "Your Last Week in Music",
+      "last30Days": "Your Last 30 Days in Music",
+      "lastMonth": "Your Last Month in Music",
+      "year": "Your {year} in Music"
+    },
     "topSongs": "Top Songs",
     "topArtists": "Top Artists",
     "topAlbums": "Top Albums",

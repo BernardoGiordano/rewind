@@ -11,6 +11,7 @@ import {
 } from '@srljs/core';
 
 import { HERO_COVERS, slideFor } from '../../models/slide.js';
+import { summaryTitle } from '../../models/stats.js';
 import { CARD_STYLE } from '../../services/card-style.js';
 import { NAVIDROME } from '../../services/navidrome.js';
 import { TIME_UNIT } from '../../services/time-unit.js';
@@ -121,6 +122,7 @@ export class AppSlide extends SignalElement {
       listenedKey:
         this.#unit.unit.value === 'hours' ? 'cards.hoursListened' : 'cards.minutesListened',
       byTime: this.#sort.current.value === 'time',
+      summaryTitle: summaryTitle(this.#range.current.value, { t, locale: locale.value }),
     }),
   );
 
