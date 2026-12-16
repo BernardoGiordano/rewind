@@ -2,15 +2,7 @@
 
 A self-hosted "Spotify Wrapped"-style experience for [Navidrome](https://www.navidrome.org/) users. Rewind reads from your Navidrome data directly and turns your scrobble history into a rich, visual recap of your listening habits, broken down by year or across all time.
 
-![Demo2](assets/demo2.png)
-
-![Demo3](assets/demo3.png)
-
-![Demo4](assets/demo4.png)
-
-![Demo](assets/demo.png)
-
-![Collage](assets/collage.png)
+![Top Artists in the four card styles](assets/themes.png)
 
 ## What you get
 
@@ -18,7 +10,27 @@ Rewind gives you a stories-style slideshow (think Instagram stories) that go thr
 
 Each slide plays a song from your library that fits it, streamed from Navidrome: your #1 song on top songs, the most-played song of your top artist, genre or decade, a random track you played from your top album, the song you played most in your busiest hour, weekday or month, or during your longest streak. Moving between slides crossfades to the next song. The speaker button next to the export button mutes the music, and hovering it opens a volume slider. Music needs `NAVIDROME_URL`. Browsers hold sound back until your first click or key press on the page.
 
+![All 14 cards in the Grooves style](assets/collage.png)
+
+## Card styles
+
+Rewind comes in four styles, and each one dresses the whole app along with the cards. Its colours follow the slide on screen. Pick a style in the account menu, next to the light, dark and black themes. Cards come in portrait, square and landscape.
+
+| Grooves | Contours |
+|---|---|
+| ![Statistics in Grooves](assets/grooves.png) | ![Statistics in Contours](assets/contours.png) |
+
+| Cut Paper | Slipstream |
+|---|---|
+| ![Statistics in Cut Paper](assets/cut-paper.png) | ![Statistics in Slipstream](assets/slipstream.png) |
+
+Every artist has a page with their plays over the year, top tracks and top albums.
+
+![An artist page in Grooves](assets/artist.png)
+
 ## Library and manual scrobbles
+
+![The library in Cut Paper](assets/library.png)
 
 Open **Library** to browse artists, albums, and songs, including music with no recorded listens.
 
