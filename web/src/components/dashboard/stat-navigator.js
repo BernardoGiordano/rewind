@@ -31,7 +31,7 @@ export class StatNavigator {
   #current = signal(/** @type {StatType} */ ('summary'));
   #autoplay = signal(false);
   #paused = signal(false);
-  #restored = false;
+  #restored = signal(false);
 
   /** @type {ReturnType<typeof setTimeout> | null} */
   #timer = null;
@@ -43,6 +43,14 @@ export class StatNavigator {
   list;
 
   current = computed(() => this.#current.value);
+
+  /** What the URL asked for when the page opened. */
+  #asked = new URLSearchParams(location.search).get(STAT_PARAM);
+
+  /** The selection, or before it is restored the one the URL asks for. */
+  upcoming = computed(() =>
+    !this.#restored.value && isStatType(this.#asked) ? this.#asked : this.#current.value,
+  );
   autoplay = computed(() => this.#autoplay.value);
   paused = computed(() => this.#paused.value);
 
@@ -85,12 +93,11 @@ export class StatNavigator {
    * @param {string | null} statParam
    */
   restore(statParam) {
-    if (this.#restored) return;
-    this.#restored = true;
-
+    if (this.#restored.value) return;
     if (isStatType(statParam) && this.list.value.some((d) => d.type === statParam)) {
       this.#current.value = statParam;
     }
+    this.#restored.value = true;
 
     if (localStorage.getItem(AUTOPLAY_KEY) !== 'false') this.startAutoplay();
   }

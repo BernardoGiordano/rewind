@@ -321,7 +321,6 @@
   },
   "library": {
     "title": "Library",
-    "kicker": "Your collection",
     "intro": "Everything Rewind can see, including music you have never played. Add the listens that never made it to Navidrome.",
     "views": "Library views",
     "breadcrumb": "Breadcrumb",

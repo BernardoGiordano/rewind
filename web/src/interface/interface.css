@@ -1,0 +1,471 @@
+/* The interface around the card. This sheet holds what all card styles share. Each style
+   has a sheet of its own beside it, which brings fonts, shapes and marks, and selects on
+   the data-look that InterfaceStyle sets on the page.
+
+   Colours are the --color-* roles of app.css, so a sheet here never names one. */
+
+html {
+  /* Rules between rows, and around groups of them. */
+  --line: var(--color-edge);
+  --line-width: 1px;
+}
+
+@layer components {
+  .ruled {
+    border-top: var(--line-width) solid var(--line);
+  }
+  .ruled-end {
+    border-bottom: var(--line-width) solid var(--line);
+  }
+
+  /* ---- Type ---- */
+
+  .ui-title {
+    margin: 0;
+    line-height: 1;
+    text-wrap: balance;
+  }
+  /* A cut-off name needs a line height that holds its descenders. The margins take the
+     extra space back. */
+  .ui-name {
+    overflow: hidden;
+    margin: -0.06em 0 -0.1em -0.02em;
+    padding-left: 0.02em;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ui-heading,
+  .ui-label,
+  .ui-caption {
+    margin: 0;
+    line-height: 1.2;
+  }
+  .ui-caption {
+    color: var(--color-ink-muted);
+    font-size: var(--text-xs);
+    font-weight: 600;
+  }
+  .ui-item {
+    line-height: 1.25;
+  }
+  .ui-sub {
+    color: var(--color-ink-muted);
+    font-size: var(--text-sm);
+    line-height: 1.25;
+  }
+  .ui-figure,
+  .ui-value,
+  .ui-rank {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- Rail ---- */
+
+  .rail {
+    background-color: var(--color-rail);
+    color: var(--color-on-rail);
+    border-color: var(--color-edge);
+  }
+  .rail-button {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-control);
+    color: color-mix(in oklab, var(--color-on-rail) 74%, var(--color-rail));
+    cursor: pointer;
+    transition:
+      color 150ms,
+      background-color 150ms;
+  }
+  .rail-button:hover {
+    background-color: color-mix(in oklab, var(--color-on-rail) 14%, transparent);
+    color: var(--color-on-rail);
+  }
+  .rail-button-tall {
+    flex-direction: column;
+    gap: 0.1875rem;
+    width: 3.25rem;
+    height: auto;
+    padding-block: 0.375rem;
+    border-radius: var(--radius-lg);
+  }
+  .rail-caption {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: calc(var(--text-xs) * 0.92);
+    font-weight: 600;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rail-button[aria-current='page'],
+  .rail-button[aria-expanded='true'] {
+    background-color: var(--color-selected);
+    color: var(--color-on-selected);
+  }
+  .rail-button[aria-pressed='true'] {
+    box-shadow: inset 0 0 0 1px currentcolor;
+    color: var(--color-accent);
+  }
+  .avatar {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-control);
+    background-color: var(--color-selected);
+    color: var(--color-on-selected);
+    font-weight: 700;
+  }
+
+  /* ---- Sidebar ---- */
+
+  .sidebar-period {
+    position: relative;
+    height: 12.25rem;
+    flex: none;
+    overflow: hidden;
+  }
+  .period-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1.5rem 1.5rem 0.75rem;
+  }
+  .ui-period {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .sidebar-handle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 1rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--radius-control);
+    background-color: var(--color-selected);
+    color: var(--color-on-selected);
+    cursor: pointer;
+  }
+
+  .nav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    width: 100%;
+    min-height: 2.5rem;
+    padding-inline: 1.5rem;
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 150ms;
+  }
+  .nav-item:hover {
+    background-color: color-mix(in oklab, var(--color-ink) 7%, transparent);
+  }
+  .nav-icon {
+    position: relative;
+    display: flex;
+    flex: none;
+    font-size: 1.125rem;
+    color: var(--color-ink-muted);
+  }
+  .nav-label {
+    position: relative;
+    line-height: 1.2;
+  }
+
+  /* ---- Pages ---- */
+
+  .ui-tabs {
+    display: flex;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .ui-tabs {
+      gap: 1.75rem;
+    }
+  }
+  .ui-tab {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 3.5rem;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 150ms;
+  }
+  .ui-tab:hover {
+    color: var(--color-ink);
+  }
+  .ui-tab[aria-selected='true']::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 3px;
+    background-color: var(--color-accent);
+  }
+
+  .ui-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-control);
+    box-shadow: inset 0 0 0 1px var(--color-edge-raised);
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.25;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .ui-button:hover:not(:disabled) {
+    background-color: var(--color-fill);
+    color: var(--color-ink);
+  }
+  .ui-button:disabled {
+    cursor: default;
+    opacity: 0.4;
+  }
+  .ui-button-primary {
+    background-color: var(--color-accent);
+    box-shadow: none;
+    color: var(--color-on-accent);
+  }
+  .ui-button-primary:hover:not(:disabled) {
+    background-color: var(--color-accent-strong);
+    color: var(--color-on-accent);
+  }
+
+  /* A choice in a panel: a preset, a year, a unit. */
+  .ui-choice {
+    border-radius: var(--radius-md);
+    color: var(--color-ink-soft);
+    cursor: pointer;
+    transition:
+      background-color 150ms,
+      color 150ms;
+  }
+  .ui-choice:hover {
+    background-color: var(--color-fill-raised);
+    color: var(--color-ink);
+  }
+  .ui-choice[aria-pressed='true'] {
+    background-color: var(--color-selected);
+    color: var(--color-on-selected);
+  }
+
+  .ui-field {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 2.875rem;
+    color: var(--color-ink-muted);
+    border-bottom: 1px solid var(--color-accent);
+  }
+  .ui-field input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: none;
+    color: var(--color-ink);
+  }
+  .ui-field input::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
+  .ui-field:focus-within {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .ui-spinner {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid var(--color-edge);
+    border-top-color: var(--color-ink);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  /* ---- Library ---- */
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .tiles {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      column-gap: 1.75rem;
+    }
+  }
+  @media (min-width: 1280px) {
+    .tiles {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .tile-art {
+    position: relative;
+    aspect-ratio: 1;
+  }
+  .tile-cover {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: var(--color-fill);
+    border-radius: var(--radius-cover);
+  }
+  .tile-cover[data-round] {
+    border-radius: var(--radius-photo);
+  }
+  .tile-plays {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .tile-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .list-cover {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    overflow: hidden;
+    border-radius: var(--radius-cover);
+    background-color: var(--color-fill);
+  }
+
+  /* ---- Artist ---- */
+
+  .artist-hero {
+    position: relative;
+    overflow: hidden;
+  }
+  .artist-intro {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 2.75rem;
+    padding-block: 2rem 1rem;
+  }
+  .artist-text {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+  .artist-photo {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: 10rem;
+    height: 10rem;
+    overflow: hidden;
+    border-radius: var(--radius-photo);
+  }
+  @media (min-width: 640px) {
+    .artist-intro {
+      flex-direction: row;
+      align-items: center;
+      gap: 3rem;
+      height: 18rem;
+      padding-block: 0;
+    }
+    .artist-text {
+      flex: 1;
+      align-self: flex-end;
+      padding-bottom: 2rem;
+    }
+    .artist-photo {
+      margin-right: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .artist-intro {
+      gap: 6rem;
+      height: 21.75rem;
+    }
+    .artist-photo {
+      width: 14rem;
+      height: 14rem;
+      margin-right: 5.5rem;
+    }
+  }
+
+  .metric {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.125rem;
+    padding-top: 0.75rem;
+  }
+  .metric dd {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  /* The share of the busiest day, from 0 to 1, is --heat on each cell. */
+  .heat-cell {
+    aspect-ratio: 1;
+    background-color: color-mix(in oklab, var(--color-ink) 10%, transparent);
+  }
+  .heat-cell[data-plays] {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent) calc(30% + 70% * var(--heat)),
+      var(--color-surface)
+    );
+  }
+  .heat-cell[data-outside] {
+    visibility: hidden;
+  }
+}
+
+/* Only Cut Paper tears its sheets. */
+app-torn-edge > svg {
+  display: none;
+}
+
+app-art {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

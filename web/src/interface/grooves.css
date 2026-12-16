@@ -1,0 +1,165 @@
+/* Grooves: one even sans, round marks and hairlines in the accent colour. */
+html[data-look='grooves'] {
+  --font-sans: Jost, ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.84rem;
+  --text-sm: 0.97rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.375rem;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+
+  --line: color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+@layer components {
+  html[data-look='grooves'] {
+    .ui-title {
+      color: var(--color-accent);
+      font-size: clamp(3.25rem, 8vw, 5.75rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+    }
+    .ui-name {
+      font-size: calc(clamp(3rem, 8vw, 6.5rem) * var(--fit, 1));
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .ui-heading {
+      color: var(--color-accent);
+      font-size: 1.375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .ui-label {
+      color: var(--color-accent);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .ui-item {
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .ui-value,
+    .ui-rank {
+      font-size: 1.1875rem;
+      font-weight: 600;
+    }
+    .ui-rank {
+      color: var(--color-accent);
+    }
+    .ui-figure {
+      font-size: clamp(1.75rem, 3vw, 2.375rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+    .ui-wordmark {
+      font-size: 0.97rem;
+      font-weight: 600;
+    }
+
+    /* The record turns around the handle of the sidebar. */
+    .period-text {
+      justify-content: space-between;
+    }
+    .ui-period {
+      max-width: 14rem;
+      font-size: calc(4.25rem * var(--fit, 1));
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+    .sidebar-handle {
+      top: 0.8125rem;
+      width: 2.125rem;
+      height: 2.125rem;
+    }
+
+    .nav-item {
+      border-top: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+    }
+    .nav-label {
+      font-size: 1.0625rem;
+    }
+    /* The label of a record, with the first two grooves around it. */
+    .nav-item[aria-current] {
+      .nav-label {
+        color: var(--color-accent);
+        font-weight: 600;
+      }
+      .nav-icon {
+        color: var(--color-on-accent);
+      }
+      .nav-icon::before {
+        content: '';
+        position: absolute;
+        inset: -0.25rem;
+        border-radius: 50%;
+        background-color: var(--color-accent);
+        box-shadow:
+          0 0 0 2px var(--color-surface-sunken),
+          0 0 0 3px var(--color-accent),
+          0 0 0 4.5px var(--color-surface-sunken),
+          0 0 0 5.5px var(--color-accent);
+      }
+      .nav-icon > * {
+        position: relative;
+      }
+    }
+
+    .ui-tab {
+      font-size: 1.125rem;
+      font-weight: 500;
+    }
+    .ui-tab[aria-selected='true'] {
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+    .ui-tab[aria-selected='true']::after {
+      bottom: 1px;
+      height: 10px;
+      background: repeating-linear-gradient(
+        to top,
+        var(--color-accent) 0 1.5px,
+        transparent 1.5px 4px
+      );
+      mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.35), #000);
+    }
+
+    /* A sleeve, with room for its record on the right. Artists are the label of theirs. */
+    .tile-art:not([data-round]) {
+      aspect-ratio: 190 / 150;
+    }
+    .tile-art:not([data-round]) .tile-cover {
+      right: auto;
+      width: 79%;
+    }
+    .tile-cover[data-played]:not([data-round]) {
+      box-shadow: 3px 0 8px rgb(0 0 0 / 0.3);
+    }
+    .tile-art[data-round] .tile-cover {
+      inset: 15%;
+    }
+
+    .list-cover {
+      border-radius: 50%;
+    }
+    .heat-cell {
+      border-radius: 50%;
+      background-color: color-mix(in oklab, var(--color-ink) 28%, transparent);
+      scale: 0.2;
+    }
+    .heat-cell[data-plays] {
+      background-color: var(--color-accent);
+      scale: calc(0.38 + 0.62 * var(--heat));
+    }
+    .meter {
+      border-radius: 9999px;
+    }
+  }
+}

@@ -18,7 +18,7 @@
   >
     <app-icon name="heroChevronLeft" class="w-3.5 h-3.5" aria-hidden="true"></app-icon>
   </button>
-  <span class="flex-1 text-center text-sm font-semibold text-ink" aria-live="polite">
+  <span class="ui-item flex-1 text-center text-ink" aria-live="polite">
     {{ monthLabel }}
   </span>
   <button
@@ -47,7 +47,7 @@
 <div class="grid grid-cols-7 mb-1" aria-hidden="true">
   <div
     *for="w of weekdays; key: w"
-    class="text-[10px] font-semibold uppercase tracking-wider text-ink-faint text-center py-1"
+    class="ui-caption text-center py-1"
   >
     {{ w }}
   </div>
@@ -84,7 +84,7 @@
     class="rounded-lg px-3 py-2 border transition-colors"
     [class]="end.next ? 'border-ink-muted bg-surface-raised' : 'border-edge-raised bg-fill'"
   >
-    <p class="text-[10px] font-semibold uppercase tracking-wider text-ink-faint leading-none">
+    <p class="ui-caption">
       {{ t(end.labelKey) }}
     </p>
     <p
@@ -101,7 +101,7 @@
     *if="start"
     type="button"
     (click)="reset()"
-    class="cursor-pointer px-3 py-1.5 rounded-lg text-sm font-medium text-ink-muted hover:bg-fill-raised hover:text-ink transition-colors"
+    class="ui-button"
   >
     {{ t('datePicker.reset') }}
   </button>
@@ -109,7 +109,7 @@
     type="button"
     (click)="apply()"
     [disabled]="!canApply"
-    class="cursor-pointer px-3 py-1.5 rounded-lg text-sm font-medium bg-selected text-on-selected hover:opacity-90 disabled:opacity-30 disabled:cursor-default transition-opacity"
+    class="ui-button ui-button-primary"
   >
     {{ t('datePicker.apply') }}
   </button>

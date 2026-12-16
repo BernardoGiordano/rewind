@@ -4,6 +4,7 @@ import './template-globals.js';
 import { API, createApi } from './services/api.js';
 import { AUTH, AuthService } from './services/auth.js';
 import { CARD_STYLE, CardStyleService } from './services/card-style.js';
+import { INTERFACE_STYLE, InterfaceStyle } from './services/interface-style.js';
 import { NAVIDROME, NavidromeService } from './services/navidrome.js';
 import { THEME, ThemeService } from './services/theme.js';
 import { TIME_UNIT, TimeUnitService } from './services/time-unit.js';
@@ -35,6 +36,10 @@ await startApplication({
     provide(REWIND_RANGE, () => new RewindRange());
     provide(REWIND_SORT, () => new RewindSort());
     provide(STAT_NAVIGATOR, () => new StatNavigator(inject(REWIND_RANGE)));
+    provide(
+      INTERFACE_STYLE,
+      () => new InterfaceStyle(inject(CARD_STYLE), inject(THEME), inject(STAT_NAVIGATOR)),
+    );
     provide(STAT_STORE, () => new StatStore());
     provide(TIMELINE_STORE, () => new TimelineStore());
     provide(DASHBOARD, () => new DashboardState());
@@ -50,8 +55,9 @@ await startApplication({
     );
     provide(COVER_FOCUS, () => new CoverFocusStore());
 
-    // Before the root renders, so the first paint is already in the right theme.
+    // Before the root renders, so the first paint is already in the right colours.
     inject(THEME).initialize();
+    inject(INTERFACE_STYLE).initialize();
 
     // From the first page on, so "Back" knows whether it would leave the site.
     inject(NAVIGATION_HISTORY);

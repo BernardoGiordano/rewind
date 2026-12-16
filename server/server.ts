@@ -1067,6 +1067,7 @@ app.get('/api/artist/:id', (req, res) => {
       rank_trajectory: getArtistRankTrajectory(db, uid, artistId, range, sort),
       song_of_month: getArtistSongOfMonth(db, uid, artistId, range, sort),
       recent_scrobbles: getArtistRecentScrobbles(db, uid, artistId),
+      play_hours: playHoursFor(db, uid, range, 'artist', artistId),
     };
 
     noCache(res);

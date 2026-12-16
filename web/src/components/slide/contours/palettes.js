@@ -100,6 +100,56 @@ export const STAT_PALETTES = {
   recap: PALETTES.orchid,
 };
 
+/**
+ * The same bands printed on paper: the colours between the ground and the far side of the
+ * crest, at the heights of {@link PAPER_STOPS}.
+ *
+ * @type {Map<Palette, readonly string[]>}
+ */
+const PAPER = new Map([
+  [PALETTES.violet, ['#d9d2ff', '#a99bff', '#7c69f5', '#4a38c4', '#8fc0ff', '#cfe28f']],
+  [PALETTES.moss, ['#e1efb4', '#b5d65a', '#7fa22e', '#3f5c12', '#6fd0d8', '#a7abf5']],
+  [PALETTES.ember, ['#ffd3c8', '#ff9f87', '#e2513a', '#8f2417', '#8db9fb', '#b9a8f7']],
+  [PALETTES.lagoon, ['#c4eff4', '#7fd8e4', '#1d9aba', '#0b5268', '#b4b0ff', '#f3a493']],
+  [PALETTES.amber, ['#ffe7bd', '#ffc766', '#e08c15', '#7d4a08', '#a3c0ff', '#b3a7ee']],
+  [PALETTES.orchid, ['#fbd5f5', '#f0a0e4', '#c53fc4', '#6d1a72', '#9dcbff', '#a9a2ee']],
+  [PALETTES.night, ['#d5d8ff', '#a6acff', '#6a6fe8', '#33369c', '#a9c4fb', '#bcc6f2']],
+]);
+
+const PAPER_STOPS = [0.36, 0.5, 0.62, 0.72, 0.84, 0.93];
+
+/** @type {Map<string, Palette>} */
+const grounded = new Map();
+
+/**
+ * A slide's bands on another ground, for the interface around the card.
+ *
+ * @param {StatType} stat
+ * @param {string} ground
+ * @param {boolean} light Whether the ground is paper.
+ * @returns {Palette}
+ */
+export function paletteOn(stat, ground, light) {
+  const key = `${stat}|${ground}`;
+  const known = grounded.get(key);
+  if (known) return known;
+
+  const bands = STAT_PALETTES[stat];
+  const print = light ? PAPER.get(bands) : undefined;
+  const first = bands[0]?.[0] ?? 0;
+  /** @type {Palette} */
+  const palette = print
+    ? [[0.2, ground], ...PAPER_STOPS.map(stop), [1, ground]]
+    : [[first, ground], ...bands.slice(1)];
+  grounded.set(key, palette);
+  return palette;
+
+  /** @param {number} height @param {number} i @returns {[number, string]} */
+  function stop(height, i) {
+    return [height, print?.[i] ?? ground];
+  }
+}
+
 const STEPS = 1024;
 
 /** @type {Map<Palette, Uint8ClampedArray>} */

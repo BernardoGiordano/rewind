@@ -12,6 +12,7 @@ import {
   t,
 } from '@srljs/core';
 
+import { AppArt } from '../art/art.js';
 import { AppCover } from '../cover.js';
 import { AppIcon } from '../icon/icon.js';
 import { NAVIDROME } from '../../services/navidrome.js';
@@ -49,6 +50,9 @@ export class ArtistDetail extends SignalElement {
   #unit = inject(TIME_UNIT);
 
   tabs = TABS;
+
+  /** The steps of the heat map's legend, from few plays to many. */
+  heatSteps = [0.2, 0.45, 0.7, 1];
 
   artistId = computed(() => routeParams.value['id'] ?? '');
   activeTab = signal(/** @type {TabKey} */ ('overview'));
@@ -310,16 +314,15 @@ export class ArtistDetail extends SignalElement {
     }
   }
 
-  /** @param {{ plays: number, inRange: boolean }} cell @returns {string} */
-  heatmapColor(cell) {
-    if (!cell.inRange) return 'bg-transparent';
-    const max = this.heatmapMax.value;
-    if (cell.plays === 0 || max === 0) return 'bg-fill';
-    const pct = cell.plays / max;
-    if (pct > 0.75) return 'bg-rose-500';
-    if (pct > 0.5) return 'bg-rose-400';
-    if (pct > 0.25) return 'bg-rose-300 dark:bg-rose-600';
-    return 'bg-rose-200 dark:bg-rose-900';
+  /**
+   * A day's share of the busiest one as a CSS variable, which the sheet turns into colour
+   * or size. The root keeps quiet days apart from each other.
+   *
+   * @param {{ plays: number }} cell
+   */
+  heat(cell) {
+    const most = this.heatmapMax.value;
+    return `--heat: ${most > 0 ? Math.sqrt(cell.plays / most).toFixed(2) : 0}`;
   }
 
   /** @returns {string} */
@@ -354,5 +357,5 @@ await defineComponent({
   tag: 'app-artist-detail',
   element: ArtistDetail,
   module: import.meta.url,
-  uses: [AppIcon, AppCover],
+  uses: [AppArt, AppIcon, AppCover],
 });

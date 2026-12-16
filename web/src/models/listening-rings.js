@@ -48,10 +48,11 @@ export function ringsOverTime(days, { span, most = MOST_RINGS } = {}) {
  * One ring per play, or per 2, 5, 10 and so on once there are too many to tell apart.
  *
  * @param {readonly number[]} playHours The hour of day of each play, oldest first.
+ * @param {number} [most] Rings that stay apart in the room there is.
  * @returns {Rings}
  */
-export function ringsOverPlays(playHours) {
-  const size = playsPerRing(playHours.length);
+export function ringsOverPlays(playHours, most = MOST_RINGS) {
+  const size = playsPerRing(playHours.length, Math.min(most, MOST_RINGS));
   const rings = Array.from({ length: Math.ceil(playHours.length / size) }, emptyDay);
   playHours.forEach((hour, i) => {
     const ring = rings[Math.floor(i / size)];

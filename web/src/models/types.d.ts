@@ -412,4 +412,6 @@ export interface ArtistDetail {
   rank_trajectory: ArtistRankPoint[];
   song_of_month: ArtistSongOfMonth[];
   recent_scrobbles: ArtistRecentScrobble[];
+  /** The hour of day of each play in the range, oldest first. */
+  play_hours: number[];
 }

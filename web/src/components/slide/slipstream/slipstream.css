@@ -28,7 +28,8 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-app-slide[data-look='slipstream'] {
+/* The colours of each slide. The page around the card wears them too. */
+:is(html, app-slide)[data-look='slipstream'] {
   /* The painter draws with the tones where an album has no cover. */
   &[data-stat='summary'] {
     --ground: #0f1320;
@@ -90,7 +91,9 @@ app-slide[data-look='slipstream'] {
   --ink: #f7f4ee;
   --soft: #d6d0c8;
   --muted: #bdb6ae;
+}
 
+app-slide[data-look='slipstream'] {
   /* ---- Type and marks, the same in every shape ---- */
 
   .slide {

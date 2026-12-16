@@ -109,7 +109,8 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-app-slide[data-look='contours'] {
+/* The colours of each slide. The page around the card wears them too. */
+:is(html, app-slide)[data-look='contours'] {
   --ground: #0d0d0f;
   --ink: #f6f5f2;
   --muted: #a9a8ae;
@@ -155,7 +156,9 @@ app-slide[data-look='contours'] {
   &[data-stat='recap'] {
     --accent: #f7a6ea;
   }
+}
 
+app-slide[data-look='contours'] {
   /* ---- Type and marks, the same in every shape ---- */
 
   .slide {

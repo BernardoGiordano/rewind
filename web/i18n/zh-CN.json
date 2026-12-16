@@ -321,7 +321,6 @@
   },
   "library": {
     "title": "音乐库",
-    "kicker": "你的音乐收藏",
     "intro": "浏览 Rewind 可访问的所有音乐，包括从未播放过的歌曲。补录 Navidrome 中缺失的播放记录。",
     "views": "音乐库视图",
     "breadcrumb": "导航路径",

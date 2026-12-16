@@ -1,12 +1,12 @@
 import { paintOnce } from '../paint-once.js';
 import { around, boxOf } from '../scene.js';
 import { CORNER, PORTRAIT } from './artwork.js';
+import { paintField } from './field-paint.js';
 import { flow } from './fields.js';
-import { rampOf, rampOffset, STAT_PALETTES } from './palettes.js';
+import { STAT_PALETTES } from './palettes.js';
 
 /** @import { Slide } from '../../../models/types.js' */
 /** @import { Scene } from '../scene.js' */
-/** @import { Field } from './fields.js' */
 /** @import { Palette } from './palettes.js' */
 
 /** Design units in one field unit. Landscape cards spread the same shapes wider. */
@@ -14,9 +14,6 @@ const FIELD_SIZE = /** @type {const} */ ({ portrait: 540, square: 540, landscape
 
 /** Canvas pixels per design unit. Exports draw a card at twice its size on screen. */
 const DETAIL = /** @type {const} */ ({ portrait: 2, square: 1.5, landscape: 1.5 });
-
-/** Contours are soft, so a field is worked out on a grid this much coarser than the canvas. */
-const COARSE = 4;
 
 /** Half the width inside the longest streak's ring, in design units. */
 const STREAK_RADIUS = /** @type {const} */ ({ portrait: 216, square: 160, landscape: 240 });
@@ -125,94 +122,6 @@ function focusOf(scene) {
 /** @param {number[]} values */
 function rounded(values) {
   return values.map((v) => Math.round(v));
-}
-
-/**
- * Fills a canvas with a field, coloured by a palette and finished with grain.
- *
- * @param {HTMLCanvasElement} canvas
- * @param {number} width In pixels.
- * @param {number} height
- * @param {Field} field
- * @param {Palette} palette
- * @param {number} size Pixels in one field unit.
- * @returns {CanvasRenderingContext2D | null}
- */
-function paintField(canvas, width, height, field, palette, size) {
-  canvas.width = Math.max(width, 1);
-  canvas.height = Math.max(height, 1);
-  const context = canvas.getContext('2d');
-
-  const coarse = document.createElement('canvas');
-  coarse.width = Math.max(Math.round(width / COARSE), 1);
-  coarse.height = Math.max(Math.round(height / COARSE), 1);
-  const draft = coarse.getContext('2d');
-  if (!context || !draft) return null;
-
-  const ramp = rampOf(palette);
-  const image = draft.createImageData(coarse.width, coarse.height);
-  const stepX = width / coarse.width / size;
-  const stepY = height / coarse.height / size;
-  for (let row = 0, at = 0; row < coarse.height; row += 1) {
-    for (let column = 0; column < coarse.width; column += 1, at += 4) {
-      const from = rampOffset(field((column + 0.5) * stepX, (row + 0.5) * stepY));
-      image.data[at] = ramp[from] ?? 0;
-      image.data[at + 1] = ramp[from + 1] ?? 0;
-      image.data[at + 2] = ramp[from + 2] ?? 0;
-      image.data[at + 3] = 255;
-    }
-  }
-  draft.putImageData(image, 0, 0);
-
-  context.imageSmoothingQuality = 'high';
-  context.drawImage(coarse, 0, 0, width, height);
-  addGrain(context, width, height);
-  return context;
-}
-
-/** @type {HTMLCanvasElement | undefined} */
-let grainTile;
-
-/**
- * Film grain, strongest on the bright bands and faint on the ground.
- *
- * @param {CanvasRenderingContext2D} context
- * @param {number} width
- * @param {number} height
- */
-function addGrain(context, width, height) {
-  grainTile ??= drawGrainTile(512);
-  const pattern = context.createPattern(grainTile, 'repeat');
-  if (!pattern) return;
-  context.save();
-  context.fillStyle = pattern;
-  context.globalCompositeOperation = 'overlay';
-  context.globalAlpha = 0.42;
-  context.fillRect(0, 0, width, height);
-  context.globalCompositeOperation = 'screen';
-  context.globalAlpha = 0.028;
-  context.fillRect(0, 0, width, height);
-  context.restore();
-}
-
-/** @param {number} size @returns {HTMLCanvasElement} */
-function drawGrainTile(size) {
-  const tile = document.createElement('canvas');
-  tile.width = size;
-  tile.height = size;
-  const context = tile.getContext('2d');
-  if (!context) return tile;
-  const image = context.createImageData(size, size);
-  for (let at = 0; at < image.data.length; at += 4) {
-    // Three draws add up to something close to a bell curve.
-    const value = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 120;
-    image.data[at] = value;
-    image.data[at + 1] = value;
-    image.data[at + 2] = value;
-    image.data[at + 3] = 255;
-  }
-  context.putImageData(image, 0, 0);
-  return tile;
 }
 
 /**
