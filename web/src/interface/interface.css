@@ -270,6 +270,23 @@ html {
     color: var(--color-on-selected);
   }
 
+  /* A setting in a menu. The choices share one width, so they line up on both sides
+     whatever they say. */
+  .ui-setting {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10rem;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--color-ink-soft);
+    font-size: var(--text-sm);
+    line-height: 1.25;
+  }
+  .ui-setting select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
   .ui-field {
     display: flex;
     align-items: center;

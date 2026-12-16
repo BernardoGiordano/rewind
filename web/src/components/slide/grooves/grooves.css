@@ -1219,13 +1219,17 @@ app-slide[data-look='grooves'] {
         margin-top: calc(130 * var(--u));
         font-size: calc(53 * var(--u) * var(--fit, 1));
       }
-      .slide-credit {
-        left: calc(800 * var(--u));
-      }
     }
     &[data-layout='headline'] .slide-note {
       margin-top: calc(12 * var(--u));
       font-size: calc(25 * var(--u));
+    }
+    /* The record reaches the corner, so the credit brings its own ground. */
+    &[data-layout='headline'] .slide-credit {
+      bottom: 0;
+      left: 0;
+      padding: calc(10 * var(--u)) calc(14 * var(--u)) calc(20 * var(--u)) calc(40 * var(--u));
+      background: var(--ground);
     }
     &[data-stat='summary'] {
       .slide-disc {
@@ -1488,9 +1492,6 @@ app-slide[data-look='grooves'] {
           font-size: calc(50 * var(--u) * var(--fit, 1));
         }
       }
-    }
-    &[data-stat='recap'] .slide-credit {
-      left: calc(500 * var(--u));
     }
   }
 

@@ -2099,9 +2099,9 @@ app-slide[data-look='slipstream'] {
       }
     }
     &[data-stat='recap'] .slide-credit {
-      bottom: calc(14 * var(--u));
-      padding: calc(6 * var(--u)) calc(10 * var(--u));
-      margin-left: calc(-10 * var(--u));
+      bottom: 0;
+      left: 0;
+      padding: calc(9 * var(--u)) calc(12 * var(--u)) calc(22 * var(--u)) var(--pad);
       background: var(--ground);
     }
   }

@@ -1407,9 +1407,6 @@ app-slide[data-look='cutpaper'] {
       .slide-disc .slide-caption {
         font-size: calc(28 * var(--u));
       }
-      .slide-credit {
-        left: calc(800 * var(--u));
-      }
     }
     &[data-stat='summary'] {
       .slide-disc {
@@ -1690,9 +1687,6 @@ app-slide[data-look='cutpaper'] {
           font-size: calc(42 * var(--u) * var(--fit, 1));
         }
       }
-    }
-    &[data-stat='recap'] .slide-credit {
-      left: calc(500 * var(--u));
     }
   }
 
@@ -1996,7 +1990,8 @@ app-slide[data-look='cutpaper'] {
     }
   }
 
-  /* Months: one bar a row. The rows share their columns, so the bars line up. */
+  /* Months: one bar a row. The rows share their columns, so the bars line up, and they
+     move closer until a year fits. */
   &[data-stat='monthly-trends'] {
     .slide-bars {
       display: grid;
@@ -2004,6 +1999,7 @@ app-slide[data-look='cutpaper'] {
           calc(48 * var(--u)),
           auto
         );
+      grid-auto-rows: minmax(calc(52 * var(--u)), calc(71 * var(--u)));
       align-content: start;
       column-gap: calc(12 * var(--u));
       margin-top: calc(24 * var(--u));
@@ -2011,12 +2007,11 @@ app-slide[data-look='cutpaper'] {
     .bar {
       display: grid;
       grid-template-areas: 'label track value' '. note note';
-      grid-template-rows: calc(34 * var(--u)) auto;
+      grid-template-rows: calc(28 * var(--u)) auto;
       grid-template-columns: subgrid;
       grid-column: 1 / -1;
       align-content: start;
       align-items: center;
-      height: calc(71 * var(--u));
     }
     .bar-label {
       grid-area: label;
@@ -2045,18 +2040,24 @@ app-slide[data-look='cutpaper'] {
     .bar-fill {
       width: calc(var(--length) * 100%);
       min-width: calc(5 * var(--u));
-      height: calc(34 * var(--u));
+      height: calc(28 * var(--u));
     }
+
+    /* Beside the bar, the note leaves its line to the next month. */
     &:not([data-aspect='portrait']) {
+      .slide-bars {
+        grid-template-columns: minmax(calc(46 * var(--u)), auto) minmax(0, 1fr) auto minmax(
+            calc(48 * var(--u)),
+            auto
+          );
+        grid-auto-rows: minmax(calc(40 * var(--u)), calc(54 * var(--u)));
+      }
       .bar {
-        grid-template-rows: calc(28 * var(--u)) auto;
-        height: calc(54 * var(--u));
+        grid-template-areas: 'label track note value';
       }
       .bar-note {
-        margin-top: calc(2 * var(--u));
-      }
-      .bar-fill {
-        height: calc(28 * var(--u));
+        margin-top: 0;
+        text-align: right;
       }
     }
     &[data-aspect='landscape'] .slide-bars {

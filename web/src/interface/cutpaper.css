@@ -205,31 +205,17 @@ html[data-look='cutpaper'] {
   }
 }
 
-/* The sheet beside the edge continues it, so both take the same role. */
 html[data-look='cutpaper'] app-torn-edge {
-  --sheet: var(--color-surface);
-
-  width: 22px;
+  width: 26px;
   overflow: hidden;
   margin-left: -16px;
   pointer-events: none;
 }
-html[data-look='cutpaper'] app-torn-edge[data-sunken] {
-  --sheet: var(--color-surface-sunken);
-}
-/* A card that fills the page is the sheet beside the edge. */
-html[data-look='cutpaper'] app-torn-edge[data-card] {
-  --sheet: var(--ground);
-}
 html[data-look='cutpaper'] app-torn-edge > svg {
   display: block;
 }
-html[data-look='cutpaper'] .torn-seam {
+html[data-look='cutpaper'] :is(.torn-seam, .torn-sheet) {
   fill: var(--color-seam);
-  filter: drop-shadow(-1px 1px 4px rgb(0 0 0 / 0.45));
-}
-html[data-look='cutpaper'] .torn-sheet {
-  fill: var(--sheet);
   filter: drop-shadow(-1px 1px 4px rgb(0 0 0 / 0.45));
 }
 

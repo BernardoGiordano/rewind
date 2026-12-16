@@ -300,6 +300,30 @@ app-library {
   display: contents;
 }
 
+/* The page beside the pinned sidebar, at its widest for as long as that slides. It widens
+   at once when the sidebar closes, and narrows 200ms after it starts to open. */
+@property --sidebar {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-open {
+    --sidebar: 18rem;
+    transition: --sidebar 0s 200ms;
+  }
+  .beside-sidebar {
+    width: calc(100vw - 4rem - var(--sidebar));
+  }
+}
+
+@media (min-width: 1280px) {
+  .sidebar-open {
+    --sidebar: 20rem;
+  }
+}
+
 /* Icons are 1em squares in the text colour around them, whatever utilities they carry. */
 app-icon {
   display: inline-block;

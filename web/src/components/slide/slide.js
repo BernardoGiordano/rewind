@@ -82,6 +82,9 @@ const LOOKS = {
 /** How long an export waits for the next cover before it goes without, in milliseconds. */
 const PATIENCE = 5000;
 
+/** How long a card that grows or shrinks has to rest before its artwork is drawn again, in milliseconds. */
+const REST = 120;
+
 /** Labels under charts that run over the hours of a day or the days of a month. @type {Partial<Record<StatType, string[]>>} */
 const AXES = {
   'day-of-week': ['00', '06', '12', '18', '24'],
@@ -153,6 +156,12 @@ export class AppSlide extends SignalElement {
 
   #frameRequest = 0;
 
+  /** Width over height of the card at its last layout. */
+  #proportion = 0;
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  #resting;
+
   #covers = new CoverImages(this.#navidrome, () => this.#requestLayout());
 
   /** @returns {CardMode} */
@@ -197,7 +206,7 @@ export class AppSlide extends SignalElement {
 
     const contents = new MutationObserver(() => this.#requestLayout());
     contents.observe(this, { childList: true, characterData: true, subtree: true });
-    const size = new ResizeObserver(() => this.#requestLayout());
+    const size = new ResizeObserver(() => this.#resized());
     size.observe(this);
     document.fonts.addEventListener('loadingdone', () => this.#requestLayout(), {
       signal: this.lifetime,
@@ -217,6 +226,7 @@ export class AppSlide extends SignalElement {
         contents.disconnect();
         size.disconnect();
         this.#covers.clear();
+        clearTimeout(this.#resting);
         cancelAnimationFrame(this.#frameRequest);
         this.#frameRequest = 0;
       },
@@ -273,6 +283,22 @@ export class AppSlide extends SignalElement {
     }
   }
 
+  /**
+   * A card that keeps its proportions scales its artwork along, so that waits for the size
+   * to settle. Other artwork would be out of place, so it is drawn before the card shows.
+   */
+  #resized() {
+    clearTimeout(this.#resting);
+    const card = this.querySelector('.slide');
+    if (!card || card.clientHeight === 0) return;
+    const proportion = card.clientWidth / card.clientHeight;
+    if (Math.abs(proportion - this.#proportion) < 0.01) {
+      this.#resting = setTimeout(() => this.#requestLayout(), REST);
+    } else {
+      this.#layout();
+    }
+  }
+
   /** Fits and paints once before the next frame, however many changes arrive first. */
   #requestLayout() {
     if (this.#frameRequest) return;
@@ -286,6 +312,8 @@ export class AppSlide extends SignalElement {
     const slide = this.slide.value;
     const card = this.querySelector('.slide');
     if (!slide || !(card instanceof HTMLElement) || card.clientWidth === 0) return;
+
+    this.#proportion = card.clientWidth / card.clientHeight;
 
     // Titles that share their line with the range keep clear of it.
     const range = card.querySelector('.slide-range');

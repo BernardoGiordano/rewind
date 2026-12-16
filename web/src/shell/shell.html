@@ -79,7 +79,8 @@
       </button>
     </div>
   </nav>
-  <app-torn-edge class="hidden medium-up:block fixed inset-y-0 left-16 z-30"></app-torn-edge>
+  <!-- Over whatever lies beside the rail, a route's sidebar included. -->
+  <app-torn-edge class="hidden medium-up:block fixed inset-y-0 left-16 z-45"></app-torn-edge>
 
   <!-- ACCOUNT POPOVER — anchored to the foot of the rail -->
   <div
@@ -92,7 +93,7 @@
     *if="accountOpen && currentUser"
     role="dialog"
     [aria-label]="t('account.title')"
-    class="hidden medium-up:block fixed z-60 left-[4.5rem] bottom-3 w-64 rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised overflow-hidden"
+    class="hidden medium-up:block fixed z-60 left-[4.5rem] bottom-3 w-72 rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised overflow-hidden"
   >
     <div class="flex items-center gap-3 px-4 py-3">
       <span
@@ -174,7 +175,7 @@
     role="menu"
     aria-labelledby="shell-menu-trigger"
     aria-orientation="vertical"
-    class="medium-up:hidden fixed right-4 top-14 mt-1 w-64 max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised z-40 py-1 focus:outline-none"
+    class="medium-up:hidden fixed right-4 top-14 mt-1 w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised z-40 py-1 focus:outline-none"
   >
     <div *if="currentUser" class="flex items-center gap-2 px-4 py-3">
       <app-icon name="heroUserCircle" class="w-5 h-5 shrink-0 text-ink-muted" aria-hidden="true"></app-icon>

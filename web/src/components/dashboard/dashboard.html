@@ -118,17 +118,12 @@
         </div>
       </div>
     </div>
-    <app-torn-edge
-      data-sunken
-      class="absolute inset-y-0 left-0"
-      [class]="[sidebarCollapsed ? 'expanded:hidden' : '', drawerOpen ? '' : 'medium:hidden']"
-    ></app-torn-edge>
-    <!-- The page lies on a pinned sidebar. A drawer lies on the page. -->
+    <!-- The page lies on a pinned sidebar, and its edge goes once that is shut. A drawer
+         lies on the page. -->
     <app-torn-edge
       seed="4.2"
-      [?data-card]="effectiveCardMode === 'landscape'"
       class="absolute inset-y-0 left-full medium:hidden"
-      [class]="sidebarCollapsed ? 'expanded:hidden' : ''"
+      [class]="sidebarCollapsed ? 'expanded:invisible expanded:[transition:visibility_0s_200ms]' : ''"
     ></app-torn-edge>
   </aside>
 
@@ -138,7 +133,7 @@
   <!-- MAIN CONTENT — card + sticky export. Expanded pushes it aside and medium
        overlays it, so only expanded gets a margin. -->
   <main
-    class="flex-1 flex flex-col bg-surface transition-[margin] duration-200 overflow-y-auto"
+    class="flex-1 flex flex-col bg-surface transition-[margin] duration-200 overflow-x-hidden overflow-y-auto"
     [class]="sidebarCollapsed ? 'expanded:ml-0' : 'expanded:ml-72 wide:ml-80'"
   >
     <div *if="loading" class="flex-1 flex items-center justify-center">
@@ -161,8 +156,17 @@
         </button>
       </div>
     </div>
-    <div *else class="flex-1 flex items-center justify-center [container-type:size]">
-      <!-- Card area. A size container, so cards fit both its width and its height. -->
+    <!-- Card area. A size container, so cards fit both its width and its height. A
+         landscape card fills it, so there it changes its width once while the sidebar
+         slides, and not with every frame. -->
+    <div
+      *else
+      class="flex-1 flex items-center justify-center [container-type:size]"
+      [class]="[
+        effectiveCardMode === 'landscape' ? 'beside-sidebar' : '',
+        sidebarCollapsed ? '' : 'sidebar-open'
+      ]"
+    >
       <!-- Outer wrapper: full-bleed at compact, sized from medium up -->
       <div
         class="w-full h-full medium-up:h-auto medium-up:max-w-full"

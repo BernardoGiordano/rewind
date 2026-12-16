@@ -1,4 +1,7 @@
 <svg class="h-full w-full overflow-visible" aria-hidden="true">
-  <path class="torn-seam" [d]="seam"></path>
-  <path class="torn-sheet" [d]="sheet"></path>
+  <clipPath [id]="clipId"><path [d]="beside"></path></clipPath>
+  <g [style]="clip">
+    <path class="torn-seam" [d]="seam"></path>
+    <path class="torn-sheet" [d]="sheet"></path>
+  </g>
 </svg>
