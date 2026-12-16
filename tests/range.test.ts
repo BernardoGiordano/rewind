@@ -259,6 +259,6 @@ describe('summaryTitle', () => {
     expect(summaryTitle(presets[2]!.range, en, today)).toBe('Your Last 30 Days in Music');
     expect(summaryTitle(presets[3]!.range, en, today)).toBe('Your Last Month in Music');
     expect(summaryTitle(YEAR, en, today)).toBe('Your 2024 in Music');
-    expect(summaryTitle(CUSTOM, en, today)).toBe('Your Year in Music');
+    expect(summaryTitle(CUSTOM, en, today)).toBe('This Period in Music');
   });
 });

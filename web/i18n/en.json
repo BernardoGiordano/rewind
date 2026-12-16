@@ -126,7 +126,8 @@
       "lastWeek": "Your Last Week in Music",
       "last30Days": "Your Last 30 Days in Music",
       "lastMonth": "Your Last Month in Music",
-      "year": "Your {year} in Music"
+      "year": "Your {year} in Music",
+      "custom": "This Period in Music"
     },
     "topSongs": "Top Songs",
     "topArtists": "Top Artists",

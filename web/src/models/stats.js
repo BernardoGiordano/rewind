@@ -39,7 +39,7 @@ export function summaryTitle(range, i18n, today = new Date()) {
   yesterday.setDate(today.getDate() - 1);
   const preset = matches(rangePresets(today)) ?? matches(rangePresets(yesterday));
   if (preset) return i18n.t(preset.labelKey.replace('range.preset.', 'stats.summaryByRange.'));
-  return i18n.t('stats.summary');
+  return i18n.t('stats.summaryByRange.custom');
 }
 
 /**
