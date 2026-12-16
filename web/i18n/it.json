@@ -27,6 +27,13 @@
     "dark": "Scuro",
     "black": "Nero"
   },
+  "cardStyle": {
+    "label": "Stile delle schede",
+    "grooves": "Solchi",
+    "contours": "Contorni",
+    "cutpaper": "Carta ritagliata",
+    "slipstream": "Scia"
+  },
   "locale": {
     "label": "Lingua"
   },
@@ -171,9 +178,7 @@
       "one": "È {count} giorno di musica!",
       "other": "Sono {count} giorni di musica!"
     },
-    "topSong": "Brano n. 1",
     "topArtist": "Artista n. 1",
-    "topAlbum": "Album n. 1",
     "plays": {
       "one": "{count} ascolto",
       "other": "{count} ascolti"
@@ -206,28 +211,27 @@
       "one": "giorno consecutivo",
       "other": "giorni consecutivi"
     },
-    "clockSubtitle": "Ascolti per ora del giorno",
     "peak": "Picco",
-    "longestStreak": "Serie più lunga",
     "otherStreaks": "Altre serie",
     "dragToReframe": "Trascina per riposizionare",
     "lateNightSubtitle": "Brani ascoltati tra mezzanotte e le 5",
     "onRepeatSubtitle": "Brani ascoltati 3 o più volte in un solo giorno",
-    "columns": {
-      "track": "Brano",
-      "artist": "Artista",
-      "album": "Album",
-      "genre": "Genere",
-      "plays": "Ascolti",
-      "minutes": "Min",
-      "hours": "Ore",
-      "month": "Mese",
-      "songs": "Brani",
-      "artists": "Artisti",
-      "days": "Giorni",
-      "period": "Periodo",
-      "date": "Data",
-      "decade": "Decennio"
+    "playsByHour": "Ascolti per ora del giorno",
+    "playsByDay": "Ascolti per giorno del mese",
+    "layers": {
+      "$comment": "Spiega la grafica, che disegna una serie come strati di carta ritagliata. Una riga breve in fondo alla scheda.",
+      "one": "Ogni strato è una settimana intera",
+      "other": "Ogni strato vale {count} settimane intere"
+    },
+    "rings": {
+      "$comment": "Spiega la grafica, che disegna gli ascolti come i solchi di un disco. Una riga breve in fondo alla scheda.",
+      "day": "Ogni anello è un giorno",
+      "week": "Ogni anello è una settimana",
+      "month": "Ogni anello è un mese",
+      "plays": {
+        "one": "Ogni anello è un ascolto",
+        "other": "Ogni anello vale {count} ascolti"
+      }
     }
   },
   "artist": {
@@ -315,7 +319,6 @@
   },
   "library": {
     "title": "Libreria",
-    "kicker": "La tua collezione",
     "intro": "Tutto ciò che Rewind vede, compresa la musica che non hai mai ascoltato. Aggiungi gli ascolti che non sono mai arrivati a Navidrome.",
     "views": "Viste della libreria",
     "breadcrumb": "Percorso",

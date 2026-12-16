@@ -1,4 +1,14 @@
 @import 'tailwindcss' source(none);
+@import './components/slide/slide.css';
+@import './components/slide/grooves/grooves.css';
+@import './components/slide/contours/contours.css';
+@import './components/slide/cutpaper/cutpaper.css';
+@import './components/slide/slipstream/slipstream.css';
+@import './interface/interface.css';
+@import './interface/grooves.css';
+@import './interface/contours.css';
+@import './interface/cutpaper.css';
+@import './interface/slipstream.css';
 
 @source '../src/**/*.js';
 @source '../src/**/*.html';
@@ -20,40 +30,191 @@
 @custom-variant expanded (@media (min-width: 1024px));
 @custom-variant wide (@media (min-width: 1280px));
 
-/* Surface roles. Templates reference roles (bg-surface, text-ink-muted,
-   border-edge) instead of spelling slate pairs inline, so a retune happens here.
-   Each role is one light-dark() pair, or one value for both schemes, and the
-   color-scheme on html picks the arm (srl ADR-0142). The black theme keeps
-   html.dark, so it takes the dark arm, and sets surfaces to pure black, fills and
-   edges a step darker.
-
-   Card gradients in STAT_DEFINITIONS are artwork, not chrome, and stay literal. */
+/* Surface roles. Templates reference roles (bg-surface, text-ink-muted, border-edge) and
+   never a colour. InterfaceStyle sets their values from the card style, the slide on
+   screen and the theme. The ones here only tell Tailwind which roles exist. */
 @theme {
-  --color-surface: light-dark(#fff, oklch(12.9% 0.042 264.695));
-  --color-surface-sunken: light-dark(oklch(98.4% 0.003 247.858), oklch(20.8% 0.042 265.755));
-  --color-surface-raised: light-dark(#fff, oklch(27.9% 0.041 260.031));
+  --color-surface: #fff;
+  --color-surface-sunken: #fff;
+  --color-surface-raised: #fff;
+  --color-fill: #fff;
+  --color-fill-raised: #fff;
+  --color-fill-strong: #fff;
+  --color-edge: #fff;
+  --color-edge-raised: #fff;
+  --color-ink: #000;
+  --color-ink-body: #000;
+  --color-ink-soft: #000;
+  --color-ink-muted: #000;
+  --color-ink-faint: #000;
+  --color-selected: #000;
+  --color-on-selected: #fff;
+  --color-accent: #000;
+  --color-accent-strong: #000;
+  --color-on-accent: #fff;
+  --color-rail: #fff;
+  --color-on-rail: #000;
+  --color-seam: #fff;
 
-  --color-fill: light-dark(oklch(96.8% 0.007 247.896), oklch(27.9% 0.041 260.031));
-  --color-fill-raised: light-dark(oklch(96.8% 0.007 247.896), oklch(37.2% 0.044 257.287));
-  --color-fill-strong: light-dark(oklch(92.9% 0.013 255.508), oklch(37.2% 0.044 257.287));
+  /* Controls over the card. A card style with light cards sets darker ones. */
+  --color-overlay: #fff;
+  --color-overlay-dim: rgb(255 255 255 / 0.3);
+  --color-overlay-fill: rgb(0 0 0 / 0.25);
+  --color-overlay-fill-hover: rgb(0 0 0 / 0.4);
+  --color-overlay-pill: rgb(0 0 0 / 0.45);
+  --color-overlay-pill-hover: rgb(0 0 0 / 0.6);
 
-  --color-edge: light-dark(oklch(92.9% 0.013 255.508), oklch(27.9% 0.041 260.031));
-  --color-edge-raised: light-dark(oklch(92.9% 0.013 255.508), oklch(37.2% 0.044 257.287));
-
-  --color-ink: light-dark(oklch(20.8% 0.042 265.755), #fff);
-  --color-ink-body: light-dark(oklch(20.8% 0.042 265.755), oklch(96.8% 0.007 247.896));
-  --color-ink-soft: light-dark(oklch(37.2% 0.044 257.287), oklch(92.9% 0.013 255.508));
-  --color-ink-muted: light-dark(oklch(55.4% 0.046 257.417), oklch(70.4% 0.04 256.788));
-  --color-ink-faint: light-dark(oklch(70.4% 0.04 256.788), oklch(55.4% 0.046 257.417));
-
-  --color-selected: light-dark(oklch(20.8% 0.042 265.755), #fff);
-  --color-on-selected: light-dark(#fff, oklch(20.8% 0.042 265.755));
-
-  --color-accent: oklch(64.5% 0.246 16.439);
-  --color-accent-strong: oklch(58.6% 0.253 17.585);
+  /* Shapes each card style sets: buttons, covers and artist photos. */
+  --radius-control: 9999px;
+  --radius-cover: 2px;
+  --radius-photo: 50%;
 }
 
-/* ThemeService adds html.dark for the dark and black themes. */
+/* A registered role has a type, so it fades between two slides and everything that uses it
+   fades along. InterfaceStyle sets data-fading for as long as that takes. */
+@property --color-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-surface-sunken {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-surface-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-fill {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-fill-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-fill-strong {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-edge {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-edge-raised {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-ink-body {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-ink-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-ink-muted {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-ink-faint {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-selected {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-on-selected {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-accent-strong {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-on-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-rail {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+@property --color-on-rail {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #000;
+}
+@property --color-seam {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #fff;
+}
+
+html[data-fading] {
+  transition:
+    --color-surface var(--fade),
+    --color-surface-sunken var(--fade),
+    --color-surface-raised var(--fade),
+    --color-fill var(--fade),
+    --color-fill-raised var(--fade),
+    --color-fill-strong var(--fade),
+    --color-edge var(--fade),
+    --color-edge-raised var(--fade),
+    --color-ink var(--fade),
+    --color-ink-body var(--fade),
+    --color-ink-soft var(--fade),
+    --color-ink-muted var(--fade),
+    --color-ink-faint var(--fade),
+    --color-selected var(--fade),
+    --color-on-selected var(--fade),
+    --color-accent var(--fade),
+    --color-accent-strong var(--fade),
+    --color-on-accent var(--fade),
+    --color-rail var(--fade),
+    --color-on-rail var(--fade),
+    --color-seam var(--fade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-fading] {
+    transition: none;
+  }
+}
+
+/* An element with a transition of its own would chase the roles and arrive late. */
+html[data-fading] :is(body, body *) {
+  transition-duration: 0s !important;
+}
+
+/* ThemeService adds html.dark for the dark and black themes. Form controls follow it. */
 html {
   color-scheme: light;
 }
@@ -62,23 +223,8 @@ html.dark {
   color-scheme: dark;
 }
 
-html.black {
-  --color-surface: #000;
-  --color-surface-sunken: #000;
-  --color-surface-raised: oklch(20.8% 0.042 265.755);
-
-  --color-fill: oklch(20.8% 0.042 265.755);
-  --color-fill-raised: oklch(27.9% 0.041 260.031);
-  --color-fill-strong: oklch(27.9% 0.041 260.031);
-
-  --color-edge: oklch(20.8% 0.042 265.755);
-  --color-edge-raised: oklch(27.9% 0.041 260.031);
-}
-
 @theme {
-  --font-sans:
-    Satoshi, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -147,49 +293,6 @@ body {
   overflow: hidden;
 }
 
-/* Scale the entire card relative to its container size.
-   Uses the smaller of height- and width-based scaling so content
-   never feels oversized on narrow screens (mobile, small laptops). */
-app-card-shell > div {
-  font-size: min(2cqh, 3.6cqw);
-}
-
-/* Inside a card, Tailwind's spacing, type and radius scales are em-based, so
-   every utility rides the card's base size instead of the root rem. */
-app-card-shell {
-  --spacing: 0.25em;
-
-  --text-xs: 0.75em;
-  --text-sm: 0.875em;
-  --text-base: 1em;
-  --text-lg: 1.125em;
-  --text-xl: 1.25em;
-  --text-2xl: 1.5em;
-  --text-3xl: 1.875em;
-  --text-4xl: 2.25em;
-  --text-5xl: 3em;
-  --text-6xl: 3.75em;
-  --text-7xl: 4.5em;
-  --text-8xl: 6em;
-
-  --radius-md: 0.375em;
-  --radius-lg: 0.5em;
-  --radius-xl: 0.75em;
-  --radius-2xl: 1em;
-  --radius-3xl: 1.5em;
-}
-
-/* A list that can outgrow its card scrolls in place. The fade hints at more
-   rows below, and the bottom padding lets the last row clear it. */
-app-card-shell .card-scroll {
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-bottom: 1.5em;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
-}
-
 /* Routed pages lay out their own root, so their elements add no box. */
 app-dashboard,
 app-artist-detail,
@@ -197,12 +300,28 @@ app-library {
   display: contents;
 }
 
-/* The card frame sizes its content from itself, so cards fit both axes. */
-app-card-shell {
-  display: block;
-  width: 100%;
-  height: 100%;
-  container-type: size;
+/* The page beside the pinned sidebar, at its widest for as long as that slides. It widens
+   at once when the sidebar closes, and narrows 200ms after it starts to open. */
+@property --sidebar {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@media (min-width: 1024px) {
+  .sidebar-open {
+    --sidebar: 18rem;
+    transition: --sidebar 0s 200ms;
+  }
+  .beside-sidebar {
+    width: calc(100vw - 4rem - var(--sidebar));
+  }
+}
+
+@media (min-width: 1280px) {
+  .sidebar-open {
+    --sidebar: 20rem;
+  }
 }
 
 /* Icons are 1em squares in the text colour around them, whatever utilities they carry. */

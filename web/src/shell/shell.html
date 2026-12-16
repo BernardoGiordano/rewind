@@ -1,12 +1,12 @@
 <div class="h-dvh flex flex-col medium-up:pl-16 bg-surface">
   <!-- RAIL — brand, sections, route tools, then range, route controls and account. -->
   <nav
-    class="hidden medium-up:flex fixed inset-y-0 left-0 w-16 z-30 flex-col items-center pt-6 pb-3 overflow-x-hidden overflow-y-auto bg-surface-sunken border-r border-edge"
+    class="rail hidden medium-up:flex fixed inset-y-0 left-0 w-16 z-30 flex-col items-center pt-6 pb-3 overflow-x-hidden overflow-y-auto border-r"
     [aria-label]="t('nav.sections')"
   >
     <a
       href="/"
-      class="shrink-0 [writing-mode:vertical-rl] rotate-180 font-mono font-bold text-ink tracking-tight text-sm whitespace-nowrap"
+      class="ui-wordmark shrink-0 [writing-mode:vertical-rl] rotate-180 whitespace-nowrap"
       >Navidrome Rewind</a
     >
 
@@ -17,15 +17,14 @@
           [aria-current]="isActive(s.id) ? 'page' : null"
           [title]="t(s.labelKey)"
           [aria-label]="t(s.labelKey)"
-          class="flex items-center justify-center w-10 h-10 rounded-xl transition-colors"
-          [class]="isActive(s.id) ? 'bg-selected text-on-selected' : 'text-ink-muted hover:bg-fill hover:text-ink'"
+          class="rail-button"
         >
           <app-icon [name]="s.icon" class="w-5 h-5" aria-hidden="true"></app-icon>
         </a>
       </li>
     </ul>
 
-    <div *if="railTools" class="w-8 border-t border-edge my-3" aria-hidden="true"></div>
+    <div *if="railTools" class="w-7 border-t border-on-rail/25 my-3" aria-hidden="true"></div>
     <x-outlet [.target]="&railTools"></x-outlet>
 
     <div class="flex-1 min-h-3" aria-hidden="true"></div>
@@ -39,11 +38,10 @@
         aria-haspopup="dialog"
         [aria-label]="t('range.change', { label: rangeLabel })"
         [title]="t('range.titled', { label: rangeLabel })"
-        class="cursor-pointer flex flex-col items-center gap-0.5 w-12 py-1.5 rounded-xl transition-colors"
-        [class]="rangePanelOpen ? 'bg-selected text-on-selected' : 'text-ink-muted hover:bg-fill hover:text-ink'"
+        class="rail-button rail-button-tall"
       >
         <app-icon name="heroCalendarDays" class="w-5 h-5" aria-hidden="true"></app-icon>
-        <span class="font-mono text-[9px] leading-none max-w-full truncate">{{ rangeShortLabel }}</span>
+        <span class="rail-caption">{{ rangeShortLabel }}</span>
       </button>
 
       <button
@@ -54,16 +52,15 @@
         aria-haspopup="dialog"
         [aria-label]="t('sort.change', { label: t(sortOption.labelKey) })"
         [title]="t('sort.titled', { label: t(sortOption.labelKey) })"
-        class="cursor-pointer flex flex-col items-center gap-0.5 w-12 py-1.5 rounded-xl transition-colors"
-        [class]="sortPanelOpen ? 'bg-selected text-on-selected' : 'text-ink-muted hover:bg-fill hover:text-ink'"
+        class="rail-button rail-button-tall"
       >
         <app-icon name="heroBarsArrowDown" class="w-5 h-5" aria-hidden="true"></app-icon>
-        <span class="font-mono text-[9px] leading-none max-w-full truncate">{{ t(sortOption.shortKey) }}</span>
+        <span class="rail-caption">{{ t(sortOption.shortKey) }}</span>
       </button>
 
       <x-outlet [.target]="&railControls"></x-outlet>
 
-      <div *if="currentUser" class="w-8 border-t border-edge my-1" aria-hidden="true"></div>
+      <div *if="currentUser" class="w-7 border-t border-on-rail/25 my-1" aria-hidden="true"></div>
       <button
         *if="currentUser"
         type="button"
@@ -72,17 +69,18 @@
         aria-haspopup="dialog"
         [aria-label]="t('account.label', { username: currentUser.username })"
         [title]="currentUser.username"
-        class="cursor-pointer flex items-center justify-center w-10 h-10 rounded-xl transition-colors"
-        [class]="accountOpen ? 'bg-fill-strong' : 'hover:bg-fill'"
+        class="cursor-pointer flex items-center justify-center w-10 h-10"
       >
         <span
-          class="flex items-center justify-center w-7 h-7 rounded-full bg-selected text-on-selected text-xs font-bold"
+          class="avatar w-7 h-7 text-sm"
           aria-hidden="true"
           >{{ initial }}</span
         >
       </button>
     </div>
   </nav>
+  <!-- Over whatever lies beside the rail, a route's sidebar included. -->
+  <app-torn-edge class="hidden medium-up:block fixed inset-y-0 left-16 z-45"></app-torn-edge>
 
   <!-- ACCOUNT POPOVER — anchored to the foot of the rail -->
   <div
@@ -95,16 +93,16 @@
     *if="accountOpen && currentUser"
     role="dialog"
     [aria-label]="t('account.title')"
-    class="hidden medium-up:block fixed z-60 left-[4.5rem] bottom-3 w-64 rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised overflow-hidden"
+    class="hidden medium-up:block fixed z-60 left-[4.5rem] bottom-3 w-72 rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised overflow-hidden"
   >
     <div class="flex items-center gap-3 px-4 py-3">
       <span
-        class="flex items-center justify-center w-9 h-9 shrink-0 rounded-full bg-selected text-on-selected text-sm font-bold"
+        class="avatar w-9 h-9"
         aria-hidden="true"
         >{{ initial }}</span
       >
       <div class="min-w-0">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-ink-faint leading-none">
+        <p class="ui-caption">
           {{ t('account.signedInAs') }}
         </p>
         <p class="mt-1 text-sm font-semibold text-ink truncate" [title]="currentUser?.username ?? ''">
@@ -128,15 +126,16 @@
     </div>
     <div class="border-t border-edge-raised px-4 py-3 flex flex-col gap-3">
       <app-theme-picker></app-theme-picker>
+      <app-card-style-picker></app-card-style-picker>
       <app-locale-picker></app-locale-picker>
     </div>
   </div>
 
   <!-- COMPACT BAR — brand, sections, menu. Medium and expanded use the rail. -->
   <header
-    class="medium-up:hidden fixed top-0 inset-x-0 z-30 h-14 bg-surface-sunken border-b border-edge px-4 flex items-center justify-between gap-3"
+    class="rail medium-up:hidden fixed top-0 inset-x-0 z-30 h-14 border-b px-4 flex items-center justify-between gap-3"
   >
-    <a href="/" class="text-base font-mono font-bold text-ink truncate">Navidrome Rewind</a>
+    <a href="/" class="ui-wordmark truncate">Navidrome Rewind</a>
 
     <div class="flex items-center gap-1">
       <a
@@ -144,8 +143,7 @@
         [href]="s.route"
         [aria-current]="isActive(s.id) ? 'page' : null"
         [aria-label]="t(s.labelKey)"
-        class="flex items-center justify-center w-9 h-9 rounded-full transition-colors"
-        [class]="isActive(s.id) ? 'bg-selected text-on-selected' : 'text-ink-soft hover:bg-fill'"
+        class="rail-button"
       >
         <app-icon [name]="s.icon" class="w-5 h-5" aria-hidden="true"></app-icon>
       </a>
@@ -158,9 +156,9 @@
         [aria-controls]="menuOpen ? 'shell-menu' : null"
         aria-haspopup="true"
         [aria-label]="t('nav.openMenu')"
-        class="cursor-pointer flex items-center justify-center w-9 h-9 rounded-full text-ink-soft bg-fill hover:bg-fill-strong transition-colors"
+        class="rail-button"
       >
-        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg class="w-5 h-5" fill="currentColor" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
           <path
             d="M12 6.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 12.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5ZM12 18.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5Z"
           ></path>
@@ -177,12 +175,12 @@
     role="menu"
     aria-labelledby="shell-menu-trigger"
     aria-orientation="vertical"
-    class="medium-up:hidden fixed right-4 top-14 mt-1 w-64 max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised z-40 py-1 focus:outline-none"
+    class="medium-up:hidden fixed right-4 top-14 mt-1 w-72 max-h-[calc(100dvh-4.5rem)] overflow-y-auto rounded-xl bg-surface-raised shadow-lg ring-1 ring-edge-raised z-40 py-1 focus:outline-none"
   >
     <div *if="currentUser" class="flex items-center gap-2 px-4 py-3">
       <app-icon name="heroUserCircle" class="w-5 h-5 shrink-0 text-ink-muted" aria-hidden="true"></app-icon>
       <div class="flex-1 min-w-0">
-        <p class="text-[10px] font-semibold uppercase tracking-wider text-ink-faint leading-none">
+        <p class="ui-caption">
           {{ t('account.signedInAs') }}
         </p>
         <p class="mt-0.5 text-sm font-medium text-ink truncate" [title]="currentUser.username">
@@ -254,6 +252,7 @@
 
     <div class="px-4 py-2.5 flex flex-col gap-3">
       <app-theme-picker></app-theme-picker>
+      <app-card-style-picker></app-card-style-picker>
       <app-locale-picker></app-locale-picker>
     </div>
 

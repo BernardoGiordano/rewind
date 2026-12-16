@@ -27,6 +27,13 @@
     "dark": "Escuro",
     "black": "Preto"
   },
+  "cardStyle": {
+    "label": "Estilo dos cartões",
+    "grooves": "Sulcos",
+    "contours": "Contornos",
+    "cutpaper": "Papel recortado",
+    "slipstream": "Rastro"
+  },
   "locale": {
     "label": "Idioma"
   },
@@ -172,9 +179,7 @@
       "one": "É {count} dia de música!",
       "other": "São {count} dias de música!"
     },
-    "topSong": "Música nº 1",
     "topArtist": "Artista nº 1",
-    "topAlbum": "Álbum nº 1",
     "plays": {
       "one": "{count} reprodução",
       "other": "{count} reproduções"
@@ -208,28 +213,27 @@
       "one": "dia consecutivo",
       "other": "dias consecutivos"
     },
-    "clockSubtitle": "Reproduções por hora do dia",
     "peak": "Pico",
-    "longestStreak": "Maior sequência",
     "otherStreaks": "Outras sequências",
     "dragToReframe": "Arraste para reenquadrar",
     "lateNightSubtitle": "Músicas que você ouviu entre meia-noite e 5h da manhã",
     "onRepeatSubtitle": "Músicas que você reproduziu 3 vezes ou mais em um mesmo dia",
-    "columns": {
-      "track": "Faixa",
-      "artist": "Artista",
-      "album": "Álbum",
-      "genre": "Gênero",
-      "plays": "Reproduções",
-      "minutes": "Min",
-      "hours": "Horas",
-      "month": "Mês",
-      "songs": "Músicas",
-      "artists": "Artistas",
-      "days": "Dias",
-      "period": "Período",
-      "date": "Data",
-      "decade": "Década"
+    "playsByHour": "Reproduções por hora do dia",
+    "playsByDay": "Reproduções por dia do mês",
+    "layers": {
+      "$comment": "Explica a ilustração, que desenha uma sequência como camadas de papel recortado. Uma linha curta no pé do cartão.",
+      "one": "Cada camada é uma semana completa",
+      "other": "Cada camada são {count} semanas completas"
+    },
+    "rings": {
+      "$comment": "Explica a ilustração, que desenha as reproduções como os sulcos de um disco. Uma linha curta no pé do cartão.",
+      "day": "Cada anel é um dia",
+      "week": "Cada anel é uma semana",
+      "month": "Cada anel é um mês",
+      "plays": {
+        "one": "Cada anel é uma reprodução",
+        "other": "Cada anel são {count} reproduções"
+      }
     }
   },
   "artist": {
@@ -317,7 +321,6 @@
   },
   "library": {
     "title": "Biblioteca",
-    "kicker": "Sua coleção",
     "intro": "Tudo o que o Rewind pode ver, incluindo músicas que você nunca ouviu. Adicione as escutas que nunca chegaram ao Navidrome.",
     "views": "Visões da biblioteca",
     "breadcrumb": "Trilha de navegação",

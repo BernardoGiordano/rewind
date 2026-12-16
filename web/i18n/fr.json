@@ -27,6 +27,13 @@
     "dark": "Sombre",
     "black": "Noir"
   },
+  "cardStyle": {
+    "label": "Style des cartes",
+    "grooves": "Sillons",
+    "contours": "Contours",
+    "cutpaper": "Papier découpé",
+    "slipstream": "Sillage"
+  },
   "locale": {
     "label": "Langue"
   },
@@ -172,9 +179,7 @@
       "one": "Cela fait {count} jour de musique !",
       "other": "Cela fait {count} jours de musique !"
     },
-    "topSong": "Titre n° 1",
     "topArtist": "Artiste n° 1",
-    "topAlbum": "Album n° 1",
     "plays": {
       "one": "{count} écoute",
       "other": "{count} écoutes"
@@ -208,28 +213,27 @@
       "one": "jour consécutif",
       "other": "jours consécutifs"
     },
-    "clockSubtitle": "Écoutes par heure de la journée",
     "peak": "Pic",
-    "longestStreak": "Plus longue série",
     "otherStreaks": "Autres séries",
     "dragToReframe": "Faites glisser pour recadrer",
     "lateNightSubtitle": "Titres écoutés entre minuit et 5 h du matin",
     "onRepeatSubtitle": "Titres écoutés 3 fois ou plus dans la même journée",
-    "columns": {
-      "track": "Titre",
-      "artist": "Artiste",
-      "album": "Album",
-      "genre": "Genre",
-      "plays": "Écoutes",
-      "minutes": "Min",
-      "hours": "Heures",
-      "month": "Mois",
-      "songs": "Titres",
-      "artists": "Artistes",
-      "days": "Jours",
-      "period": "Période",
-      "date": "Date",
-      "decade": "Décennie"
+    "playsByHour": "Écoutes par heure de la journée",
+    "playsByDay": "Écoutes par jour du mois",
+    "layers": {
+      "$comment": "Explique l'illustration, qui dessine une série comme des couches de papier découpé. Une ligne courte au pied de la carte.",
+      "one": "Chaque couche est une semaine entière",
+      "other": "Chaque couche vaut {count} semaines entières"
+    },
+    "rings": {
+      "$comment": "Explique l'illustration, qui dessine les écoutes comme les sillons d'un disque. Une ligne courte au pied de la carte.",
+      "day": "Chaque anneau est un jour",
+      "week": "Chaque anneau est une semaine",
+      "month": "Chaque anneau est un mois",
+      "plays": {
+        "one": "Chaque anneau est une écoute",
+        "other": "Chaque anneau vaut {count} écoutes"
+      }
     }
   },
   "artist": {
@@ -317,7 +321,6 @@
   },
   "library": {
     "title": "Bibliothèque",
-    "kicker": "Votre collection",
     "intro": "Tout ce que Rewind peut voir, y compris la musique que vous n'avez jamais écoutée. Ajoutez les écoutes qui n'ont jamais atteint Navidrome.",
     "views": "Vues de la bibliothèque",
     "breadcrumb": "Fil d'Ariane",

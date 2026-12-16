@@ -1,0 +1,175 @@
+/* Slipstream: condensed heavy type in ink. The covers bring the colour. */
+html[data-look='slipstream'] {
+  --font-sans: 'Big Shoulders', ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.94rem;
+  --text-sm: 1.125rem;
+  --text-base: 1.25rem;
+  --text-lg: 1.4375rem;
+  --text-xl: 1.75rem;
+
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-control: 2px;
+  --radius-photo: 2px;
+
+  --line: color-mix(in srgb, var(--color-ink) 22%, transparent);
+}
+
+@layer components {
+  html[data-look='slipstream'] {
+    .ui-title {
+      font-size: clamp(4.5rem, 12vw, 8.5rem);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 0.86;
+    }
+    .ui-name {
+      font-size: calc(clamp(4.25rem, 12vw, 10.75rem) * var(--fit, 1));
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      margin-bottom: 0.03em;
+    }
+    .ui-heading {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .ui-label {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .ui-item {
+      font-size: 1.375rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+    .ui-sub {
+      font-weight: 500;
+    }
+    .ui-value,
+    .ui-rank {
+      font-size: 1.875rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .ui-figure {
+      font-size: clamp(2.25rem, 4vw, 3.375rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+    .ui-wordmark {
+      font-size: 1.125rem;
+      font-weight: 800;
+    }
+
+    /* The label brings its own ground, like the year on the card. */
+    .period-text {
+      justify-content: space-between;
+      padding-top: 0;
+      padding-bottom: 0.5rem;
+    }
+    .period-text .ui-label {
+      align-self: flex-start;
+      padding: 1rem 0.75rem 0.5rem;
+      background-color: var(--color-surface-sunken);
+    }
+    .ui-period {
+      font-size: calc(6.5rem * var(--fit, 1));
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      line-height: 0.86;
+    }
+    .sidebar-handle {
+      top: 0.875rem;
+      width: 1.5rem;
+      height: 2rem;
+    }
+
+    .nav-label {
+      font-size: 1.3125rem;
+      font-weight: 600;
+    }
+    .nav-item[aria-current] {
+      .nav-icon,
+      .nav-label {
+        color: var(--color-ink);
+      }
+      .nav-label {
+        font-size: 1.5rem;
+        font-weight: 900;
+      }
+    }
+
+    .ui-tab {
+      font-size: 1.375rem;
+      font-weight: 700;
+    }
+    .ui-tab[aria-selected='true'] {
+      color: var(--color-ink);
+      font-weight: 900;
+    }
+    .ui-tab[aria-selected='true']::after {
+      height: 5px;
+    }
+    .rail-button[aria-pressed='true'] {
+      background-color: var(--color-fill-strong);
+      box-shadow: none;
+      color: var(--color-ink);
+    }
+    .ui-field {
+      border-bottom-width: 3px;
+    }
+
+    /* The painter draws the photo with its trail, from the right edge of the page. The
+       image only loads it. */
+    .artist-photo {
+      opacity: 0;
+    }
+    .artist-intro {
+      padding-top: 0;
+    }
+    @media (max-width: 639.98px) {
+      .artist-photo {
+        align-self: flex-end;
+        width: 12rem;
+        height: 12rem;
+        margin-right: -1rem;
+      }
+      .artist-intro {
+        gap: 1.25rem;
+      }
+    }
+    @media (min-width: 640px) {
+      .artist-intro {
+        padding-right: 20rem;
+      }
+      .artist-photo {
+        position: absolute;
+        inset-block: 0;
+        right: 0;
+        width: auto;
+        height: 100%;
+        margin: 0;
+        aspect-ratio: 1;
+      }
+    }
+    @media (min-width: 1024px) {
+      .artist-intro {
+        padding-right: 27rem;
+      }
+    }
+
+    /* Weeks stand side by side like slivers. */
+    .heat-cell {
+      aspect-ratio: 20 / 23;
+    }
+    .heat {
+      row-gap: 0;
+    }
+  }
+}

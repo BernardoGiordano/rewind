@@ -4,7 +4,7 @@
 >
   <div class="text-center">
     <div
-      class="inline-block w-8 h-8 border-2 border-slate-300 dark:border-slate-600 border-t-slate-900 dark:border-t-white rounded-full animate-spin"
+      class="ui-spinner"
     ></div>
     <p class="mt-4 text-sm text-ink-muted">{{ t('artist.loading') }}</p>
   </div>
@@ -30,23 +30,21 @@
     class="sticky top-0 z-20 backdrop-blur bg-surface/80 border-b border-edge"
   >
     <div
-      class="max-w-7xl mx-auto px-4 medium-up:px-6 expanded:px-8 flex items-stretch gap-3 medium-up:gap-5"
+      class="max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12 flex items-stretch gap-5 medium-up:gap-8"
     >
       <button
         type="button"
         (click)="goBack()"
         [aria-label]="t('common.back')"
         [title]="t('common.back')"
-        class="shrink-0 inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink transition-colors cursor-pointer"
+        class="shrink-0 inline-flex items-center gap-2 text-base font-medium text-ink-soft hover:text-ink transition-colors cursor-pointer"
       >
         <app-icon name="heroArrowLeft" class="w-4 h-4" aria-hidden="true"></app-icon>
         <span class="compact:hidden">{{ t('common.back') }}</span>
       </button>
 
-      <div class="my-3 border-l border-edge" aria-hidden="true"></div>
-
       <nav
-        class="flex-1 min-w-0 flex gap-4 medium-up:gap-6 overflow-x-auto [scrollbar-width:none]"
+        class="ui-tabs flex-1 min-w-0 overflow-x-auto [scrollbar-width:none]"
         role="tablist"
         [aria-label]="t('artist.views')"
       >
@@ -56,21 +54,18 @@
           role="tab"
           [aria-selected]="activeTab === tab.key"
           (click)="selectTab(tab.key)"
-          class="cursor-pointer shrink-0 py-3 text-sm font-semibold transition-colors border-b-2"
-          [class]="activeTab === tab.key
-                  ? 'border-accent text-ink'
-                  : 'border-transparent text-ink-muted hover:text-ink'"
+          class="ui-tab"
         >
           {{ t(tab.labelKey) }}
         </button>
       </nav>
 
-      <div class="shrink-0 flex items-center gap-3 medium-up:gap-4">
+      <div class="shrink-0 flex items-center gap-4 medium-up:gap-7">
         <a
           [href]="libraryHref"
           [title]="t('artist.browseMusic')"
           [aria-label]="t('artist.browseMusic')"
-          class="inline-flex items-center gap-2 text-sm font-medium text-ink-soft hover:text-ink transition-colors"
+          class="inline-flex items-center gap-2 text-base font-medium text-ink-soft hover:text-ink transition-colors"
         >
           <app-icon name="heroRectangleStack" class="w-4 h-4" aria-hidden="true"></app-icon>
           <span class="hidden expanded:inline">{{ t('artist.browseMusic') }}</span>
@@ -81,7 +76,7 @@
           aria-haspopup="dialog"
           [aria-label]="t('range.change', { label: rangeLabel })"
           [title]="t('range.titled', { label: rangeLabel })"
-          class="cursor-pointer inline-flex items-center gap-1.5 max-w-48 text-xs font-mono uppercase tracking-widest text-ink-muted hover:text-ink transition-colors"
+          class="cursor-pointer inline-flex items-center gap-2 max-w-48 text-base font-medium text-ink-soft hover:text-ink transition-colors"
         >
           <app-icon name="heroCalendarDays" class="w-4 h-4 shrink-0" aria-hidden="true"></app-icon>
           <span class="compact:hidden truncate">{{ rangeLabel }}</span>
@@ -90,155 +85,151 @@
     </div>
   </div>
 
-  <!-- Hero -->
-  <div class="max-w-7xl mx-auto px-4 medium-up:px-6 expanded:px-8 pt-8 pb-6">
-    <div class="flex flex-col medium-up:flex-row gap-6 items-start medium-up:items-end">
-      <div
-        class="w-40 h-40 medium-up:w-48 medium-up:h-48 rounded-full overflow-hidden bg-gradient-to-br from-rose-500 to-pink-900 shrink-0 shadow-xl"
-      >
-        <app-cover [.cover-id]="data.artist_id" [.size]="400" [.eager]="true"></app-cover>
-      </div>
-      <div class="flex-1 min-w-0">
-        <p class="text-xs font-bold uppercase tracking-widest text-accent">{{ t('artist.kicker') }}</p>
-        <h1 class="mt-1 text-4xl medium-up:text-6xl font-black leading-none truncate">
+  <!-- Hero. The artwork draws around the photo and stays out of the text. -->
+  <div class="artist-hero">
+    <app-art place="artist" [.hours]="data.play_hours"></app-art>
+    <div class="artist-intro max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12">
+      <div class="artist-text">
+        <p class="ui-heading w-fit" data-keep-clear>{{ t('artist.kicker') }}</p>
+        <h1 class="ui-name w-fit max-w-full" data-fit="1" data-keep-clear [title]="data.artist ?? ''">
           {{ data.artist ?? t('artist.unknown') }}
         </h1>
-        <p class="mt-4 text-sm text-ink-muted">{{ firstHeardLabel() }}</p>
+        <p class="w-fit text-base font-medium text-ink-soft" data-keep-clear>{{ firstHeardLabel() }}</p>
       </div>
-    </div>
-
-    <!-- Key metrics -->
-    <div class="mt-8 grid grid-cols-2 medium-up:grid-cols-3 expanded:grid-cols-6 gap-3">
-      <div class="rounded-xl bg-surface-sunken p-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">{{ t('artist.metrics.plays') }}</p>
-        <p class="mt-1 text-2xl font-black tabular-nums">{{ data.plays | num }}</p>
-      </div>
-      <div class="rounded-xl bg-surface-sunken p-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">{{ t(timeMetricKey) }}</p>
-        <p class="mt-1 text-2xl font-black tabular-nums">{{ data.total_minutes | durationValue }}</p>
-      </div>
-      <div class="rounded-xl bg-surface-sunken p-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">{{ t('artist.metrics.uniqueTracks') }}</p>
-        <p class="mt-1 text-2xl font-black tabular-nums">{{ data.unique_tracks | num }}</p>
-      </div>
-      <div class="rounded-xl bg-surface-sunken p-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">{{ t('artist.metrics.rank') }}</p>
-        <p class="mt-1 text-2xl font-black tabular-nums">
-          {{ data.rank !== null ? '#' + data.rank : '—' }}<span
-            *if="data.rank !== null"
-            class="text-sm text-ink-faint font-medium"
-            >/{{ data.total_artists ?? 0 | num }}</span
-          >
-        </p>
-      </div>
-      <div class="rounded-xl bg-surface-sunken p-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">{{ t('artist.metrics.share') }}</p>
-        <p class="mt-1 text-2xl font-black tabular-nums">{{ data.share_pct | percent:1:2 }}</p>
-      </div>
-      <div class="rounded-xl bg-surface-sunken p-4">
-        <p class="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-          {{ t('artist.metrics.libraryDepth') }}
-        </p>
-        <p class="mt-1 text-2xl font-black tabular-nums">{{ libraryDepthPct | percent:0:1 }}</p>
-        <p class="text-xs text-ink-faint tabular-nums mt-0.5">
-          {{ data.played_tracks | num }}/{{ data.library_tracks | num }}
-        </p>
+      <div class="artist-photo" data-photo>
+        <app-cover [.cover-id]="data.artist_id" [.size]="600" [.eager]="true"></app-cover>
       </div>
     </div>
   </div>
 
+  <!-- Key metrics -->
+  <dl
+    class="max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12 pt-5 grid grid-cols-2 medium-up:grid-cols-3 expanded:grid-cols-6 gap-x-5 gap-y-6"
+  >
+    <div class="metric ruled">
+      <dt class="ui-sub">{{ t('artist.metrics.plays') }}</dt>
+      <dd class="ui-figure">{{ data.plays | num }}</dd>
+    </div>
+    <div class="metric ruled">
+      <dt class="ui-sub">{{ t(timeMetricKey) }}</dt>
+      <dd class="ui-figure">{{ data.total_minutes | durationValue }}</dd>
+    </div>
+    <div class="metric ruled">
+      <dt class="ui-sub">{{ t('artist.metrics.uniqueTracks') }}</dt>
+      <dd class="ui-figure">{{ data.unique_tracks | num }}</dd>
+    </div>
+    <div class="metric ruled">
+      <dt class="ui-sub">{{ t('artist.metrics.rank') }}</dt>
+      <dd>
+        <span class="ui-figure">{{ data.rank !== null ? '#' + data.rank : '—' }}</span>
+        <span *if="data.rank !== null" class="ui-sub tabular-nums"> / {{ data.total_artists ?? 0 | num }}</span>
+      </dd>
+    </div>
+    <div class="metric ruled">
+      <dt class="ui-sub">{{ t('artist.metrics.share') }}</dt>
+      <dd class="ui-figure">{{ data.share_pct | percent:1:2 }}</dd>
+    </div>
+    <div class="metric ruled">
+      <dt class="ui-sub">{{ t('artist.metrics.libraryDepth') }}</dt>
+      <dd>
+        <span class="ui-figure">{{ libraryDepthPct | percent:0:1 }}</span>
+        <span class="ui-sub tabular-nums whitespace-nowrap">
+          {{ data.played_tracks | num }} / {{ data.library_tracks | num }}</span
+        >
+      </dd>
+    </div>
+  </dl>
+
   <!-- Tab content -->
-  <div data-tab-content class="max-w-7xl mx-auto px-4 medium-up:px-6 expanded:px-8 py-8">
+  <div data-tab-content class="max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12 pt-10 pb-12">
     <!-- Heatmap -->
 
-    <section *if="(activeTab === 'overview') && heatmapCells" class="mb-10">
-      <div class="flex items-baseline justify-between mb-4">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted">
-          {{ t('artist.heatmap.title') }}
-        </h2>
-        <p class="text-sm text-ink-muted">
-          <span class="font-black tabular-nums text-ink">{{ heatmapTotalPlays | num }}</span>
+    <section *if="(activeTab === 'overview') && heatmapCells" class="mb-12">
+      <div class="flex items-baseline justify-between gap-4 mb-4">
+        <h2 class="ui-heading">{{ t('artist.heatmap.title') }}</h2>
+        <p class="ui-sub">
+          <span class="font-bold tabular-nums text-ink">{{ heatmapTotalPlays | num }}</span>
           {{ t('artist.heatmap.playsInPeriod', { count: heatmapTotalPlays }) }}
         </p>
       </div>
-      <div class="rounded-xl bg-surface-sunken p-4 overflow-x-auto">
-        <div class="flex gap-2">
-          <!-- Day labels -->
-          <div class="grid grid-rows-7 gap-[3px] text-[10px] text-ink-muted pt-[18px] shrink-0">
-            <span class="h-3 leading-3"></span>
-            <span class="h-3 leading-3">{{ 'Monday' | weekdayShort }}</span>
-            <span class="h-3 leading-3"></span>
-            <span class="h-3 leading-3">{{ 'Wednesday' | weekdayShort }}</span>
-            <span class="h-3 leading-3"></span>
-            <span class="h-3 leading-3">{{ 'Friday' | weekdayShort }}</span>
-            <span class="h-3 leading-3"></span>
+      <div class="overflow-x-auto text-xs text-ink-muted">
+        <div class="flex gap-3 w-max min-w-full">
+          <!-- Day labels, one row per day beside the cells -->
+          <div class="grid grid-rows-7 gap-1 pt-6 shrink-0 items-center leading-none">
+            <span></span>
+            <span>{{ 'Monday' | weekdayShort }}</span>
+            <span></span>
+            <span>{{ 'Wednesday' | weekdayShort }}</span>
+            <span></span>
+            <span>{{ 'Friday' | weekdayShort }}</span>
+            <span></span>
           </div>
-          <div class="min-w-0">
+          <div class="flex-1">
             <!-- Month labels -->
             <div
-              class="grid gap-[3px] mb-1 text-[10px] text-ink-muted h-[14px]"
-              [style.grid-template-columns]="'repeat(' + heatmapWeekCount + ', 12px)'"
+              class="grid gap-1 h-6 leading-none"
+              [style.grid-template-columns]="'repeat(' + heatmapWeekCount + ', minmax(12px, 20px))'"
             >
               <span
                 *for="m of heatmapMonthLabels; key: m.col"
                 [style.grid-column-start]="m.col"
-                class="whitespace-nowrap"
+                class="w-0 whitespace-nowrap"
                 >{{ m.label }}</span
               >
             </div>
             <!-- Cells -->
-            <div class="grid grid-rows-7 grid-flow-col gap-[3px]" style="grid-auto-columns: 12px">
+            <div
+              class="heat grid grid-rows-7 grid-flow-col gap-1"
+              [style.grid-template-columns]="'repeat(' + heatmapWeekCount + ', minmax(12px, 20px))'"
+            >
               <div
                 *for="cell of heatmapCells; key: cell.date"
-                class="w-3 h-3 rounded-sm"
-                [class]="heatmapColor(cell)"
+                class="heat-cell"
+                [style]="heat(cell)"
+                [?data-plays]="cell.plays > 0"
+                [?data-outside]="!cell.inRange"
                 [title]="t('artist.heatmap.cell', { date: cell.date, count: cell.plays })"
               ></div>
             </div>
           </div>
         </div>
-        <!-- Legend -->
-        <div class="flex items-center justify-end gap-2 mt-3 text-[10px] text-ink-muted">
-          <span>{{ t('artist.heatmap.less') }}</span>
-          <span class="w-3 h-3 rounded-sm bg-fill"></span>
-          <span class="w-3 h-3 rounded-sm bg-rose-200 dark:bg-rose-900"></span>
-          <span class="w-3 h-3 rounded-sm bg-rose-300 dark:bg-rose-600"></span>
-          <span class="w-3 h-3 rounded-sm bg-rose-400"></span>
-          <span class="w-3 h-3 rounded-sm bg-rose-500"></span>
-          <span>{{ t('artist.heatmap.more') }}</span>
-        </div>
+      </div>
+      <!-- Legend -->
+      <div class="flex items-center justify-end gap-1.5 mt-3 text-xs text-ink-muted" aria-hidden="true">
+        <span class="mr-1">{{ t('artist.heatmap.less') }}</span>
+        <span class="heat-cell w-4"></span>
+        <span *for="step of heatSteps; key: step" class="heat-cell w-4" data-plays [style]="'--heat: ' + step"></span>
+        <span class="ml-1">{{ t('artist.heatmap.more') }}</span>
       </div>
     </section>
 
     <!-- Top tracks + Top albums -->
     <div *if="activeTab === 'overview'" class="grid grid-cols-1 expanded:grid-cols-2 gap-8">
       <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.topTracks') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken overflow-hidden">
-          <p *if="data.top_tracks.length === 0" class="p-6 text-sm text-ink-muted">
+        <div class="ruled-end">
+          <p *if="data.top_tracks.length === 0" class="ruled ui-sub py-6">
             {{ t('artist.noTracks') }}
           </p>
 
-          <ul *else class="divide-y divide-edge">
+          <ul *else>
             <li
               *for="track of data.top_tracks; key: track.id; index as i"
-              class="flex items-center gap-3 p-3"
+              class="ruled flex items-center gap-3.5 py-2"
             >
-              <span class="text-sm font-black tabular-nums text-ink-faint w-6 text-right"
-                >{{ i + 1 }}</span
-              >
-              <div class="w-10 h-10 rounded-md overflow-hidden bg-fill shrink-0">
+              <span class="ui-rank min-w-6 shrink-0">{{ i + 1 }}</span>
+              <div class="list-cover">
                 <app-cover [.cover-id]="track.album_id" [.size]="100"></app-cover>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold truncate">{{ track.title }}</p>
-                <p class="text-xs text-ink-muted truncate">{{ track.album }}</p>
+                <p class="ui-item truncate">{{ track.title }}</p>
+                <p class="ui-sub truncate">{{ track.album }}</p>
               </div>
-              <div class="text-right shrink-0 tabular-nums">
-                <p class="text-sm font-bold">{{ byTime ? (track.total_minutes | duration) : (track.plays | num) }}</p>
-                <p class="text-xs text-ink-faint">{{ byTime ? (track.plays | num) : (track.total_minutes | duration) }}</p>
+              <div class="flex items-baseline gap-3 shrink-0 tabular-nums">
+                <span class="ui-sub">{{ byTime ? (track.plays | num) : (track.total_minutes | duration) }}</span>
+                <span class="ui-value min-w-9 text-right">{{ byTime ? (track.total_minutes | duration) : (track.plays | num) }}</span>
               </div>
             </li>
           </ul>
@@ -246,32 +237,30 @@
       </section>
 
       <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.topAlbums') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken overflow-hidden">
-          <p *if="data.top_albums.length === 0" class="p-6 text-sm text-ink-muted">
+        <div class="ruled-end">
+          <p *if="data.top_albums.length === 0" class="ruled ui-sub py-6">
             {{ t('artist.noAlbums') }}
           </p>
 
-          <ul *else class="divide-y divide-edge">
+          <ul *else>
             <li
               *for="a of data.top_albums; key: a.album_id; index as i"
-              class="flex items-center gap-3 p-3"
+              class="ruled flex items-center gap-3.5 py-2"
             >
-              <span class="text-sm font-black tabular-nums text-ink-faint w-6 text-right"
-                >{{ i + 1 }}</span
-              >
-              <div class="w-10 h-10 rounded-md overflow-hidden bg-fill shrink-0">
+              <span class="ui-rank min-w-6 shrink-0">{{ i + 1 }}</span>
+              <div class="list-cover">
                 <app-cover [.cover-id]="a.album_id" [.size]="100"></app-cover>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold truncate">{{ a.album }}</p>
-                <p class="text-xs text-ink-muted">{{ t('cards.tracks', { count: a.unique_tracks }) }}</p>
+                <p class="ui-item truncate">{{ a.album }}</p>
+                <p class="ui-sub">{{ t('cards.tracks', { count: a.unique_tracks }) }}</p>
               </div>
-              <div class="text-right shrink-0 tabular-nums">
-                <p class="text-sm font-bold">{{ byTime ? (a.total_minutes | duration) : (a.plays | num) }}</p>
-                <p class="text-xs text-ink-faint">{{ byTime ? (a.plays | num) : (a.total_minutes | duration) }}</p>
+              <div class="flex items-baseline gap-3 shrink-0 tabular-nums">
+                <span class="ui-sub">{{ byTime ? (a.plays | num) : (a.total_minutes | duration) }}</span>
+                <span class="ui-value min-w-9 text-right">{{ byTime ? (a.total_minutes | duration) : (a.plays | num) }}</span>
               </div>
             </li>
           </ul>
@@ -282,10 +271,10 @@
     <div *if="activeTab === 'patterns'" class="grid grid-cols-1 expanded:grid-cols-2 gap-8">
       <!-- Listening clock -->
       <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.listeningClock') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken p-5">
+        <div class="ruled pt-6">
           <p *if="data.listening_clock.length === 0" class="text-sm text-ink-muted">
             {{ t('artist.noData') }}
           </p>
@@ -298,7 +287,7 @@
               >
                 <div class="flex-1 w-full flex items-end">
                   <div
-                    class="w-full rounded-t-sm bg-rose-500"
+                    class="meter w-full bg-accent"
                     [style.height.%]="percentOf(c.plays, maxClockPlays)"
                     [style.min-height.px]="c.plays > 0 ? 2 : 0"
                     [title]="t('artist.clockBar', { hour: c.hour | padHour, count: c.plays })"
@@ -306,7 +295,7 @@
                 </div>
               </div>
             </div>
-            <div class="flex gap-1 mt-2 text-[10px] font-mono text-ink-faint">
+            <div class="flex gap-1 mt-2 text-xs text-ink-muted">
               <span
                 *for="c of data.listening_clock; key: c.hour"
                 class="flex-1 text-center tabular-nums"
@@ -319,24 +308,24 @@
 
       <!-- Day of week -->
       <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.dayOfWeek') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken p-5">
+        <div class="ruled pt-6">
           <p *if="data.day_of_week.length === 0" class="text-sm text-ink-muted">
             {{ t('artist.noData') }}
           </p>
 
           <div *else class="space-y-2">
             <div *for="day of data.day_of_week; key: day.day" class="flex items-center gap-3">
-              <span class="text-sm font-medium w-24 shrink-0">{{ day.day | weekday }}</span>
-              <div class="flex-1 h-6 bg-fill rounded-md overflow-hidden">
+              <span class="text-base font-medium w-28 shrink-0">{{ day.day | weekday }}</span>
+              <div class="meter flex-1 h-6 bg-fill overflow-hidden">
                 <div
-                  class="h-full bg-rose-500"
+                  class="meter h-full bg-accent"
                   [style.width.%]="percentOf(day.plays, maxDayPlays)"
                 ></div>
               </div>
-              <span class="text-sm font-bold tabular-nums w-12 text-right">{{ day.plays | num }}</span>
+              <span class="ui-value w-14 text-right">{{ day.plays | num }}</span>
             </div>
           </div>
         </div>
@@ -344,11 +333,11 @@
 
       <!-- Rank trajectory -->
       <section class="expanded:col-span-2">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.rankTrajectory') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken p-5">
-          <p *if="data.rank_trajectory.length < 2" class="text-sm text-ink-faint">
+        <div class="ruled pt-6">
+          <p *if="data.rank_trajectory.length < 2" class="ui-sub">
             {{ t('artist.rankNeedsData') }}
           </p>
 
@@ -357,13 +346,13 @@
               <svg
                 viewBox="0 0 100 100"
                 preserveAspectRatio="none"
-                class="w-full h-full overflow-visible"
+                class="w-full h-full overflow-visible text-accent"
               >
                 <path
                   [d]="rankPath"
                   fill="none"
-                  stroke="rgb(244 63 94)"
-                  stroke-width="0.6"
+                  stroke="currentColor"
+                  stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   vector-effect="non-scaling-stroke"
@@ -376,18 +365,18 @@
                               ? ((p.rnk - rankMin) / (rankMax - rankMin)) * 100
                               : 50"
                   r="0.8"
-                  fill="rgb(244 63 94)"
+                  fill="currentColor"
                   vector-effect="non-scaling-stroke"
                 ></circle>
               </svg>
-              <span class="absolute top-0 left-0 text-xs font-mono text-ink-faint"
+              <span class="absolute top-0 left-0 text-xs text-ink-muted"
                 >#{{ rankMin }}</span
               >
-              <span class="absolute bottom-0 left-0 text-xs font-mono text-ink-faint"
+              <span class="absolute bottom-0 left-0 text-xs text-ink-muted"
                 >#{{ rankMax }}</span
               >
             </div>
-            <div class="flex justify-between mt-2 text-xs font-mono text-ink-faint">
+            <div class="flex justify-between mt-2 text-xs text-ink-muted">
               <span>{{ firstRankMonth | monthYear }}</span>
               <span>{{ lastRankMonth | monthYear }}</span>
             </div>
@@ -397,30 +386,30 @@
 
       <!-- Song of month -->
       <section class="expanded:col-span-2">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.songOfMonth') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken overflow-hidden">
-          <p *if="data.song_of_month.length === 0" class="p-6 text-sm text-ink-muted">
+        <div class="ruled-end">
+          <p *if="data.song_of_month.length === 0" class="ruled ui-sub py-6">
             {{ t('artist.noData') }}
           </p>
 
-          <ul *else class="divide-y divide-edge">
-            <li *for="s of data.song_of_month; key: s.month" class="flex items-center gap-4 p-3">
-              <span class="text-sm font-black uppercase tracking-wider text-slate-500 w-20 shrink-0"
+          <ul *else>
+            <li *for="s of data.song_of_month; key: s.month" class="ruled flex items-center gap-4 py-2">
+              <span class="ui-label w-20 shrink-0"
                 >{{ s.month | monthYear }}</span
               >
-              <div class="w-10 h-10 rounded-md overflow-hidden bg-fill shrink-0">
+              <div class="list-cover">
                 <app-cover [.cover-id]="s.album_id" [.size]="100"></app-cover>
               </div>
-              <p class="flex-1 text-sm font-semibold truncate">{{ s.title }}</p>
-              <div class="text-right shrink-0 tabular-nums">
-                <p class="text-sm font-bold">
-                  {{ byTime ? (s.total_minutes | duration) : t('cards.plays', { count: s.plays }) }}
-                </p>
-                <p class="text-xs text-ink-faint">
+              <p class="flex-1 ui-item truncate">{{ s.title }}</p>
+              <div class="flex items-baseline gap-3 shrink-0 tabular-nums">
+                <span class="ui-sub">
                   {{ byTime ? t('cards.plays', { count: s.plays }) : (s.total_minutes | duration) }}
-                </p>
+                </span>
+                <span class="ui-value">
+                  {{ byTime ? (s.total_minutes | duration) : t('cards.plays', { count: s.plays }) }}
+                </span>
               </div>
             </li>
           </ul>
@@ -430,25 +419,25 @@
 
     <div *if="activeTab === 'activity'" class="grid grid-cols-1 expanded:grid-cols-2 gap-8">
       <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.recent.title') }}
         </h2>
-        <p class="text-xs text-ink-faint mb-3">{{ t('artist.recent.note') }}</p>
-        <div class="rounded-xl bg-surface-sunken overflow-hidden">
-          <p *if="data.recent_scrobbles.length === 0" class="p-6 text-sm text-ink-muted">
+        <p class="ui-sub mb-3">{{ t('artist.recent.note') }}</p>
+        <div class="ruled-end">
+          <p *if="data.recent_scrobbles.length === 0" class="ruled ui-sub py-6">
             {{ t('artist.recent.empty') }}
           </p>
 
-          <ul *else class="divide-y divide-edge">
-            <li *for="r of data.recent_scrobbles" class="flex items-center gap-3 p-3">
-              <div class="w-10 h-10 rounded-md overflow-hidden bg-fill shrink-0">
+          <ul *else>
+            <li *for="r of data.recent_scrobbles" class="ruled flex items-center gap-3.5 py-2">
+              <div class="list-cover">
                 <app-cover [.cover-id]="r.album_id" [.size]="100"></app-cover>
               </div>
               <div class="flex-1 min-w-0">
-                <p class="text-sm font-semibold truncate">{{ r.title }}</p>
-                <p class="text-xs text-ink-muted truncate">{{ r.album }}</p>
+                <p class="ui-item truncate">{{ r.title }}</p>
+                <p class="ui-sub truncate">{{ r.album }}</p>
               </div>
-              <span class="text-xs font-mono text-ink-faint tabular-nums shrink-0"
+              <span class="text-xs text-ink-muted tabular-nums shrink-0"
                 >{{ formatRelative(r.played_at) }}</span
               >
             </li>
@@ -457,37 +446,37 @@
       </section>
 
       <section>
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted mb-4">
+        <h2 class="ui-heading mb-4">
           {{ t('artist.lifetime.title') }}
         </h2>
-        <div class="rounded-xl bg-surface-sunken p-5 space-y-4">
-          <div class="flex justify-between">
-            <span class="text-sm text-ink-muted">{{ t('artist.lifetime.firstHeard') }}</span>
-            <span class="text-sm font-semibold">{{ formatDate(data.first_scrobble) }}</span>
+        <div class="ruled-end">
+          <div class="ruled flex justify-between gap-4 py-2.5">
+            <span class="ui-sub">{{ t('artist.lifetime.firstHeard') }}</span>
+            <span class="ui-item">{{ formatDate(data.first_scrobble) }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-ink-muted">{{ t('artist.lifetime.lastHeard') }}</span>
-            <span class="text-sm font-semibold">{{ formatDate(data.last_scrobble) }}</span>
+          <div class="ruled flex justify-between gap-4 py-2.5">
+            <span class="ui-sub">{{ t('artist.lifetime.lastHeard') }}</span>
+            <span class="ui-item">{{ formatDate(data.last_scrobble) }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-ink-muted">{{ t('artist.lifetime.totalPlays') }}</span>
-            <span class="text-sm font-semibold tabular-nums"
+          <div class="ruled flex justify-between gap-4 py-2.5">
+            <span class="ui-sub">{{ t('artist.lifetime.totalPlays') }}</span>
+            <span class="ui-item tabular-nums"
               >{{ data.lifetime_plays | num }}</span
             >
           </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-ink-muted">{{ t('artist.lifetime.uniqueTracks') }}</span>
-            <span class="text-sm font-semibold tabular-nums"
+          <div class="ruled flex justify-between gap-4 py-2.5">
+            <span class="ui-sub">{{ t('artist.lifetime.uniqueTracks') }}</span>
+            <span class="ui-item tabular-nums"
               >{{ data.lifetime_unique_tracks | num }}</span
             >
           </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-ink-muted">{{ t('artist.lifetime.libraryTracks') }}</span>
-            <span class="text-sm font-semibold tabular-nums">{{ data.library_tracks | num }}</span>
+          <div class="ruled flex justify-between gap-4 py-2.5">
+            <span class="ui-sub">{{ t('artist.lifetime.libraryTracks') }}</span>
+            <span class="ui-item tabular-nums">{{ data.library_tracks | num }}</span>
           </div>
-          <div class="flex justify-between">
-            <span class="text-sm text-ink-muted">{{ t('artist.metrics.libraryDepth') }}</span>
-            <span class="text-sm font-semibold tabular-nums">{{ libraryDepthPct | percent:0:1 }}</span>
+          <div class="ruled flex justify-between gap-4 py-2.5">
+            <span class="ui-sub">{{ t('artist.metrics.libraryDepth') }}</span>
+            <span class="ui-item tabular-nums">{{ libraryDepthPct | percent:0:1 }}</span>
           </div>
         </div>
       </section>

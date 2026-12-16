@@ -1,0 +1,170 @@
+/* What every card style shares: sizing, clipping and scrolling. How a slide looks and
+   where its parts go belongs to each style's own sheet.
+
+   Sheets place everything in design units. One --u is one unit of the size each shape is
+   designed at: 540 x 960, 720 x 720 or 1280 x 720. */
+app-slide {
+  display: block;
+  height: 100%;
+}
+
+.slide-box {
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+.slide {
+  --u: min(100cqw / 540, 100cqh / 960);
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+app-slide[data-aspect='square'] .slide {
+  --u: min(100cqw / 720, 100cqh / 720);
+}
+
+app-slide[data-aspect='landscape'] .slide {
+  --u: min(100cqw / 1280, 100cqh / 720);
+}
+
+@media (min-width: 640px) {
+  app-slide:not([data-aspect='landscape']) .slide {
+    border-radius: calc(8 * var(--u));
+  }
+}
+
+.slide-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.slide-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.slide ol,
+.slide dl {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.slide-number,
+.bar-value,
+.bar-extra,
+.row-value,
+.row-extra,
+.slide-facts dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.slide-number,
+.slide-range,
+.slide-credit {
+  white-space: nowrap;
+}
+
+/* A list that can outgrow its card scrolls in place. The fade hints at more rows below,
+   and the bottom padding lets the last row clear it. */
+.slide-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: calc(24 * var(--u)) !important;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24 * var(--u)), transparent);
+}
+
+/* Clipped text keeps a line height of 1.15 or more, or its descenders go too. */
+.row-title,
+.row-subtitle,
+.slide-by,
+.bar-label,
+.bar-note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+app-slide-row {
+  display: block;
+  height: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  cursor: pointer;
+}
+
+.row-lead,
+.row-cover,
+.row-figures {
+  flex: none;
+}
+
+.row-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-value,
+.row-extra {
+  display: block;
+  text-align: right;
+}
+
+.row-cover,
+.slide-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.slide-covers,
+.slide-ranking .slide-hero,
+.slide-photo {
+  cursor: pointer;
+}
+
+/* Parts that belong to some styles only. Their sheets bring them in. */
+.slide-axis,
+.slide-legend,
+.row-art,
+.row-count {
+  display: none;
+}
+
+.slide-dial {
+  position: relative;
+}
+
+.bar-track,
+.bar-fill {
+  display: block;
+}
+
+.bar-fill {
+  position: relative;
+  overflow: hidden;
+}
+
+.bar-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

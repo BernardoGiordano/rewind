@@ -1,7 +1,7 @@
 <!-- Hover only opens the slider where a pointer can hover. Touch screens use the device volume. -->
 <div
   *if="available"
-  class="group/music flex items-center h-8 rounded-full bg-black/25 hover:bg-black/40 text-white transition-colors"
+  class="group/music flex items-center h-8 rounded-full bg-overlay-fill hover:bg-overlay-fill-hover text-overlay transition-colors"
 >
   <input
     type="range"
@@ -11,7 +11,7 @@
     [.value]="volume"
     (input)="setVolume($event)"
     [aria-label]="t('dashboard.music.volume')"
-    class="cursor-pointer w-0 m-0 opacity-0 accent-white transition-[width,margin,opacity] duration-200 group-hover/music:w-20 group-hover/music:ml-3 group-hover/music:opacity-100 focus-visible:w-20 focus-visible:ml-3 focus-visible:opacity-100"
+    class="cursor-pointer w-0 m-0 opacity-0 accent-overlay transition-[width,margin,opacity] duration-200 group-hover/music:w-20 group-hover/music:ml-3 group-hover/music:opacity-100 focus-visible:w-20 focus-visible:ml-3 focus-visible:opacity-100"
   />
   <button
     type="button"

@@ -1,7 +1,7 @@
 <div class="min-h-dvh flex flex-col bg-surface">
   <!-- Top bar — branding, language and theme -->
   <div class="flex items-center justify-between px-6 py-4 expanded:px-10 expanded:py-6">
-    <h1 class="font-mono font-bold text-ink tracking-tight text-base expanded:text-lg">
+    <h1 class="ui-wordmark text-ink">
       Navidrome Rewind
     </h1>
     <div class="flex items-center gap-2">
@@ -13,9 +13,9 @@
   <!-- Card -->
   <div class="flex-1 flex items-center justify-center px-4 pb-10">
     <div class="w-full max-w-sm">
-      <div class="rounded-2xl bg-surface-sunken border border-edge shadow-sm p-6 medium-up:p-8">
+      <div class="rounded-2xl bg-surface-sunken border border-edge p-6 medium-up:p-8">
         <div class="mb-6">
-          <h2 class="text-xl font-semibold text-ink">{{ t('login.title') }}</h2>
+          <h2 class="ui-heading">{{ t('login.title') }}</h2>
           <p class="mt-1 text-sm text-ink-muted">{{ t('login.intro') }}</p>
         </div>
 
@@ -24,7 +24,7 @@
           <div>
             <label
               for="username"
-              class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5"
+              class="ui-caption block mb-1.5"
             >
               {{ t('login.username') }}
             </label>
@@ -45,7 +45,7 @@
                 [.value]="username"
                 (input)="setUsername($event.target.value)"
                 [disabled]="submitting"
-                class="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-raised border border-edge-raised text-sm text-ink-body placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-colors disabled:opacity-60"
+                class="w-full pl-9 pr-3 py-2.5 rounded-lg bg-surface-raised border border-edge-raised text-sm text-ink-body placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent transition-colors disabled:opacity-60"
                 [placeholder]="t('login.usernamePlaceholder')"
               />
             </div>
@@ -55,7 +55,7 @@
           <div>
             <label
               for="password"
-              class="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1.5"
+              class="ui-caption block mb-1.5"
             >
               {{ t('login.password') }}
             </label>
@@ -74,14 +74,14 @@
                 [.value]="password"
                 (input)="setPassword($event.target.value)"
                 [disabled]="submitting"
-                class="w-full pl-9 pr-10 py-2.5 rounded-lg bg-surface-raised border border-edge-raised text-sm text-ink-body placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-slate-900 dark:focus:ring-white transition-colors disabled:opacity-60"
+                class="w-full pl-9 pr-10 py-2.5 rounded-lg bg-surface-raised border border-edge-raised text-sm text-ink-body placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent transition-colors disabled:opacity-60"
                 placeholder="••••••••"
               />
               <button
                 type="button"
                 (click)="togglePassword()"
                 [aria-label]="t(showPassword ? 'login.hidePassword' : 'login.showPassword')"
-                class="cursor-pointer absolute inset-y-0 right-2 flex items-center px-1.5 text-ink-faint hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                class="cursor-pointer absolute inset-y-0 right-2 flex items-center px-1.5 text-ink-faint hover:text-ink transition-colors"
               >
                 <app-icon [name]="showPassword ? 'heroEyeSlash' : 'heroEye'" class="w-4 h-4" aria-hidden="true"></app-icon>
               </button>
@@ -100,11 +100,11 @@
           <button
             type="submit"
             [disabled]="submitting"
-            class="w-full cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-selected text-on-selected text-sm font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            class="ui-button ui-button-primary w-full py-2.5"
           >
             <span
               *if="submitting"
-              class="inline-block w-4 h-4 border-2 border-white/40 dark:border-slate-900/40 border-t-white dark:border-t-slate-900 rounded-full animate-spin"
+              class="inline-block w-4 h-4 border-2 border-current/40 border-t-current rounded-full animate-spin"
               aria-hidden="true"
             ></span>
             {{ t(submitting ? 'login.submitting' : 'login.submit') }}

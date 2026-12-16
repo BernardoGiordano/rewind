@@ -1,20 +1,15 @@
 <div data-scroller class="h-full overflow-y-auto bg-surface text-ink-body">
   <!-- Sticky tabs -->
-  <div
-    class="sticky top-0 z-20 backdrop-blur bg-surface/80 border-b border-edge"
-  >
-    <div class="max-w-7xl mx-auto px-4 medium-up:px-6 expanded:px-8">
-      <nav class="flex gap-6" role="tablist" [aria-label]="t('library.views')">
+  <div class="sticky top-0 z-20 backdrop-blur bg-surface/80 border-b border-edge">
+    <div class="max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12">
+      <nav class="ui-tabs" role="tablist" [aria-label]="t('library.views')">
         <button
           *for="tab of tabs; key: tab.key"
           type="button"
           role="tab"
           [aria-selected]="kind === tab.key"
           (click)="browse(tab.key)"
-          class="cursor-pointer py-3 text-sm font-semibold transition-colors border-b-2 -mb-px"
-          [class]="kind === tab.key
-                ? 'border-accent text-ink'
-                : 'border-transparent text-ink-muted hover:text-ink'"
+          class="ui-tab"
         >
           {{ t(tab.labelKey) }}
         </button>
@@ -22,151 +17,129 @@
     </div>
   </div>
 
-  <!-- Hero -->
+  <!-- Hero: what is listed on the left, the search on the right -->
   <div
-    class="max-w-7xl mx-auto px-4 medium-up:px-6 expanded:px-8 transition-[padding] duration-200"
-    [class]="heroCollapsed ? 'pt-4 pb-3' : 'pt-8 pb-6'"
+    class="max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12 pb-6 flex flex-col expanded:flex-row expanded:items-end justify-between gap-5 expanded:gap-10"
+    [class]="heroCollapsed ? 'pt-5' : 'pt-8'"
   >
-    <!-- Drill-down: the selected artist or album -->
-    <nav
-      *if="focused"
-      class="flex items-center gap-1.5 text-xs font-medium text-ink-muted mb-4"
-      [aria-label]="t('library.breadcrumb')"
-    >
-      <button
-        type="button"
-        (click)="show(kind, '', '')"
-        class="cursor-pointer shrink-0 hover:text-ink transition-colors"
+    <div class="flex-1 min-w-0">
+      <!-- Drill-down: the selected artist or album -->
+      <nav
+        *if="focused"
+        class="flex items-center gap-1.5 text-sm font-medium text-ink-muted mb-5"
+        [aria-label]="t('library.breadcrumb')"
       >
-        {{ t(kindText.allKey) }}
-      </button>
+        <button
+          type="button"
+          (click)="show(kind, '', '')"
+          class="cursor-pointer shrink-0 hover:text-ink transition-colors"
+        >
+          {{ t(kindText.allKey) }}
+        </button>
 
-      <app-icon
-        *if="artistCrumb"
-        name="heroChevronRight"
-        class="w-3 h-3 shrink-0"
-        aria-hidden="true"
-      ></app-icon>
-
-      <button
-        *if="artistCrumb && focusIsAlbum"
-        type="button"
-        (click)="show('albums', artistCrumb.id, '')"
-        class="cursor-pointer truncate hover:text-ink transition-colors"
-      >
-        {{ artistCrumb.name }}
-      </button>
-
-      <span *if="artistCrumb && !focusIsAlbum" class="truncate text-ink"
-        >{{ artistCrumb.name }}</span
-      >
-
-      <app-icon
-        *if="contextAlbum"
-        name="heroChevronRight"
-        class="w-3 h-3 shrink-0"
-        aria-hidden="true"
-      ></app-icon>
-      <span *if="contextAlbum" class="truncate text-ink">{{ contextAlbum.name }}</span>
-    </nav>
-
-    <div *if="focused" class="flex flex-col medium-up:flex-row gap-6 items-start medium-up:items-end">
-      <div
-        class="w-28 h-28 medium-up:w-36 medium-up:h-36 overflow-hidden bg-fill shrink-0 shadow-xl"
-        [class]="focusIsAlbum ? 'rounded-2xl' : 'rounded-full'"
-      >
-        <app-cover [.cover-id]="focused.cover_id" [.size]="400" [.eager]="true"></app-cover>
-      </div>
-      <div class="flex-1 min-w-0">
-        <p class="text-xs font-bold uppercase tracking-widest text-accent">
-          {{ t(focusIsAlbum ? 'library.album' : 'library.artist') }}
-        </p>
-        <h1 class="mt-1 text-3xl medium-up:text-5xl font-black leading-none truncate">
-          {{ focused.name }}
-        </h1>
-        <div class="mt-4 flex flex-wrap items-center gap-2">
-          <a
-            *if="artistCrumb"
-            [href]="artistHref(artistCrumb.id)"
-            class="inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-fill text-ink-soft hover:bg-fill-strong transition-colors"
-          >
-            <app-icon name="heroChartBarSquare" class="w-4 h-4" aria-hidden="true"></app-icon>
-            {{ t('library.listeningStats') }}
-          </a>
-
-          <button
-            *if="album && canScrobble"
-            type="button"
-            (click)="start('album', album, focused.name)"
-            class="cursor-pointer inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium bg-accent text-white hover:bg-accent-strong transition-colors"
-          >
-            <app-icon name="heroPlus" class="w-4 h-4" aria-hidden="true"></app-icon>
-            {{ t('library.scrobbleAlbum') }}
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <h1 *if="!focused && heroCollapsed" class="text-xl font-black leading-none">
-      {{ t('library.title') }}
-    </h1>
-
-    <p
-      *if="!focused && !heroCollapsed"
-      class="text-xs font-bold uppercase tracking-widest text-accent"
-    >
-      {{ t('library.kicker') }}
-    </p>
-    <h1
-      *if="!focused && !heroCollapsed"
-      class="mt-1 text-4xl medium-up:text-6xl font-black leading-none"
-    >
-      {{ t('library.title') }}
-    </h1>
-    <p *if="!focused && !heroCollapsed" class="mt-4 text-sm text-ink-muted">
-      {{ t('library.intro') }}
-    </p>
-
-    <!-- Search -->
-    <form
-      class="flex gap-2"
-      [class]="heroCollapsed ? 'mt-3' : 'mt-8'"
-      (submit)="submitSearch($event)"
-    >
-      <label class="sr-only" for="library-search">{{ t('library.search.label') }}</label>
-      <div class="relative flex-1 min-w-0">
         <app-icon
-          name="heroMagnifyingGlass"
-          class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint pointer-events-none"
+          *if="artistCrumb"
+          name="heroChevronRight"
+          class="w-3 h-3 shrink-0"
           aria-hidden="true"
         ></app-icon>
-        <input
-          id="library-search"
-          type="search"
-          name="search"
-          autocomplete="off"
-          [.value]="search"
-          (input)="onSearchInput($event.target.value)"
-          [placeholder]="t('library.search.placeholder')"
-          class="w-full rounded-xl bg-surface-sunken border border-edge pl-9 pr-9 py-2.5 text-sm placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent transition-colors"
-        />
 
         <button
-          *if="search"
+          *if="artistCrumb && focusIsAlbum"
           type="button"
-          (click)="clearSearch()"
-          [aria-label]="t('library.search.clear')"
-          class="cursor-pointer absolute right-2 top-1/2 -translate-y-1/2 flex items-center justify-center w-6 h-6 rounded-full text-ink-faint hover:text-ink hover:bg-fill-strong transition-colors"
+          (click)="show('albums', artistCrumb.id, '')"
+          class="cursor-pointer truncate hover:text-ink transition-colors"
         >
-          <app-icon name="heroXMark" class="w-4 h-4" aria-hidden="true"></app-icon>
+          {{ artistCrumb.name }}
         </button>
+
+        <span *if="artistCrumb && !focusIsAlbum" class="truncate text-ink"
+          >{{ artistCrumb.name }}</span
+        >
+
+        <app-icon
+          *if="contextAlbum"
+          name="heroChevronRight"
+          class="w-3 h-3 shrink-0"
+          aria-hidden="true"
+        ></app-icon>
+        <span *if="contextAlbum" class="truncate text-ink">{{ contextAlbum.name }}</span>
+      </nav>
+
+      <div *if="focused" class="flex flex-col medium-up:flex-row gap-6 items-start medium-up:items-end">
+        <div
+          class="w-28 h-28 medium-up:w-40 medium-up:h-40 overflow-hidden bg-fill shrink-0"
+          [class]="focusIsAlbum ? 'rounded-cover' : 'rounded-photo'"
+        >
+          <app-cover [.cover-id]="focused.cover_id" [.size]="400" [.eager]="true"></app-cover>
+        </div>
+        <div class="flex-1 min-w-0 max-w-full">
+          <p class="ui-label">{{ t(focusIsAlbum ? 'library.album' : 'library.artist') }}</p>
+          <h1 class="ui-name mt-1 whitespace-normal line-clamp-2" style="--fit: 0.6" [title]="focused.name">{{ focused.name }}</h1>
+          <div class="mt-4 flex flex-wrap items-center gap-2">
+            <a *if="artistCrumb" [href]="artistHref(artistCrumb.id)" class="ui-button">
+              <app-icon name="heroChartBarSquare" class="w-4 h-4" aria-hidden="true"></app-icon>
+              {{ t('library.listeningStats') }}
+            </a>
+
+            <button
+              *if="album && canScrobble"
+              type="button"
+              (click)="start('album', album, focused.name)"
+              class="ui-button ui-button-primary"
+            >
+              <app-icon name="heroPlus" class="w-4 h-4" aria-hidden="true"></app-icon>
+              {{ t('library.scrobbleAlbum') }}
+            </button>
+          </div>
+        </div>
       </div>
-    </form>
+
+      <h1 *if="!focused" [class]="heroCollapsed ? 'ui-heading text-3xl' : 'ui-title -ml-[0.04em]'">
+        {{ t('library.title') }}
+      </h1>
+    </div>
+
+    <div class="expanded:w-[29rem] shrink-0 flex flex-col gap-4">
+      <p *if="!focused && !heroCollapsed" class="ui-sub">{{ t('library.intro') }}</p>
+
+      <!-- Search -->
+      <form (submit)="submitSearch($event)">
+        <label class="sr-only" for="library-search">{{ t('library.search.label') }}</label>
+        <div class="ui-field">
+          <app-icon
+            name="heroMagnifyingGlass"
+            class="w-4.5 h-4.5 shrink-0"
+            aria-hidden="true"
+          ></app-icon>
+          <input
+            id="library-search"
+            type="search"
+            name="search"
+            autocomplete="off"
+            [.value]="search"
+            (input)="onSearchInput($event.target.value)"
+            [placeholder]="t('library.search.placeholder')"
+            class="text-base"
+          />
+
+          <button
+            *if="search"
+            type="button"
+            (click)="clearSearch()"
+            [aria-label]="t('library.search.clear')"
+            class="cursor-pointer shrink-0 flex items-center justify-center w-7 h-7 rounded-control hover:text-ink hover:bg-fill-strong transition-colors"
+          >
+            <app-icon name="heroXMark" class="w-4 h-4" aria-hidden="true"></app-icon>
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Results -->
-  <div class="max-w-7xl mx-auto px-4 medium-up:px-6 expanded:px-8 pb-16">
-    <div *if="loadFailed" class="rounded-xl bg-surface-sunken p-8 text-center" role="alert">
+  <div class="max-w-[86rem] mx-auto px-4 medium-up:px-6 expanded:px-12 pb-16">
+    <div *if="loadFailed" class="ruled py-16 text-center" role="alert">
       <p class="text-red-500 font-medium">{{ t('library.loadFailed') }}</p>
       <button
         type="button"
@@ -179,13 +152,13 @@
 
     <div *else *if="loading" class="py-24 text-center" role="status">
       <div
-        class="inline-block w-8 h-8 border-2 border-slate-300 dark:border-slate-600 border-t-slate-900 dark:border-t-white rounded-full animate-spin"
+        class="ui-spinner"
       ></div>
       <p class="mt-4 text-sm text-ink-muted">{{ t('library.loading') }}</p>
     </div>
 
-    <div *else *if="!items.length" class="rounded-xl bg-surface-sunken p-12 text-center">
-      <p class="text-sm font-medium text-ink">{{ t('library.empty.title') }}</p>
+    <div *else *if="!items.length" class="ruled py-16 text-center">
+      <p class="ui-item text-ink">{{ t('library.empty.title') }}</p>
       <p class="mt-1 text-sm text-ink-muted">
         {{ search ? t(kindText.noMatchKey, { query: search }) : t('library.empty.view') }}
       </p>
@@ -193,100 +166,98 @@
 
     <div *else>
       <div class="flex items-baseline justify-between mb-4">
-        <h2 class="text-sm font-bold uppercase tracking-wider text-ink-muted">
+        <h2 class="ui-heading">
           {{ t(kindText.labelKey) }}
         </h2>
-        <p class="text-sm text-ink-muted tabular-nums">
+        <p class="ui-sub tabular-nums">
           {{ t('library.pageRange', { start: rangeStart, end: rangeEnd }) }}
-          <span class="font-black text-ink">{{ total | num }}</span>
+          <span class="font-bold text-ink">{{ total | num }}</span>
         </p>
       </div>
 
-      <div *if="kind === 'songs'" class="rounded-xl bg-surface-sunken overflow-hidden">
-        <ul class="divide-y divide-edge">
-          <li *for="item of items; key: item.id" class="flex items-center gap-3 p-3">
-            <span
-              *if="album"
-              class="text-sm font-black tabular-nums text-ink-faint w-6 text-right shrink-0"
-              >{{ item.track_number }}</span
-            >
+      <ul *if="kind === 'songs'" class="ruled-end">
+        <li *for="item of items; key: item.id" class="ruled flex items-center gap-4 py-2">
+          <span *if="album" class="ui-rank w-7 shrink-0">{{ item.track_number }}</span>
 
-            <div class="w-10 h-10 rounded-md overflow-hidden bg-fill shrink-0">
-              <app-cover [.cover-id]="item.cover_id" [.size]="100"></app-cover>
-            </div>
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-semibold truncate">{{ item.title }}</p>
-              <p class="text-xs text-ink-muted truncate">{{ item.artist }} · {{ item.album }}</p>
-            </div>
-            <div class="text-right shrink-0 min-w-16">
-              <p class="text-sm font-bold tabular-nums">{{ item.plays ?? 0 | num }}</p>
-              <p class="text-xs text-ink-faint">{{ t('cards.playsWord', { count: item.plays ?? 0 }) }}</p>
-            </div>
+          <div class="list-cover">
+            <app-cover [.cover-id]="item.cover_id" [.size]="100"></app-cover>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="ui-item truncate">{{ item.title }}</p>
+            <p class="ui-sub truncate">{{ item.artist }} · {{ item.album }}</p>
+          </div>
+          <div class="flex items-baseline justify-end gap-2 shrink-0">
+            <span class="ui-value">{{ item.plays ?? 0 | num }}</span>
+            <span class="ui-sub min-w-10">{{ t('cards.playsWord', { count: item.plays ?? 0 }) }}</span>
+          </div>
 
-            <button
-              *if="canScrobble"
-              type="button"
-              (click)="start('song', item.id, item.title)"
-              [aria-label]="t('library.scrobble.addFor', { title: item.title })"
-              [title]="t('library.scrobble.addOne')"
-              class="cursor-pointer shrink-0 flex items-center justify-center w-8 h-8 rounded-md text-ink-muted hover:bg-fill-strong hover:text-ink transition-colors"
-            >
-              <app-icon name="heroPlus" class="w-4 h-4" aria-hidden="true"></app-icon>
-            </button>
-          </li>
-        </ul>
-      </div>
+          <button
+            *if="canScrobble"
+            type="button"
+            (click)="start('song', item.id, item.title)"
+            [aria-label]="t('library.scrobble.addFor', { title: item.title })"
+            [title]="t('library.scrobble.addOne')"
+            class="cursor-pointer shrink-0 flex items-center justify-center w-8 h-8 rounded-control text-ink-muted hover:bg-fill-strong hover:text-ink transition-colors"
+          >
+            <app-icon name="heroPlus" class="w-4 h-4" aria-hidden="true"></app-icon>
+          </button>
+        </li>
+      </ul>
 
-      <div
-        *else
-        class="grid grid-cols-2 medium-up:grid-cols-3 expanded:grid-cols-4 wide:grid-cols-5 gap-x-5 gap-y-8"
-      >
+      <div *else class="tiles" data-tiles>
         <article *for="item of items; key: item.id" class="group relative isolate min-w-0">
-          <div class="relative">
+          <div class="tile-art" [?data-round]="kind === 'artists'">
+            <canvas
+              *if="marksPlays && (item.plays ?? 0) > 0"
+              class="tile-plays"
+              [data-plays]="item.plays"
+              [data-place]="$index"
+              aria-hidden="true"
+            ></canvas>
             <div
-              class="aspect-square overflow-hidden bg-fill shadow-sm group-hover:shadow-xl transition-shadow"
-              [class]="kind === 'artists' ? 'rounded-full' : 'rounded-xl'"
+              class="tile-cover"
+              [?data-round]="kind === 'artists'"
+              [?data-played]="marksPlays && (item.plays ?? 0) > 0"
             >
               <app-cover [.cover-id]="item.cover_id" [.size]="300"></app-cover>
-            </div>
 
-            <!-- Secondary action, revealed on hover where hover exists -->
-            <div
-              class="absolute z-20 opacity-80 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
-              [class]="kind === 'artists' ? 'bottom-[13%] right-[13%]' : 'bottom-2 right-2'"
-            >
-              <a
-                *if="kind === 'artists'"
-                [href]="artistHref(item.id)"
-                [title]="t('library.listeningStats')"
-                [aria-label]="t('library.listeningStatsFor', { title: item.title })"
-                class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-raised/90 backdrop-blur text-ink-soft hover:text-ink shadow-md ring-1 ring-edge-raised transition-colors"
+              <!-- Secondary action, revealed on hover where hover exists -->
+              <div
+                class="absolute z-20 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity"
+                [class]="kind === 'artists' ? 'bottom-[13%] right-[13%]' : 'bottom-2 right-2'"
               >
-                <app-icon name="heroChartBarSquare" class="w-4 h-4" aria-hidden="true"></app-icon>
-              </a>
+                <a
+                  *if="kind === 'artists'"
+                  [href]="artistHref(item.id)"
+                  [title]="t('library.listeningStats')"
+                  [aria-label]="t('library.listeningStatsFor', { title: item.title })"
+                  class="tile-action"
+                >
+                  <app-icon name="heroChartBarSquare" class="w-4 h-4" aria-hidden="true"></app-icon>
+                </a>
 
-              <button
-                *else
-                *if="canScrobble"
-                type="button"
-                (click)="start('album', item.id, item.title)"
-                [title]="t('library.scrobbleAlbum')"
-                [aria-label]="t('library.scrobbleAlbumNamed', { title: item.title })"
-                class="cursor-pointer flex items-center justify-center w-9 h-9 rounded-full bg-surface-raised/90 backdrop-blur text-ink-soft hover:text-ink shadow-md ring-1 ring-edge-raised transition-colors"
-              >
-                <app-icon name="heroPlus" class="w-4 h-4" aria-hidden="true"></app-icon>
-              </button>
+                <button
+                  *else
+                  *if="canScrobble"
+                  type="button"
+                  (click)="start('album', item.id, item.title)"
+                  [title]="t('library.scrobbleAlbum')"
+                  [aria-label]="t('library.scrobbleAlbumNamed', { title: item.title })"
+                  class="tile-action"
+                >
+                  <app-icon name="heroPlus" class="w-4 h-4" aria-hidden="true"></app-icon>
+                </button>
+              </div>
             </div>
           </div>
 
-          <h3 class="mt-3 text-sm font-semibold truncate">
-            {{ item.title || t('library.unknownArtist') }}
-          </h3>
-
-          <p *if="item.artist" class="text-xs text-ink-muted truncate">{{ item.artist }}</p>
-
-          <p class="mt-0.5 text-xs text-ink-faint tabular-nums truncate">{{ tileCounts(item) }}</p>
-          <p class="text-xs text-ink-faint tabular-nums truncate">
+          <h3 class="ui-item mt-2.5 truncate">{{ item.title || t('library.unknownArtist') }}</h3>
+          <p *if="item.artist" class="ui-sub truncate">{{ item.artist }}</p>
+          <p class="ui-sub tabular-nums truncate">{{ tileCounts(item) }}</p>
+          <p
+            class="ui-sub tabular-nums truncate"
+            [class]="(item.plays ?? 0) > 0 ? 'font-semibold text-accent' : ''"
+          >
             {{ t('cards.plays', { count: item.plays ?? 0 }) }}
           </p>
 
@@ -295,7 +266,7 @@
             type="button"
             (click)="open(item)"
             [aria-label]="t('library.browse', { title: item.title || t('library.unknownArtist') })"
-            class="absolute inset-0 z-10 cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            class="absolute inset-0 z-10 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           ></button>
         </article>
       </div>
@@ -307,7 +278,7 @@
           type="button"
           [disabled]="!hasPrevious"
           (click)="page(offset - pageSize)"
-          class="cursor-pointer px-3 py-1.5 rounded-full text-sm font-medium bg-surface-raised text-ink-soft border border-edge-raised hover:bg-fill-raised disabled:opacity-40 disabled:cursor-default disabled:hover:bg-surface-raised transition-colors"
+          class="ui-button"
         >
           {{ t('common.previous') }}
         </button>
@@ -315,7 +286,7 @@
           type="button"
           [disabled]="!hasNext"
           (click)="page(offset + pageSize)"
-          class="cursor-pointer px-3 py-1.5 rounded-full text-sm font-medium bg-surface-raised text-ink-soft border border-edge-raised hover:bg-fill-raised disabled:opacity-40 disabled:cursor-default disabled:hover:bg-surface-raised transition-colors"
+          class="ui-button"
         >
           {{ t('common.next') }}
         </button>
@@ -336,17 +307,17 @@
   class="w-[min(32rem,calc(100vw-2rem))] rounded-xl bg-surface-raised text-ink-body shadow-lg ring-1 ring-edge-raised p-0"
 >
   <div class="p-6">
-    <p class="text-xs font-bold uppercase tracking-widest text-accent">
+    <p class="ui-label">
       {{ t(selection?.kind === 'album' ? 'library.scrobbleAlbum' : 'library.scrobble.addOne') }}
     </p>
-    <h2 id="scrobble-title" class="mt-1 text-xl font-black leading-tight truncate">
+    <h2 id="scrobble-title" class="ui-heading mt-1.5 truncate">
       {{ selection?.title }}
     </h2>
 
     <label
       *if="!submitted"
       for="scrobble-time"
-      class="block mt-6 mb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted"
+      class="ui-caption block mt-6 mb-2"
     >
       {{ t(selection?.kind === 'album' ? 'library.scrobble.finishedAt' : 'library.scrobble.listenedAt') }}
     </label>
@@ -357,7 +328,7 @@
       [.value]="listenedAt"
       (input)="setListenedAt($event.target.value)"
       [disabled]="busy"
-      class="w-full rounded-xl bg-surface-sunken border border-edge-raised px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent disabled:opacity-50 transition-colors"
+      class="w-full rounded-md bg-surface-sunken border border-edge-raised px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent disabled:opacity-50 transition-colors"
     />
     <p *if="!submitted" class="mt-2 text-xs text-ink-muted">
       {{ timezone }}{{ selection?.kind === 'album' ? ' · ' + t('library.scrobble.albumHint') : '' }}
@@ -369,12 +340,12 @@
 
     <div
       *if="!submitted && entries.length"
-      class="mt-5 rounded-xl bg-surface-sunken overflow-hidden"
+      class="mt-5"
     >
-      <ol class="max-h-56 overflow-y-auto divide-y divide-edge">
-        <li *for="entry of entries; key: entry.id" class="flex items-center gap-3 px-3 py-2">
+      <ol class="ruled-end max-h-60 overflow-y-auto">
+        <li *for="entry of entries; key: entry.id" class="ruled flex items-center gap-3 py-2">
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-semibold truncate">{{ entry.title }}</p>
+            <p class="ui-item truncate">{{ entry.title }}</p>
             <p class="text-xs text-ink-muted tabular-nums">{{ mediumDate(entry.time) }}</p>
           </div>
         </li>
@@ -398,7 +369,7 @@
         type="button"
         [disabled]="busy"
         (click)="close()"
-        class="cursor-pointer px-3 py-1.5 rounded-lg text-sm font-medium text-ink-soft hover:bg-fill-raised disabled:opacity-40 disabled:cursor-default transition-colors"
+        class="ui-button"
       >
         {{ t(submitted ? 'common.close' : 'common.cancel') }}
       </button>
@@ -408,7 +379,7 @@
         type="button"
         [disabled]="busy"
         (click)="preview()"
-        class="cursor-pointer px-3 py-1.5 rounded-lg text-sm font-medium bg-selected text-on-selected hover:opacity-90 disabled:opacity-40 disabled:cursor-default transition-opacity"
+        class="ui-button ui-button-primary"
       >
         {{ t(busy ? 'library.scrobble.preparing' : 'library.scrobble.preview') }}
       </button>
@@ -419,7 +390,7 @@
         type="button"
         [disabled]="busy"
         (click)="submit()"
-        class="cursor-pointer px-3 py-1.5 rounded-lg text-sm font-medium bg-accent text-white hover:bg-accent-strong disabled:opacity-40 disabled:cursor-default transition-colors"
+        class="ui-button ui-button-primary"
       >
         {{ busy ? t('library.scrobble.submitting') : t('library.scrobble.add', { count: entries.length }) }}
       </button>

@@ -12,9 +12,11 @@ import {
   untracked,
 } from '@srljs/core';
 
+import { AppCardStylePicker } from '../components/card-style-picker/card-style-picker.js';
 import { AppIcon } from '../components/icon/icon.js';
 import { AppLocalePicker } from '../components/locale-picker/locale-picker.js';
 import { AppThemePicker } from '../components/theme-picker/theme-picker.js';
+import { AppTornEdge } from '../components/torn-edge.js';
 import { AUTH } from '../services/auth.js';
 import { watch } from '../utils/watch.js';
 import { AppByline } from './byline.js';
@@ -166,9 +168,11 @@ await defineComponent({
     RouteOutlet,
     ComponentOutlet,
     AppIcon,
+    AppTornEdge,
     AppByline,
     AppLocalePicker,
     AppThemePicker,
+    AppCardStylePicker,
     AppPeriodPanel,
     AppSortPanel,
   ],

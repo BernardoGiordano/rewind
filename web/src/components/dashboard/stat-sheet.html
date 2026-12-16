@@ -8,10 +8,10 @@
     class="absolute inset-x-0 bottom-0 max-h-[75dvh] flex flex-col rounded-t-2xl bg-surface-raised shadow-lg ring-1 ring-edge-raised"
   >
     <div class="flex-none pt-2 pb-1 flex justify-center" aria-hidden="true">
-      <div class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></div>
+      <div class="w-10 h-1 rounded-full bg-edge-raised"></div>
     </div>
 
-    <h2 class="flex-none px-4 pb-2 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+    <h2 class="ui-label flex-none px-6 pt-1 pb-3">
       {{ t('dashboard.statistics') }}
     </h2>
 
@@ -21,11 +21,10 @@
           type="button"
           (click)="pick(def.type)"
           [aria-current]="current === def.type ? 'true' : null"
-          class="cursor-pointer w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-left transition-colors"
-          [class]="current === def.type ? 'bg-fill-raised text-ink' : 'text-ink-soft hover:bg-fill-raised'"
+          class="nav-item min-h-12"
         >
-          <app-icon [name]="def.icon" class="w-5 h-5 shrink-0" aria-hidden="true"></app-icon>
-          {{ t(def.labelKey) }}
+          <span class="nav-icon"><app-icon [name]="def.icon" aria-hidden="true"></app-icon></span>
+          <span class="nav-label">{{ t(def.labelKey) }}</span>
         </button>
       </li>
     </ul>

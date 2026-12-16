@@ -1,0 +1,171 @@
+<div class="min-w-0" [class]="frame">
+  <div class="slide-box">
+    <article *if="slide" class="slide">
+      <canvas class="slide-art" aria-hidden="true"></canvas>
+
+      <!-- On portrait cards the top-left corner stays free of text, where story viewers
+           overlay the poster's name. -->
+      <span class="slide-range">{{ rangeLabel }}</span>
+
+      <!-- HEADLINE: one big number -->
+      <section *if="slide.layout === 'headline'" class="slide-body">
+        <h2 class="slide-title" data-fit="2">{{ slide.title }}</h2>
+        <div class="slide-figure">
+          <div class="slide-disc">
+            <p class="slide-number" data-fit="1" [class.has-comma]="slide.number.includes(',')">{{ slide.number }}</p>
+            <p class="slide-caption">{{ slide.caption }}</p>
+          </div>
+          <p class="slide-note">{{ slide.note }}</p>
+        </div>
+        <dl *if="slide.facts.length > 0" class="slide-facts">
+          <div *for="fact of slide.facts; key: fact.label">
+            <dt>{{ fact.label }}</dt>
+            <dd>{{ fact.value }}</dd>
+          </div>
+        </dl>
+        <div *if="slide.bars.length > 0" class="slide-others">
+          <h3 class="slide-heading">{{ slide.barsTitle }}</h3>
+          <ol class="slide-bars slide-scroll">
+            <li *for="bar of slide.bars; key: bar.key" class="bar" [style]="length(bar.percent)">
+              <span class="bar-label">{{ bar.label }}</span>
+              <span class="bar-value">{{ bar.value }}</span>
+              <span class="bar-track"><span class="bar-fill"><canvas class="bar-art" aria-hidden="true"></canvas></span></span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- RANKING: the first entry large, the rest in a list -->
+      <section *else *if="slide.layout === 'ranking'" class="slide-body">
+        <div class="slide-lead">
+          <h2 class="slide-title" data-fit="2">{{ slide.title }}</h2>
+          <div *if="slide.hero" class="slide-covers" (click)="openHero($event)">
+            <div *for="cover of covers; key: cover.key" class="slide-cover">
+              <app-cover [.cover-id]="cover.coverId" [.size]="600" [.eager]="$first"></app-cover>
+              <span class="slide-cover-rank">{{ cover.lead }}</span>
+            </div>
+          </div>
+          <div *if="slide.hero" class="slide-figure">
+            <p class="slide-number" data-fit="1">{{ slide.number }}</p>
+            <p class="slide-caption">{{ slide.caption }}</p>
+          </div>
+          <div
+            *if="slide.hero"
+            class="slide-hero"
+            role="button"
+            tabindex="0"
+            (click)="openHero($event)"
+            (keydown)="openHeroOnEnter($event)"
+          >
+            <p class="slide-name" data-fit="2"><app-equalizer [.song-id]="slide.hero?.songId" [.album-id]="slide.hero?.albumId"></app-equalizer>{{ slide.hero?.title }}</p>
+            <p class="slide-by">{{ slide.hero?.subtitle }}</p>
+            <p class="slide-note">{{ slide.note }}</p>
+          </div>
+        </div>
+        <ol class="slide-rows slide-scroll">
+          <li *for="row of slide.rows; key: row.key">
+            <app-slide-row [.row]="row"></app-slide-row>
+          </li>
+        </ol>
+      </section>
+
+      <!-- LIST -->
+      <section *else *if="slide.layout === 'list'" class="slide-body">
+        <div class="slide-lead">
+          <h2 class="slide-title" data-fit="2">{{ slide.title }}</h2>
+          <p *if="slide.note" class="slide-note">{{ slide.note }}</p>
+        </div>
+        <ol class="slide-rows slide-scroll">
+          <li *for="row of slide.rows; key: row.key">
+            <app-slide-row [.row]="row"></app-slide-row>
+          </li>
+        </ol>
+      </section>
+
+      <!-- BARS -->
+      <section *else *if="slide.layout === 'bars'" class="slide-body">
+        <h2 class="slide-title" data-fit="2">{{ slide.title }}</h2>
+
+        <div *if="slide.number" class="slide-dial" role="img" [aria-label]="slide.caption + ' ' + slide.number + ', ' + slide.note">
+          <span *for="hour of dialHours" class="dial-hour" [data-hour]="hour" [class.is-peak]="hour + ':00' === slide.number">{{ hour }}</span>
+          <div class="slide-figure">
+            <p class="slide-caption">{{ slide.caption }}</p>
+            <p class="slide-number">{{ slide.number }}</p>
+            <p class="slide-note">{{ slide.note }}</p>
+          </div>
+        </div>
+        <div *if="slide.hero" class="slide-peak">
+          <div class="slide-cover"><app-cover [.cover-id]="slide.hero?.coverId" [.size]="300"></app-cover></div>
+          <div class="slide-hero">
+            <p class="slide-name" data-fit="2"><app-equalizer [.song-id]="slide.hero?.songId"></app-equalizer>{{ slide.hero?.title }}</p>
+            <p class="slide-by">{{ slide.hero?.subtitle }}</p>
+          </div>
+        </div>
+
+        <ol class="slide-bars slide-scroll">
+          <li
+            *for="bar of slide.bars; key: bar.key; index as i"
+            class="bar"
+            [class.is-peak]="bar.peak"
+            [style]="length(bar.percent)"
+          >
+            <span class="bar-rank">{{ i + 1 }}</span>
+            <span class="bar-label">{{ bar.label }}</span>
+            <span class="bar-note">{{ bar.note }}</span>
+            <span class="bar-value">{{ bar.value }}</span>
+            <span class="bar-extra">{{ bar.extra }}</span>
+            <span class="bar-track">
+              <span class="bar-fill">
+                <span *if="drawsCovers && bar.coverId" class="bar-cover"><app-cover [.cover-id]="bar.coverId" [.size]="200"></app-cover></span>
+                <canvas class="bar-art" aria-hidden="true"></canvas>
+              </span>
+            </span>
+          </li>
+        </ol>
+        <div *if="axis.length > 0" class="slide-axis" aria-hidden="true">
+          <span *for="label of axis; key: label">{{ label }}</span>
+        </div>
+      </section>
+
+      <!-- RECAP: the card to share -->
+      <section *else class="slide-body">
+        <div
+          *if="slide.hero"
+          class="slide-photo"
+          role="button"
+          tabindex="0"
+          [aria-label]="slide.hero?.title"
+          (click)="openHero($event)"
+          (keydown)="openHeroOnEnter($event)"
+        >
+          <app-pan-cover [.cover-id]="slide.hero?.coverId" [.size]="600"></app-pan-cover>
+        </div>
+        <div *if="slide.hero" class="slide-hero">
+          <p class="slide-heading">{{ slide.caption }}</p>
+          <p class="slide-name" data-fit="1">{{ slide.hero?.title }}</p>
+        </div>
+        <div class="slide-lists">
+          <div *for="list of slide.lists; key: list.key" class="slide-list">
+            <h3 class="slide-heading">{{ list.title }}</h3>
+            <ol class="slide-rows slide-scroll">
+              <li *for="row of list.rows; key: row.key">
+                <app-slide-row [.row]="row"></app-slide-row>
+              </li>
+            </ol>
+          </div>
+        </div>
+        <dl class="slide-facts">
+          <div *for="fact of slide.facts; key: fact.label">
+            <dt>{{ fact.label }}</dt>
+            <dd data-fit="1">{{ fact.value }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- The compact stat pill sits over this credit, so it hides on screen there. Exports restore it. -->
+      <p class="slide-credit export-show compact:opacity-0">
+        Navidrome Rewind <span *if="legend" class="slide-legend">{{ legend }}</span>
+      </p>
+    </article>
+  </div>
+</div>

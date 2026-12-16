@@ -17,9 +17,12 @@ import { AppCover } from '../cover.js';
 import { AppIcon } from '../icon/icon.js';
 import { mergeParams } from '../../models/range.js';
 import { API } from '../../services/api.js';
+import { CARD_STYLE } from '../../services/card-style.js';
+import { INTERFACE_STYLE } from '../../services/interface-style.js';
 import { NAVIDROME } from '../../services/navidrome.js';
 import { errorKey } from '../../utils/api-error.js';
 import { watch } from '../../utils/watch.js';
+import { marksPlays, paintPlays } from './play-art.js';
 
 /**
  * @typedef {'artists' | 'albums' | 'songs'} LibraryKind
@@ -96,6 +99,11 @@ const MEDIUM_DATE = /** @type {Intl.DateTimeFormatOptions} */ ({
 /** Everything in the music library, played or not, and the manual scrobble dialog. */
 export class Library extends SignalElement {
   #navidrome = inject(NAVIDROME);
+  #style = inject(CARD_STYLE).style;
+  #interface = inject(INTERFACE_STYLE);
+
+  /** Whether covers carry a drawing of their plays in the current card style. */
+  marksPlays = computed(() => marksPlays(this.#style.value));
 
   tabs = TABS;
   pageSize = PAGE_SIZE;
@@ -172,6 +180,8 @@ export class Library extends SignalElement {
 
   #requestId = '';
 
+  #paintRequest = 0;
+
   /** @type {ReturnType<typeof setTimeout> | null} */
   #searchTimer = null;
 
@@ -194,7 +204,46 @@ export class Library extends SignalElement {
       });
     });
 
-    this.lifetime.addEventListener('abort', () => this.#clearSearchTimer(), { once: true });
+    watch(this, () => {
+      void this.items.value;
+      void this.#style.value;
+      void this.#interface.colors.value;
+      this.#requestPaint();
+    });
+    const size = new ResizeObserver(() => this.#requestPaint());
+    size.observe(document.documentElement);
+
+    this.lifetime.addEventListener(
+      'abort',
+      () => {
+        this.#clearSearchTimer();
+        size.disconnect();
+        cancelAnimationFrame(this.#paintRequest);
+        this.#paintRequest = 0;
+      },
+      { once: true },
+    );
+  }
+
+  /** The tiles render before the next frame, so their canvases are there by then. */
+  #requestPaint() {
+    if (this.#paintRequest) return;
+    this.#paintRequest = requestAnimationFrame(() => {
+      this.#paintRequest = 0;
+      this.#paintPlays();
+    });
+  }
+
+  #paintPlays() {
+    const kind = this.kind.value;
+    const colors = this.#interface.colors.value;
+    if (kind === 'songs' || !colors) return;
+    for (const canvas of this.querySelectorAll('[data-tiles] canvas')) {
+      if (!(canvas instanceof HTMLCanvasElement)) continue;
+      const plays = Number(canvas.dataset['plays']);
+      const place = Number(canvas.dataset['place']);
+      paintPlays(canvas, this.#style.value, { plays, place, kind, colors });
+    }
   }
 
   onMount() {

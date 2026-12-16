@@ -10,10 +10,10 @@ import {
   untracked,
 } from '@srljs/core';
 
-import { AppCardsLandscape } from '../cards-landscape/cards-landscape.js';
-import { AppCardsPortrait } from '../cards-portrait/cards-portrait.js';
-import { AppCardsSquare } from '../cards-square/cards-square.js';
+import { AppArt } from '../art/art.js';
 import { AppIcon } from '../icon/icon.js';
+import { AppSlide } from '../slide/slide.js';
+import { AppTornEdge } from '../torn-edge.js';
 import { NAVIDROME } from '../../services/navidrome.js';
 import { LAYOUT } from '../../shell/layout-mode.js';
 import { REWIND_RANGE } from '../../shell/rewind-range.js';
@@ -249,5 +249,5 @@ await defineComponent({
   tag: 'app-dashboard',
   element: Dashboard,
   module: import.meta.url,
-  uses: [AppIcon, AppCardsPortrait, AppCardsSquare, AppCardsLandscape, AppStatSheet, SoundtrackControl],
+  uses: [AppArt, AppIcon, AppSlide, AppStatSheet, AppTornEdge, SoundtrackControl],
 });

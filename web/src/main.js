@@ -3,7 +3,8 @@ import { inject, provide, startApplication } from '@srljs/core';
 import './template-globals.js';
 import { API, createApi } from './services/api.js';
 import { AUTH, AuthService } from './services/auth.js';
-import { DOMINANT_COLOR, DominantColorService } from './services/dominant-color.js';
+import { CARD_STYLE, CardStyleService } from './services/card-style.js';
+import { INTERFACE_STYLE, InterfaceStyle } from './services/interface-style.js';
 import { NAVIDROME, NavidromeService } from './services/navidrome.js';
 import { THEME, ThemeService } from './services/theme.js';
 import { TIME_UNIT, TimeUnitService } from './services/time-unit.js';
@@ -17,6 +18,7 @@ import { COVER_FOCUS, CoverFocusStore } from './components/pan-cover.js';
 import { DASHBOARD, DashboardState } from './components/dashboard/dashboard-state.js';
 import { STAT_NAVIGATOR, StatNavigator } from './components/dashboard/stat-navigator.js';
 import { STAT_STORE, StatStore } from './components/dashboard/stat-store.js';
+import { TIMELINE_STORE, TimelineStore } from './components/dashboard/timeline-store.js';
 import { SOUNDTRACK, Soundtrack } from './components/dashboard/soundtrack.js';
 
 await startApplication({
@@ -26,7 +28,7 @@ await startApplication({
     provide(NAVIDROME, () => new NavidromeService());
     provide(THEME, () => new ThemeService());
     provide(TIME_UNIT, () => new TimeUnitService());
-    provide(DOMINANT_COLOR, () => new DominantColorService());
+    provide(CARD_STYLE, () => new CardStyleService());
     provide(LAYOUT, () => new LayoutModeService());
     provide(SECTION_REGISTRY, () => new SectionRegistry());
     provide(SHELL, () => new ShellState());
@@ -34,7 +36,12 @@ await startApplication({
     provide(REWIND_RANGE, () => new RewindRange());
     provide(REWIND_SORT, () => new RewindSort());
     provide(STAT_NAVIGATOR, () => new StatNavigator(inject(REWIND_RANGE)));
+    provide(
+      INTERFACE_STYLE,
+      () => new InterfaceStyle(inject(CARD_STYLE), inject(THEME), inject(STAT_NAVIGATOR)),
+    );
     provide(STAT_STORE, () => new StatStore());
+    provide(TIMELINE_STORE, () => new TimelineStore());
     provide(DASHBOARD, () => new DashboardState());
     provide(
       SOUNDTRACK,
@@ -48,8 +55,9 @@ await startApplication({
     );
     provide(COVER_FOCUS, () => new CoverFocusStore());
 
-    // Before the root renders, so the first paint is already in the right theme.
+    // Before the root renders, so the first paint is already in the right colours.
     inject(THEME).initialize();
+    inject(INTERFACE_STYLE).initialize();
 
     // From the first page on, so "Back" knows whether it would leave the site.
     inject(NAVIGATION_HISTORY);

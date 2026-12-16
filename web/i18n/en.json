@@ -27,6 +27,13 @@
     "dark": "Dark",
     "black": "Black"
   },
+  "cardStyle": {
+    "label": "Card style",
+    "grooves": "Grooves",
+    "contours": "Contours",
+    "cutpaper": "Cut Paper",
+    "slipstream": "Slipstream"
+  },
   "locale": {
     "label": "Language"
   },
@@ -172,9 +179,7 @@
       "one": "That's {count} day of music!",
       "other": "That's {count} days of music!"
     },
-    "topSong": "#1 Song",
     "topArtist": "#1 Artist",
-    "topAlbum": "#1 Album",
     "plays": {
       "one": "{count} play",
       "other": "{count} plays"
@@ -208,28 +213,27 @@
       "one": "consecutive day",
       "other": "consecutive days"
     },
-    "clockSubtitle": "Plays by hour of day",
     "peak": "Peak",
-    "longestStreak": "Longest Streak",
     "otherStreaks": "Other streaks",
     "dragToReframe": "Drag to reframe",
     "lateNightSubtitle": "Songs you listened to between midnight and 5 AM",
     "onRepeatSubtitle": "Songs you played 3+ times in a single day",
-    "columns": {
-      "track": "Track",
-      "artist": "Artist",
-      "album": "Album",
-      "genre": "Genre",
-      "plays": "Plays",
-      "minutes": "Min",
-      "hours": "Hours",
-      "month": "Month",
-      "songs": "Songs",
-      "artists": "Artists",
-      "days": "Days",
-      "period": "Period",
-      "date": "Date",
-      "decade": "Decade"
+    "playsByHour": "Plays by hour of day",
+    "playsByDay": "Plays by day of month",
+    "layers": {
+      "$comment": "Explains the artwork, which draws a streak as layers of cut paper. One short line at the foot of a card.",
+      "one": "Each layer is one full week",
+      "other": "Each layer is {count} full weeks"
+    },
+    "rings": {
+      "$comment": "Explains the artwork, which draws listening as the grooves of a record. One short line at the foot of a card.",
+      "day": "Each ring is one day",
+      "week": "Each ring is one week",
+      "month": "Each ring is one month",
+      "plays": {
+        "one": "Each ring is one play",
+        "other": "Each ring is {count} plays"
+      }
     }
   },
   "artist": {
@@ -317,7 +321,6 @@
   },
   "library": {
     "title": "Library",
-    "kicker": "Your collection",
     "intro": "Everything Rewind can see, including music you have never played. Add the listens that never made it to Navidrome.",
     "views": "Library views",
     "breadcrumb": "Breadcrumb",

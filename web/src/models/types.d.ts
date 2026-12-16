@@ -52,8 +52,9 @@ export interface TopSong {
   total_minutes: number;
   album_id: string;
   artist_id: string;
+  /** The hour of day of each play, oldest first, on the #1 song only. */
+  play_hours?: number[];
 }
-
 
 export interface TopArtist {
   artist: string;
@@ -61,6 +62,8 @@ export interface TopArtist {
   unique_tracks: number;
   total_minutes: number;
   artist_id: string;
+  /** The hour of day of each play, oldest first, on the #1 artist only. */
+  play_hours?: number[];
 }
 
 export interface TopAlbum {
@@ -70,12 +73,16 @@ export interface TopAlbum {
   total_minutes: number;
   album_id: string;
   artist_id: string;
+  /** The hour of day of each play, oldest first, on the #1 album only. */
+  play_hours?: number[];
 }
 
 export interface TopGenre {
   genre: string;
   plays: number;
   total_minutes: number;
+  /** The genre's top album. */
+  album_id: string;
   /** The song the genres slide plays, on the #1 genre only. */
   song?: SoundtrackSong;
 }
@@ -93,6 +100,8 @@ export interface ListeningClock {
   hour: number;
   plays: number;
   total_minutes: number;
+  /** The hour's top album. */
+  album_id: string;
   /** The song the clock slide plays, on the busiest hour only. */
   song?: SoundtrackSong;
 }
@@ -103,12 +112,16 @@ export interface MonthlyTrend {
   unique_songs: number;
   unique_artists: number;
   total_minutes: number;
+  /** The month's top album. */
+  album_id: string;
 }
 
 export interface DayOfWeek {
   day: string;
   plays: number;
   total_minutes: number;
+  /** The weekday's top album. */
+  album_id: string;
 }
 
 export interface ListeningStreak {
@@ -153,6 +166,8 @@ export interface FavoriteDecade {
   total_plays: number;
   unique_artists: number;
   total_minutes: number;
+  /** The decade's top album. */
+  album_id: string;
 }
 
 export interface RecapData {
@@ -161,6 +176,18 @@ export interface RecapData {
   top_songs: TopSong[];
   total_minutes: number;
   top_genre: string;
+}
+
+/** What was played on one day. Days without plays are left out. */
+export interface TimelineDay {
+  /** YYYY-MM-DD. */
+  day: string;
+  /** Plays in each of its 24 hours. */
+  hours: number[];
+  /** The album played most. */
+  album_id: string;
+  /** The album of each play between midnight and 5 AM, oldest first. */
+  night_albums: string[];
 }
 
 export type StatType =
@@ -218,8 +245,95 @@ export interface StatDefinition {
   type: StatType;
   labelKey: string;
   icon: string;
-  gradient: string;
   yearOnly: boolean;
+}
+
+/** The five ways a slide arranges its content. */
+export type SlideLayout = 'headline' | 'ranking' | 'list' | 'bars' | 'recap';
+
+/** A song, artist or album on a slide. */
+export interface SlideRow {
+  key: string;
+  /** What opens the row: a rank, a count such as `4x`, or a month. */
+  lead: string;
+  coverId: string;
+  title: string;
+  subtitle: string;
+  /** A date that stands before the subtitle where the row has no room for `value`. */
+  note: string;
+  /** The figure the list is ordered by. */
+  value: string;
+  /** The other figure. */
+  extra: string;
+  /** The figure the list is ordered by without its unit, for styles that print it large. */
+  count: string;
+  /** Plays behind the row, for lists whose artwork counts them. 0 in the others. */
+  plays: number;
+  artistId: string;
+  /** The song or album whose equalizer the row shows while it plays. */
+  songId?: string;
+  albumId?: string;
+}
+
+export interface SlideBar {
+  key: string;
+  label: string;
+  note: string;
+  value: string;
+  extra: string;
+  /** Length out of 100, where the longest bar is 100. */
+  percent: number;
+  /** The one bar the slide highlights. */
+  peak: boolean;
+  /** For artwork: the top album behind the bar. */
+  coverId: string;
+  /** For artwork: the first and last day behind the bar. */
+  span: DaySpan | null;
+}
+
+/** Two days and everything between them, as YYYY-MM-DD. */
+export interface DaySpan {
+  from: string;
+  to: string;
+}
+
+export interface SlideFact {
+  label: string;
+  value: string;
+}
+
+/** Everything a slide shows, as text ready to print. Parts a slide lacks are empty. */
+export interface Slide {
+  type: StatType;
+  layout: SlideLayout;
+  title: string;
+  note: string;
+  /** The one big figure, and the words under it. */
+  number: string;
+  caption: string;
+  hero: SlideRow | null;
+  rows: SlideRow[];
+  bars: SlideBar[];
+  barsTitle: string;
+  facts: SlideFact[];
+  lists: { key: string; title: string; rows: SlideRow[] }[];
+  /** For artwork: the hour of day of each play of the hero, oldest first. */
+  playHours: number[];
+  /** For artwork: the first and last day the slide is about. */
+  span: DaySpan | null;
+}
+
+/** How a slide writes its figures. The browser passes the active language and units. */
+export interface SlideFormat extends I18n {
+  num(value: number): string;
+  /** A listening time with its unit, such as `3.2h`. */
+  duration(minutes: number): string;
+  /** A listening time without its unit. */
+  durationValue(minutes: number): string;
+  /** The caption under a total listening time, in the chosen unit. */
+  listenedKey: string;
+  /** True while ranked lists order by listening time instead of plays. */
+  byTime: boolean;
 }
 
 export interface ArtistHeatmapDay {
@@ -298,4 +412,6 @@ export interface ArtistDetail {
   rank_trajectory: ArtistRankPoint[];
   song_of_month: ArtistSongOfMonth[];
   recent_scrobbles: ArtistRecentScrobble[];
+  /** The hour of day of each play in the range, oldest first. */
+  play_hours: number[];
 }

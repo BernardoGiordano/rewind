@@ -6,6 +6,8 @@ import { libraryRouter } from './library.ts';
 import { resolveRange, type Range } from './range.ts';
 import { peakHourFor, soundtrackFor, topGenreFor } from './soundtrack.ts';
 import { parseSort, rankBy, type Sort } from './sort.ts';
+import { playHoursFor, timelineFor } from './timeline.ts';
+import { topAlbumsBy } from './top-album.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import {
@@ -565,13 +567,20 @@ app.get('/api/stats/:type', (req, res) => {
         result = getSummary(db, uid, range);
         break;
       case 'top-songs':
-        result = getTopSongs(db, uid, range, sort);
+        result = withPlayHours(getTopSongs(db, uid, range, sort) as { id: string }[], (first) =>
+          playHoursFor(db, uid, range, 'song', first.id),
+        );
         break;
       case 'top-artists':
-        result = getTopArtists(db, uid, range, sort);
+        result = withPlayHours(
+          getTopArtists(db, uid, range, sort) as { artist_id: string }[],
+          (first) => playHoursFor(db, uid, range, 'artist', first.artist_id),
+        );
         break;
       case 'top-albums':
-        result = getTopAlbums(db, uid, range, sort);
+        result = withPlayHours(getTopAlbums(db, uid, range, sort) as { album_id: string }[], (first) =>
+          playHoursFor(db, uid, range, 'album', first.album_id),
+        );
         break;
       case 'top-genres':
         result = getTopGenresWithSong(db, uid, range, sort);
@@ -580,10 +589,10 @@ app.get('/api/stats/:type', (req, res) => {
         result = range ? getListeningClock(db, uid, range, sort) : [];
         break;
       case 'monthly-trends':
-        result = range ? getMonthlyTrends(db, uid, range) : [];
+        result = range ? getMonthlyTrends(db, uid, range, sort) : [];
         break;
       case 'day-of-week':
-        result = range ? getDayOfWeek(db, uid, range) : [];
+        result = range ? getDayOfWeek(db, uid, range, sort) : [];
         break;
       case 'streak':
         result = range ? getStreak(db, uid, range) : [];
@@ -598,10 +607,17 @@ app.get('/api/stats/:type', (req, res) => {
         result = range ? getSongOfMonth(db, uid, range, sort) : [];
         break;
       case 'favorite-decades':
-        result = getFavoriteDecades(db, uid, range, sort);
+        result = withTopAlbum(
+          getFavoriteDecades(db, uid, range, sort) as { decade: number }[],
+          topAlbumsBy(db, uid, range, 'decade', sort),
+          (row) => row.decade,
+        );
         break;
       case 'recap':
         result = getRecap(db, uid, range, sort);
+        break;
+      case 'timeline':
+        result = timelineFor(db, uid, range);
         break;
       default:
         res.status(404).json({ error: `Unknown stat type: ${statType}` });
@@ -616,6 +632,21 @@ app.get('/api/stats/:type', (req, res) => {
 });
 
 // --- Query functions ---
+
+// The #1 entry carries the hour of each of its plays, which some card styles draw.
+// The recap shows the same lists without them, so it skips this query.
+function withPlayHours<T extends object>(rows: T[], playHours: (first: T) => number[]) {
+  return rows.map((row, i) => (i === 0 ? { ...row, play_hours: playHours(row) } : row));
+}
+
+// Each bar of a chart carries its top album, whose cover some card styles draw.
+function withTopAlbum<T extends object>(
+  rows: T[],
+  albums: Map<string | number, string>,
+  key: (row: T) => string | number,
+) {
+  return rows.map((row) => ({ ...row, album_id: albums.get(key(row)) ?? '' }));
+}
 
 function getSummary(db: Database, uid: string, range: Range) {
   const rc = rangeClause(range);
@@ -760,17 +791,20 @@ function getTopGenres(db: Database, uid: string, range: Range, sort: Sort) {
 }
 
 // The #1 genre carries the song its slide plays, so the card can name it.
-// The recap reads only the genre names, so it calls getTopGenres and skips this query.
+// The recap reads only the genre names, so it calls getTopGenres and skips these queries.
 function getTopGenresWithSong(db: Database, uid: string, range: Range, sort: Sort) {
   const top = topGenreFor(db, uid, range, sort);
-  return getTopGenres(db, uid, range, sort).map((g) =>
-    top?.song && g.genre === top.genre ? { ...g, song: top.song } : g,
+  const genres = withTopAlbum(
+    getTopGenres(db, uid, range, sort),
+    topAlbumsBy(db, uid, range, 'genre', sort),
+    (g) => g.genre,
   );
+  return genres.map((g) => (top?.song && g.genre === top.genre ? { ...g, song: top.song } : g));
 }
 
 function getListeningClock(db: Database, uid: string, range: NonNullable<Range>, sort: Sort) {
   const { startTs, endTs } = range;
-  const hours = queryAll<{ hour: number; plays: number; total_minutes: number }>(
+  const rows = queryAll<{ hour: number; plays: number; total_minutes: number }>(
     db,
     `
     SELECT CAST(strftime('%H', s.submission_time, 'unixepoch', 'localtime') AS INTEGER) AS hour,
@@ -783,15 +817,16 @@ function getListeningClock(db: Database, uid: string, range: NonNullable<Range>,
   `,
     [uid, startTs, endTs],
   );
+  const hours = withTopAlbum(rows, topAlbumsBy(db, uid, range, 'hour', sort), (h) => h.hour);
 
   // The busiest hour carries the song its slide plays, so the card can name it.
   const peak = peakHourFor(db, uid, range, sort);
   return hours.map((h) => (peak?.song && h.hour === peak.hour ? { ...h, song: peak.song } : h));
 }
 
-function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>) {
+function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>, sort: Sort) {
   const { startTs, endTs } = range;
-  return queryAll(
+  const months = queryAll<{ month: string }>(
     db,
     `
     WITH played AS (
@@ -812,11 +847,15 @@ function getMonthlyTrends(db: Database, uid: string, range: NonNullable<Range>) 
   `,
     [uid, startTs, endTs],
   );
+  return withTopAlbum(months, topAlbumsBy(db, uid, range, 'month', sort), (m) => m.month);
 }
 
-function getDayOfWeek(db: Database, uid: string, range: NonNullable<Range>) {
+// In the order of SQLite's %w.
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+function getDayOfWeek(db: Database, uid: string, range: NonNullable<Range>, sort: Sort) {
   const { startTs, endTs } = range;
-  return queryAll(
+  const days = queryAll<{ day: string }>(
     db,
     `
     SELECT
@@ -835,6 +874,8 @@ function getDayOfWeek(db: Database, uid: string, range: NonNullable<Range>) {
   `,
     [uid, startTs, endTs],
   );
+  const albums = topAlbumsBy(db, uid, range, 'weekday', sort);
+  return withTopAlbum(days, albums, (d) => WEEKDAYS.indexOf(d.day));
 }
 
 function getStreak(db: Database, uid: string, range: NonNullable<Range>) {
@@ -1026,6 +1067,7 @@ app.get('/api/artist/:id', (req, res) => {
       rank_trajectory: getArtistRankTrajectory(db, uid, artistId, range, sort),
       song_of_month: getArtistSongOfMonth(db, uid, artistId, range, sort),
       recent_scrobbles: getArtistRecentScrobbles(db, uid, artistId),
+      play_hours: playHoursFor(db, uid, range, 'artist', artistId),
     };
 
     noCache(res);

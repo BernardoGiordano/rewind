@@ -1,4 +1,4 @@
-<label class="flex items-center justify-between gap-3 text-sm text-ink-soft">
+<label [class]="compact ? 'flex items-center text-sm text-ink-soft' : 'ui-setting'">
   <span [class]="compact ? 'sr-only' : ''">{{ t('theme.label') }}</span>
   <select
     (change)="choose($event.target.value)"

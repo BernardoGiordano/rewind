@@ -1,0 +1,231 @@
+/* Cut Paper: the page lies on the sidebar and the sidebar on the rail. What is chosen is
+   cut through to a deeper sheet. */
+html[data-look='cutpaper'] {
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.91rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+
+  --radius-sm: 3px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+
+  --line: color-mix(in srgb, var(--color-ink) 18%, transparent);
+  --line-width: 2px;
+
+  --cut: inset 0 3px 5px rgb(0 0 0 / 0.38);
+  --uneven: 46% 54% 52% 48% / 55% 47% 53% 45%;
+  --uneven-long: 15px 19px 16px 20px / 17px 15px 20px 16px;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.4 0 0 0 -.55'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23g)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+@layer components {
+  html[data-look='cutpaper'] {
+    .ui-title {
+      font-size: clamp(3.25rem, 8vw, 6rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+    }
+    .ui-name {
+      font-size: calc(clamp(3rem, 8vw, 6.25rem) * var(--fit, 1));
+      font-weight: 800;
+      letter-spacing: -0.035em;
+    }
+    .ui-heading {
+      font-size: 1.375rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+    }
+    .ui-label {
+      color: var(--color-ink-muted);
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .ui-item {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+    .ui-value,
+    .ui-rank {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .ui-figure {
+      font-size: clamp(1.625rem, 2.8vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.1;
+    }
+    .ui-wordmark {
+      font-size: 0.875rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* The period lies at the bottom of a cut. */
+    .period-text {
+      inset: 1.625rem 3.5rem auto;
+      height: 7.5rem;
+      flex-direction: column-reverse;
+      align-items: center;
+      justify-content: center;
+      gap: 0.125rem;
+      padding: 0;
+      color: var(--color-on-selected);
+      text-align: center;
+    }
+    .period-text .ui-label {
+      color: inherit;
+    }
+    .ui-period {
+      max-width: 11rem;
+      font-size: calc(3.625rem * var(--fit, 1));
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .sidebar-handle {
+      top: 0.875rem;
+      width: 2rem;
+      height: 2rem;
+      margin-left: 1.5rem;
+      border-radius: var(--uneven);
+      box-shadow: var(--cut);
+    }
+
+    .nav-item {
+      width: calc(100% - 1rem);
+      margin-inline: 0.5rem;
+      padding-inline: 1rem;
+      border-radius: var(--uneven-long);
+    }
+    .nav-label {
+      font-size: 0.97rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .nav-item[aria-current] {
+      background-color: var(--color-selected);
+      box-shadow: var(--cut);
+      .nav-icon,
+      .nav-label {
+        color: var(--color-on-selected);
+      }
+      .nav-label {
+        font-weight: 800;
+      }
+    }
+
+    .rail-button {
+      border-radius: var(--uneven);
+    }
+    .rail-button-tall {
+      border-radius: var(--uneven-long);
+    }
+    .rail-button[aria-current='page'],
+    .rail-button[aria-expanded='true'] {
+      box-shadow: var(--cut);
+    }
+    .rail-button[aria-pressed='true'] {
+      background-color: color-mix(in oklab, var(--color-on-rail) 18%, transparent);
+      box-shadow: none;
+      color: var(--color-on-rail);
+    }
+
+    .ui-tab {
+      height: 2.125rem;
+      margin-block: 0.6875rem;
+      padding-inline: 1rem;
+      border-radius: var(--uneven-long);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .ui-tab[aria-selected='true'] {
+      background-color: var(--color-selected);
+      box-shadow: var(--cut);
+      color: var(--color-on-selected);
+      font-weight: 800;
+    }
+    .ui-tab[aria-selected='true']::after {
+      content: none;
+    }
+    .ui-tabs {
+      gap: 0.375rem;
+    }
+    .ui-tabs:first-child {
+      margin-left: -1rem;
+    }
+
+    .ui-field {
+      padding-inline: 1rem;
+      border: 0;
+      border-radius: 20px 23px 19px 24px / 22px 19px 24px 20px;
+      background-color: var(--color-fill);
+      box-shadow: inset 0 3px 5px rgb(0 0 0 / 0.22);
+    }
+    .ui-choice[aria-pressed='true'] {
+      box-shadow: var(--cut);
+    }
+
+    /* Room for the sheets around a cover. */
+    .tile-cover {
+      inset: 14.7%;
+    }
+    .tile-cover:not([data-played]) {
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.32);
+    }
+
+    /* The cut shapes the photo, so the photo itself stays square and a little larger. */
+    .artist-photo {
+      z-index: 0;
+      border-radius: 0;
+    }
+    @media (min-width: 1024px) {
+      .artist-photo {
+        width: 16.5rem;
+        height: 14.75rem;
+        margin-right: 4.5rem;
+        margin-bottom: 1.5rem;
+      }
+    }
+
+    .heat-cell {
+      border-radius: 3px;
+    }
+    .heat-cell[data-plays] {
+      box-shadow: inset 0 2px 2px rgb(0 0 0 / 0.42);
+    }
+  }
+}
+
+html[data-look='cutpaper'] app-torn-edge {
+  width: 26px;
+  overflow: hidden;
+  margin-left: -16px;
+  pointer-events: none;
+}
+html[data-look='cutpaper'] app-torn-edge > svg {
+  display: block;
+}
+html[data-look='cutpaper'] :is(.torn-seam, .torn-sheet) {
+  fill: var(--color-seam);
+  filter: drop-shadow(-1px 1px 4px rgb(0 0 0 / 0.45));
+}
+
+/* A photo at the bottom of a cut lies under the canvas, which is open there. */
+html[data-look='cutpaper'] .artist-hero > app-art {
+  z-index: 1;
+}
+
+/* Torn edges stand in for the lines between the sheets. */
+html[data-look='cutpaper'] :is(.rail, .sidebar-sheet) {
+  border-width: 0;
+  background-image: var(--grain);
+}

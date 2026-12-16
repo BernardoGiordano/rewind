@@ -27,6 +27,13 @@
     "dark": "深色",
     "black": "纯黑"
   },
+  "cardStyle": {
+    "label": "卡片样式",
+    "grooves": "唱片纹",
+    "contours": "等高线",
+    "cutpaper": "剪纸",
+    "slipstream": "流光"
+  },
   "locale": {
     "label": "语言"
   },
@@ -172,9 +179,7 @@
       "one": "相当于听了 {count} 天的音乐！",
       "other": "相当于听了 {count} 天的音乐！"
     },
-    "topSong": "榜首歌曲",
     "topArtist": "榜首艺人",
-    "topAlbum": "榜首专辑",
     "plays": {
       "one": "播放 {count} 次",
       "other": "播放 {count} 次"
@@ -208,28 +213,27 @@
       "one": "连续听歌天数",
       "other": "连续听歌天数"
     },
-    "clockSubtitle": "按小时统计的播放次数",
     "peak": "高峰时段",
-    "longestStreak": "最长连续听歌天数",
     "otherStreaks": "其他连续听歌记录",
     "dragToReframe": "拖动调整构图",
     "lateNightSubtitle": "午夜至凌晨 5 点之间听过的歌曲",
     "onRepeatSubtitle": "单日播放至少 3 次的歌曲",
-    "columns": {
-      "track": "歌曲",
-      "artist": "艺人",
-      "album": "专辑",
-      "genre": "流派",
-      "plays": "播放次数",
-      "minutes": "分钟",
-      "hours": "小时",
-      "month": "月份",
-      "songs": "歌曲",
-      "artists": "艺人",
-      "days": "天数",
-      "period": "时间范围",
-      "date": "日期",
-      "decade": "年代"
+    "playsByHour": "按小时统计的播放次数",
+    "playsByDay": "按日期统计的播放次数",
+    "layers": {
+      "$comment": "说明卡片图案：用层层剪纸表现连续听歌的天数。位于卡片底部，一行短句。",
+      "one": "每一层代表完整的一周",
+      "other": "每一层代表完整的 {count} 周"
+    },
+    "rings": {
+      "$comment": "说明卡片图案：用唱片纹路表现听歌记录。位于卡片底部，一行短句。",
+      "day": "每一圈代表一天",
+      "week": "每一圈代表一周",
+      "month": "每一圈代表一个月",
+      "plays": {
+        "one": "每一圈代表 1 次播放",
+        "other": "每一圈代表 {count} 次播放"
+      }
     }
   },
   "artist": {
@@ -317,7 +321,6 @@
   },
   "library": {
     "title": "音乐库",
-    "kicker": "你的音乐收藏",
     "intro": "浏览 Rewind 可访问的所有音乐，包括从未播放过的歌曲。补录 Navidrome 中缺失的播放记录。",
     "views": "音乐库视图",
     "breadcrumb": "导航路径",
