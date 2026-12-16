@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@srljs/core';
 
+import { AppCardStylePicker } from '../components/card-style-picker/card-style-picker.js';
 import { AppIcon } from '../components/icon/icon.js';
 import { AppLocalePicker } from '../components/locale-picker/locale-picker.js';
 import { AppThemePicker } from '../components/theme-picker/theme-picker.js';
@@ -169,6 +170,7 @@ await defineComponent({
     AppByline,
     AppLocalePicker,
     AppThemePicker,
+    AppCardStylePicker,
     AppPeriodPanel,
     AppSortPanel,
   ],

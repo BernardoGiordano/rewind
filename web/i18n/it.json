@@ -27,6 +27,10 @@
     "dark": "Scuro",
     "black": "Nero"
   },
+  "cardStyle": {
+    "label": "Stile delle schede",
+    "contours": "Contorni"
+  },
   "locale": {
     "label": "Lingua"
   },
@@ -171,9 +175,7 @@
       "one": "È {count} giorno di musica!",
       "other": "Sono {count} giorni di musica!"
     },
-    "topSong": "Brano n. 1",
     "topArtist": "Artista n. 1",
-    "topAlbum": "Album n. 1",
     "plays": {
       "one": "{count} ascolto",
       "other": "{count} ascolti"
@@ -206,29 +208,11 @@
       "one": "giorno consecutivo",
       "other": "giorni consecutivi"
     },
-    "clockSubtitle": "Ascolti per ora del giorno",
     "peak": "Picco",
-    "longestStreak": "Serie più lunga",
     "otherStreaks": "Altre serie",
     "dragToReframe": "Trascina per riposizionare",
     "lateNightSubtitle": "Brani ascoltati tra mezzanotte e le 5",
-    "onRepeatSubtitle": "Brani ascoltati 3 o più volte in un solo giorno",
-    "columns": {
-      "track": "Brano",
-      "artist": "Artista",
-      "album": "Album",
-      "genre": "Genere",
-      "plays": "Ascolti",
-      "minutes": "Min",
-      "hours": "Ore",
-      "month": "Mese",
-      "songs": "Brani",
-      "artists": "Artisti",
-      "days": "Giorni",
-      "period": "Periodo",
-      "date": "Data",
-      "decade": "Decennio"
-    }
+    "onRepeatSubtitle": "Brani ascoltati 3 o più volte in un solo giorno"
   },
   "artist": {
     "loading": "Caricamento dell'artista…",

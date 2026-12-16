@@ -27,6 +27,10 @@
     "dark": "Oscuro",
     "black": "Negro"
   },
+  "cardStyle": {
+    "label": "Estilo de las tarjetas",
+    "contours": "Contornos"
+  },
   "locale": {
     "label": "Idioma"
   },
@@ -171,9 +175,7 @@
       "one": "¡Es {count} día de música!",
       "other": "¡Son {count} días de música!"
     },
-    "topSong": "Canción n.º 1",
     "topArtist": "Artista n.º 1",
-    "topAlbum": "Álbum n.º 1",
     "plays": {
       "one": "{count} reproducción",
       "other": "{count} reproducciones"
@@ -206,29 +208,11 @@
       "one": "día seguido",
       "other": "días seguidos"
     },
-    "clockSubtitle": "Reproducciones por hora del día",
     "peak": "Pico",
-    "longestStreak": "Racha más larga",
     "otherStreaks": "Otras rachas",
     "dragToReframe": "Arrastra para reencuadrar",
     "lateNightSubtitle": "Canciones que escuchaste entre la medianoche y las 5",
-    "onRepeatSubtitle": "Canciones que escuchaste 3 o más veces en un mismo día",
-    "columns": {
-      "track": "Pista",
-      "artist": "Artista",
-      "album": "Álbum",
-      "genre": "Género",
-      "plays": "Reprod.",
-      "minutes": "Min",
-      "hours": "Horas",
-      "month": "Mes",
-      "songs": "Canciones",
-      "artists": "Artistas",
-      "days": "Días",
-      "period": "Periodo",
-      "date": "Fecha",
-      "decade": "Década"
-    }
+    "onRepeatSubtitle": "Canciones que escuchaste 3 o más veces en un mismo día"
   },
   "artist": {
     "loading": "Cargando el artista…",

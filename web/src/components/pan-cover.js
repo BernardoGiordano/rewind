@@ -16,8 +16,12 @@ const DRAG_THRESHOLD_PX = 4;
  * @typedef {{ x: number, y: number }} CoverFocus
  */
 
-/** @type {CoverFocus} */
-const CENTRE = { x: 50, y: 50 };
+/**
+ * Where a cover starts out. Wide frames crop top and bottom, and faces sit in the upper half.
+ *
+ * @type {CoverFocus}
+ */
+const DEFAULT_FOCUS = { x: 50, y: 24 };
 
 /** @type {InjectionToken<CoverFocusStore>} */
 export const COVER_FOCUS = token('CoverFocus');
@@ -28,7 +32,7 @@ export class CoverFocusStore {
 
   /** @param {string} id @returns {CoverFocus} */
   get(id) {
-    return this.#focus.value[id] ?? CENTRE;
+    return this.#focus.value[id] ?? DEFAULT_FOCUS;
   }
 
   /** @param {string} id @param {CoverFocus} focus */

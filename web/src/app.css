@@ -1,4 +1,6 @@
 @import 'tailwindcss' source(none);
+@import './components/slide/slide.css';
+@import './components/slide/contours/contours.css';
 
 @source '../src/**/*.js';
 @source '../src/**/*.html';
@@ -27,7 +29,7 @@
    html.dark, so it takes the dark arm, and sets surfaces to pure black, fills and
    edges a step darker.
 
-   Card gradients in STAT_DEFINITIONS are artwork, not chrome, and stay literal. */
+   Cards are artwork, not chrome. Their colours live in each card style's own sheet. */
 @theme {
   --color-surface: light-dark(#fff, oklch(12.9% 0.042 264.695));
   --color-surface-sunken: light-dark(oklch(98.4% 0.003 247.858), oklch(20.8% 0.042 265.755));
@@ -147,62 +149,11 @@ body {
   overflow: hidden;
 }
 
-/* Scale the entire card relative to its container size.
-   Uses the smaller of height- and width-based scaling so content
-   never feels oversized on narrow screens (mobile, small laptops). */
-app-card-shell > div {
-  font-size: min(2cqh, 3.6cqw);
-}
-
-/* Inside a card, Tailwind's spacing, type and radius scales are em-based, so
-   every utility rides the card's base size instead of the root rem. */
-app-card-shell {
-  --spacing: 0.25em;
-
-  --text-xs: 0.75em;
-  --text-sm: 0.875em;
-  --text-base: 1em;
-  --text-lg: 1.125em;
-  --text-xl: 1.25em;
-  --text-2xl: 1.5em;
-  --text-3xl: 1.875em;
-  --text-4xl: 2.25em;
-  --text-5xl: 3em;
-  --text-6xl: 3.75em;
-  --text-7xl: 4.5em;
-  --text-8xl: 6em;
-
-  --radius-md: 0.375em;
-  --radius-lg: 0.5em;
-  --radius-xl: 0.75em;
-  --radius-2xl: 1em;
-  --radius-3xl: 1.5em;
-}
-
-/* A list that can outgrow its card scrolls in place. The fade hints at more
-   rows below, and the bottom padding lets the last row clear it. */
-app-card-shell .card-scroll {
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-bottom: 1.5em;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent);
-}
-
 /* Routed pages lay out their own root, so their elements add no box. */
 app-dashboard,
 app-artist-detail,
 app-library {
   display: contents;
-}
-
-/* The card frame sizes its content from itself, so cards fit both axes. */
-app-card-shell {
-  display: block;
-  width: 100%;
-  height: 100%;
-  container-type: size;
 }
 
 /* Icons are 1em squares in the text colour around them, whatever utilities they carry. */

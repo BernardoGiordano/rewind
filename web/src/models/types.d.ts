@@ -218,8 +218,77 @@ export interface StatDefinition {
   type: StatType;
   labelKey: string;
   icon: string;
-  gradient: string;
   yearOnly: boolean;
+}
+
+/** The five ways a slide arranges its content. */
+export type SlideLayout = 'headline' | 'ranking' | 'list' | 'bars' | 'recap';
+
+/** A song, artist or album on a slide. */
+export interface SlideRow {
+  key: string;
+  /** What opens the row: a rank, a count such as `4x`, or a month. */
+  lead: string;
+  coverId: string;
+  title: string;
+  subtitle: string;
+  /** A date that stands before the subtitle where the row has no room for `value`. */
+  note: string;
+  /** The figure the list is ordered by. */
+  value: string;
+  /** The other figure. */
+  extra: string;
+  artistId: string;
+  /** The song or album whose equalizer the row shows while it plays. */
+  songId?: string;
+  albumId?: string;
+}
+
+export interface SlideBar {
+  key: string;
+  label: string;
+  note: string;
+  value: string;
+  extra: string;
+  /** Length out of 100, where the longest bar is 100. */
+  percent: number;
+  /** The one bar the slide highlights. */
+  peak: boolean;
+}
+
+export interface SlideFact {
+  label: string;
+  value: string;
+}
+
+/** Everything a slide shows, as text ready to print. Parts a slide lacks are empty. */
+export interface Slide {
+  type: StatType;
+  layout: SlideLayout;
+  title: string;
+  note: string;
+  /** The one big figure, and the words under it. */
+  number: string;
+  caption: string;
+  hero: SlideRow | null;
+  rows: SlideRow[];
+  bars: SlideBar[];
+  barsTitle: string;
+  facts: SlideFact[];
+  lists: { key: string; title: string; rows: SlideRow[] }[];
+}
+
+/** How a slide writes its figures. The browser passes the active language and units. */
+export interface SlideFormat extends I18n {
+  num(value: number): string;
+  /** A listening time with its unit, such as `3.2h`. */
+  duration(minutes: number): string;
+  /** A listening time without its unit. */
+  durationValue(minutes: number): string;
+  /** The caption under a total listening time, in the chosen unit. */
+  listenedKey: string;
+  /** True while ranked lists order by listening time instead of plays. */
+  byTime: boolean;
 }
 
 export interface ArtistHeatmapDay {

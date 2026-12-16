@@ -153,15 +153,7 @@
           (pointercancel)="onCardPointerCancel()"
         >
           <!-- The exported card element -->
-          <app-cards-landscape
-            *if="effectiveCardMode === 'landscape'"
-            (artist-click)="onArtistClick($event)"
-          ></app-cards-landscape>
-          <app-cards-square
-            *else *if="effectiveCardMode === 'square'"
-            (artist-click)="onArtistClick($event)"
-          ></app-cards-square>
-          <app-cards-portrait *else (artist-click)="onArtistClick($event)"></app-cards-portrait>
+          <app-slide [.aspect]="effectiveCardMode" (artist-click)="onArtistClick($event)"></app-slide>
 
           <!-- Autoplay progress (not exported) -->
           <div

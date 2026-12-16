@@ -27,6 +27,10 @@
     "dark": "Sombre",
     "black": "Noir"
   },
+  "cardStyle": {
+    "label": "Style des cartes",
+    "contours": "Contours"
+  },
   "locale": {
     "label": "Langue"
   },
@@ -172,9 +176,7 @@
       "one": "Cela fait {count} jour de musique !",
       "other": "Cela fait {count} jours de musique !"
     },
-    "topSong": "Titre n° 1",
     "topArtist": "Artiste n° 1",
-    "topAlbum": "Album n° 1",
     "plays": {
       "one": "{count} écoute",
       "other": "{count} écoutes"
@@ -208,29 +210,11 @@
       "one": "jour consécutif",
       "other": "jours consécutifs"
     },
-    "clockSubtitle": "Écoutes par heure de la journée",
     "peak": "Pic",
-    "longestStreak": "Plus longue série",
     "otherStreaks": "Autres séries",
     "dragToReframe": "Faites glisser pour recadrer",
     "lateNightSubtitle": "Titres écoutés entre minuit et 5 h du matin",
-    "onRepeatSubtitle": "Titres écoutés 3 fois ou plus dans la même journée",
-    "columns": {
-      "track": "Titre",
-      "artist": "Artiste",
-      "album": "Album",
-      "genre": "Genre",
-      "plays": "Écoutes",
-      "minutes": "Min",
-      "hours": "Heures",
-      "month": "Mois",
-      "songs": "Titres",
-      "artists": "Artistes",
-      "days": "Jours",
-      "period": "Période",
-      "date": "Date",
-      "decade": "Décennie"
-    }
+    "onRepeatSubtitle": "Titres écoutés 3 fois ou plus dans la même journée"
   },
   "artist": {
     "loading": "Chargement de l'artiste…",

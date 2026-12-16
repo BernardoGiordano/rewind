@@ -27,6 +27,10 @@
     "dark": "Dark",
     "black": "Black"
   },
+  "cardStyle": {
+    "label": "Card style",
+    "contours": "Contours"
+  },
   "locale": {
     "label": "Language"
   },
@@ -172,9 +176,7 @@
       "one": "That's {count} day of music!",
       "other": "That's {count} days of music!"
     },
-    "topSong": "#1 Song",
     "topArtist": "#1 Artist",
-    "topAlbum": "#1 Album",
     "plays": {
       "one": "{count} play",
       "other": "{count} plays"
@@ -208,29 +210,11 @@
       "one": "consecutive day",
       "other": "consecutive days"
     },
-    "clockSubtitle": "Plays by hour of day",
     "peak": "Peak",
-    "longestStreak": "Longest Streak",
     "otherStreaks": "Other streaks",
     "dragToReframe": "Drag to reframe",
     "lateNightSubtitle": "Songs you listened to between midnight and 5 AM",
-    "onRepeatSubtitle": "Songs you played 3+ times in a single day",
-    "columns": {
-      "track": "Track",
-      "artist": "Artist",
-      "album": "Album",
-      "genre": "Genre",
-      "plays": "Plays",
-      "minutes": "Min",
-      "hours": "Hours",
-      "month": "Month",
-      "songs": "Songs",
-      "artists": "Artists",
-      "days": "Days",
-      "period": "Period",
-      "date": "Date",
-      "decade": "Decade"
-    }
+    "onRepeatSubtitle": "Songs you played 3+ times in a single day"
   },
   "artist": {
     "loading": "Loading artist…",

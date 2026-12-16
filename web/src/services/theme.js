@@ -1,9 +1,9 @@
-import { computed, signal, token } from '@srljs/core';
+import { signal, token } from '@srljs/core';
 
 /** @import { InjectionToken } from '@core/foundation/types.js' */
 
 /**
- * Black is dark on pure black, with flat cards, for OLED screens.
+ * Black is dark on pure black, for OLED screens.
  *
  * @typedef {'light' | 'dark' | 'black'} Theme
  */
@@ -26,9 +26,6 @@ export const THEME = token('Theme');
  */
 export class ThemeService {
   theme = signal(/** @type {Theme} */ ('light'));
-
-  /** Black cards trade their gradient for a flat fill. */
-  flatCards = computed(() => this.theme.value === 'black');
 
   /** Before the first render, so the page never paints in the wrong theme. */
   initialize() {

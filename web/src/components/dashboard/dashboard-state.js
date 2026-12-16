@@ -13,6 +13,9 @@ const CARD_MODE_KEY = 'rewind.cardMode';
 /** Marks truncating text that fits on screen, so the export skips its ellipsis. */
 const FITS_ATTR = 'data-export-fits';
 
+/** Marks list entries the card's edge cuts through, so the export leaves them out. */
+const CUT_ATTR = 'data-export-cut';
+
 /**
  * Each card aspect with the outline its rail button draws, as SVG rect x, y, width, height.
  *
@@ -42,7 +45,7 @@ export class DashboardState {
 
   /** Render the card on screen to a PNG and download it. */
   async exportCard() {
-    const card = document.querySelector('app-cards-landscape, app-cards-square, app-cards-portrait');
+    const card = document.querySelector('app-slide');
     if (!(card instanceof HTMLElement)) return;
 
     const { default: html2canvas } = await import('../../../vendor/html2canvas-pro.esm.js');
@@ -57,12 +60,17 @@ export class DashboardState {
     );
     for (const node of fitting) node.setAttribute(FITS_ATTR, '');
 
+    // On screen a fade hides the edge of a long list. html2canvas draws no masks, so an
+    // entry that shows in part would end in a hard cut.
+    const cut = [...card.querySelectorAll('.slide-scroll > li')].filter((entry) => !showsWhole(entry));
+    for (const node of cut) node.setAttribute(CUT_ATTR, '');
+
     // html2canvas caches at most 100 images and evicts the oldest first, so a list of
     // 99 covers below the featured one drops the featured cover from the image. Only
     // the covers that show in the card go to the export.
     /** @type {Set<Element>} */
     const hidden = new Set(
-      [...card.querySelectorAll('img')].filter((img) => !overlaps(img, img.closest('.card-scroll') ?? card)),
+      [...card.querySelectorAll('img')].filter((img) => !overlaps(img, img.closest('.slide-scroll') ?? card)),
     );
 
     let canvas;
@@ -79,10 +87,14 @@ export class DashboardState {
           doc.querySelectorAll(`[${FITS_ATTR}]`).forEach((node) => {
             if (hasInlineStyle(node)) node.style.textOverflow = 'clip';
           });
+          doc.querySelectorAll(`[${CUT_ATTR}]`).forEach((node) => {
+            if (hasInlineStyle(node)) node.style.visibility = 'hidden';
+          });
         },
       });
     } finally {
       for (const node of fitting) node.removeAttribute(FITS_ATTR);
+      for (const node of cut) node.removeAttribute(CUT_ATTR);
     }
 
     const link = document.createElement('a');
@@ -135,6 +147,20 @@ function overlaps(node, frame) {
   const box = node.getBoundingClientRect();
   const clip = frame.getBoundingClientRect();
   return box.bottom > clip.top && box.top < clip.bottom && box.right > clip.left && box.left < clip.right;
+}
+
+/**
+ * Whether a list entry's content is inside its list from top to bottom. The space under
+ * the content may run past the edge.
+ *
+ * @param {Element} entry
+ */
+function showsWhole(entry) {
+  const frame = entry.parentElement?.getBoundingClientRect();
+  if (!frame) return true;
+  const { top } = entry.getBoundingClientRect();
+  const { bottom } = (entry.lastElementChild ?? entry).getBoundingClientRect();
+  return top >= frame.top - 1 && bottom <= frame.bottom + 1;
 }
 
 /** @returns {CardMode} */
