@@ -149,6 +149,7 @@ const BUILDERS = {
       number: best ? f.num(best.streak_days) : '',
       caption: best ? f.t('cards.consecutiveDays', { count: best.streak_days }) : '',
       note: best ? span(best) : '',
+      span: best ? { from: best.streak_start, to: best.streak_end } : null,
       barsTitle: others.length > 0 ? f.t('cards.otherStreaks') : '',
       bars: others.map((s) =>
         bar(
@@ -182,6 +183,7 @@ const BUILDERS = {
           subtitle: entry.artist,
           note: day(entry.the_date),
           value: day(entry.the_date),
+          plays: entry.plays_that_day,
           artistId: entry.artist_id,
           songId: entry.id,
         }),
@@ -202,6 +204,7 @@ const BUILDERS = {
           subtitle: song.artist,
           value: f.byTime ? time : plays,
           extra: f.byTime ? plays : time,
+          plays: song.plays,
           artistId: song.artist_id,
           songId: song.id,
         });
@@ -274,6 +277,8 @@ function slide(type, layout, f, parts) {
     barsTitle: '',
     facts: [],
     lists: [],
+    playHours: [],
+    span: null,
     ...parts,
   };
 }
@@ -282,7 +287,7 @@ function slide(type, layout, f, parts) {
  * A ranked list led by its first entry, whose figure stands large beside its cover.
  *
  * @param {StatType} type
- * @param {readonly { plays: number, total_minutes: number }[]} data
+ * @param {readonly { plays: number, total_minutes: number, play_hours?: number[] }[]} data
  * @param {SlideRow[]} rows
  * @param {SlideFormat} f
  * @returns {Slide}
@@ -299,6 +304,7 @@ function ranking(type, data, rows, f) {
       ? f.t('cards.playsCompact', { count: first.plays })
       : `${f.t('cards.playsWord', { count: first.plays })} · ${hero.extra}`,
     note: pair(first.plays, first.total_minutes, f),
+    playHours: first.play_hours ?? [],
   });
 }
 
@@ -317,6 +323,7 @@ function row(key, parts) {
     note: '',
     value: '',
     extra: '',
+    plays: 0,
     artistId: '',
     ...parts,
   };

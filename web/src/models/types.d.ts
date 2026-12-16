@@ -52,8 +52,9 @@ export interface TopSong {
   total_minutes: number;
   album_id: string;
   artist_id: string;
+  /** The hour of day of each play, oldest first, on the #1 song only. */
+  play_hours?: number[];
 }
-
 
 export interface TopArtist {
   artist: string;
@@ -61,6 +62,8 @@ export interface TopArtist {
   unique_tracks: number;
   total_minutes: number;
   artist_id: string;
+  /** The hour of day of each play, oldest first, on the #1 artist only. */
+  play_hours?: number[];
 }
 
 export interface TopAlbum {
@@ -70,6 +73,8 @@ export interface TopAlbum {
   total_minutes: number;
   album_id: string;
   artist_id: string;
+  /** The hour of day of each play, oldest first, on the #1 album only. */
+  play_hours?: number[];
 }
 
 export interface TopGenre {
@@ -163,6 +168,12 @@ export interface RecapData {
   top_genre: string;
 }
 
+/** A day with plays, and the plays in each of its 24 hours. `day` is YYYY-MM-DD. */
+export interface TimelineDay {
+  day: string;
+  hours: number[];
+}
+
 export type StatType =
   | 'summary'
   | 'top-songs'
@@ -238,6 +249,8 @@ export interface SlideRow {
   value: string;
   /** The other figure. */
   extra: string;
+  /** Plays behind the row, for lists whose artwork counts them. 0 in the others. */
+  plays: number;
   artistId: string;
   /** The song or album whose equalizer the row shows while it plays. */
   songId?: string;
@@ -276,6 +289,10 @@ export interface Slide {
   barsTitle: string;
   facts: SlideFact[];
   lists: { key: string; title: string; rows: SlideRow[] }[];
+  /** For artwork: the hour of day of each play of the hero, oldest first. */
+  playHours: number[];
+  /** For artwork: the first and last day the slide is about, as YYYY-MM-DD. */
+  span: { from: string; to: string } | null;
 }
 
 /** How a slide writes its figures. The browser passes the active language and units. */

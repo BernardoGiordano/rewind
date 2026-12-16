@@ -1,5 +1,6 @@
 @import 'tailwindcss' source(none);
 @import './components/slide/slide.css';
+@import './components/slide/grooves/grooves.css';
 @import './components/slide/contours/contours.css';
 
 @source '../src/**/*.js';

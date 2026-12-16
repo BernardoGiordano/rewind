@@ -319,7 +319,8 @@ app-slide[data-look='contours'] {
     background: var(--bar);
   }
   .bar-rank,
-  .dial-hour {
+  .dial-hour,
+  .bar:not(.is-peak) .bar-art {
     display: none;
   }
 

@@ -29,6 +29,7 @@
   },
   "cardStyle": {
     "label": "Stile delle schede",
+    "grooves": "Solchi",
     "contours": "Contorni"
   },
   "locale": {
@@ -212,7 +213,19 @@
     "otherStreaks": "Altre serie",
     "dragToReframe": "Trascina per riposizionare",
     "lateNightSubtitle": "Brani ascoltati tra mezzanotte e le 5",
-    "onRepeatSubtitle": "Brani ascoltati 3 o più volte in un solo giorno"
+    "onRepeatSubtitle": "Brani ascoltati 3 o più volte in un solo giorno",
+    "playsByHour": "Ascolti per ora del giorno",
+    "playsByDay": "Ascolti per giorno del mese",
+    "rings": {
+      "$comment": "Spiega la grafica, che disegna gli ascolti come i solchi di un disco. Una riga breve in fondo alla scheda.",
+      "day": "Ogni anello è un giorno",
+      "week": "Ogni anello è una settimana",
+      "month": "Ogni anello è un mese",
+      "plays": {
+        "one": "Ogni anello è un ascolto",
+        "other": "Ogni anello vale {count} ascolti"
+      }
+    }
   },
   "artist": {
     "loading": "Caricamento dell'artista…",

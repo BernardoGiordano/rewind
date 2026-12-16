@@ -29,6 +29,7 @@
   },
   "cardStyle": {
     "label": "卡片样式",
+    "grooves": "唱片纹",
     "contours": "等高线"
   },
   "locale": {
@@ -214,7 +215,19 @@
     "otherStreaks": "其他连续听歌记录",
     "dragToReframe": "拖动调整构图",
     "lateNightSubtitle": "午夜至凌晨 5 点之间听过的歌曲",
-    "onRepeatSubtitle": "单日播放至少 3 次的歌曲"
+    "onRepeatSubtitle": "单日播放至少 3 次的歌曲",
+    "playsByHour": "按小时统计的播放次数",
+    "playsByDay": "按日期统计的播放次数",
+    "rings": {
+      "$comment": "说明卡片图案：用唱片纹路表现听歌记录。位于卡片底部，一行短句。",
+      "day": "每一圈代表一天",
+      "week": "每一圈代表一周",
+      "month": "每一圈代表一个月",
+      "plays": {
+        "one": "每一圈代表 1 次播放",
+        "other": "每一圈代表 {count} 次播放"
+      }
+    }
   },
   "artist": {
     "loading": "正在加载艺人信息……",

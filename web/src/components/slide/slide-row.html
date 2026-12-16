@@ -1,5 +1,6 @@
 <div *if="row" class="row" role="button" tabindex="0" (click)="open($event)" (keydown)="openOnEnter($event)">
   <span class="row-lead">{{ row.lead }}</span>
+  <canvas *if="row.plays > 0" class="row-art" aria-hidden="true"></canvas>
   <span class="row-cover"><app-cover [.cover-id]="row.coverId" [.size]="200"></app-cover></span>
   <span class="row-text">
     <span class="row-title"><app-equalizer [.song-id]="row.songId" [.album-id]="row.albumId"></app-equalizer>{{ row.title }}</span>

@@ -29,6 +29,7 @@
   },
   "cardStyle": {
     "label": "Style des cartes",
+    "grooves": "Sillons",
     "contours": "Contours"
   },
   "locale": {
@@ -214,7 +215,19 @@
     "otherStreaks": "Autres séries",
     "dragToReframe": "Faites glisser pour recadrer",
     "lateNightSubtitle": "Titres écoutés entre minuit et 5 h du matin",
-    "onRepeatSubtitle": "Titres écoutés 3 fois ou plus dans la même journée"
+    "onRepeatSubtitle": "Titres écoutés 3 fois ou plus dans la même journée",
+    "playsByHour": "Écoutes par heure de la journée",
+    "playsByDay": "Écoutes par jour du mois",
+    "rings": {
+      "$comment": "Explique l'illustration, qui dessine les écoutes comme les sillons d'un disque. Une ligne courte au pied de la carte.",
+      "day": "Chaque anneau est un jour",
+      "week": "Chaque anneau est une semaine",
+      "month": "Chaque anneau est un mois",
+      "plays": {
+        "one": "Chaque anneau est une écoute",
+        "other": "Chaque anneau vaut {count} écoutes"
+      }
+    }
   },
   "artist": {
     "loading": "Chargement de l'artiste…",

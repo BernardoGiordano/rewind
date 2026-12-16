@@ -1,3 +1,4 @@
+import { paintOnce } from '../paint-once.js';
 import { around, boxOf } from '../scene.js';
 import { CORNER, PORTRAIT } from './artwork.js';
 import { flow } from './fields.js';
@@ -22,9 +23,6 @@ const STREAK_RADIUS = /** @type {const} */ ({ portrait: 216, square: 160, landsc
 
 const HOUR = Math.PI / 12;
 
-/** What each canvas shows, so a repeated layout skips the drawing. @type {WeakMap<HTMLCanvasElement, string>} */
-const painted = new WeakMap();
-
 /**
  * Draws the Contours style: glowing bands behind the text, the clock's dial, and the
  * texture on the highlighted bar.
@@ -44,6 +42,7 @@ export function paintContours(scene) {
   const art = card.querySelector('.slide-art');
   if (art instanceof HTMLCanvasElement) {
     const key = JSON.stringify([
+      'contours',
       slide.type,
       aspect,
       rounded([width, height, listTop]),
@@ -82,7 +81,7 @@ export function paintContours(scene) {
     if (!(bar instanceof HTMLCanvasElement) || bar.clientWidth === 0) continue;
     const w = Math.round((bar.clientWidth / unit) * 2);
     const h = Math.round((bar.clientHeight / unit) * 2);
-    paintOnce(bar, `${slide.type}|${w}|${h}`, () => {
+    paintOnce(bar, `contours|${slide.type}|${w}|${h}`, () => {
       // The texture keeps its scale on thin and on tall bars, centred on either.
       const size = Math.max(w, h / 2.25);
       const bands = flow({ shape: 83, bands: 7, angle: h > w ? 0.95 : 0.5, bend: 0.4 });
@@ -126,17 +125,6 @@ function focusOf(scene) {
 /** @param {number[]} values */
 function rounded(values) {
   return values.map((v) => Math.round(v));
-}
-
-/**
- * @param {HTMLCanvasElement} canvas
- * @param {string} key
- * @param {() => void} paint
- */
-function paintOnce(canvas, key, paint) {
-  if (painted.get(canvas) === key) return;
-  paint();
-  painted.set(canvas, key);
 }
 
 /**

@@ -29,6 +29,7 @@
   },
   "cardStyle": {
     "label": "Estilo de las tarjetas",
+    "grooves": "Surcos",
     "contours": "Contornos"
   },
   "locale": {
@@ -212,7 +213,19 @@
     "otherStreaks": "Otras rachas",
     "dragToReframe": "Arrastra para reencuadrar",
     "lateNightSubtitle": "Canciones que escuchaste entre la medianoche y las 5",
-    "onRepeatSubtitle": "Canciones que escuchaste 3 o más veces en un mismo día"
+    "onRepeatSubtitle": "Canciones que escuchaste 3 o más veces en un mismo día",
+    "playsByHour": "Reproducciones por hora del día",
+    "playsByDay": "Reproducciones por día del mes",
+    "rings": {
+      "$comment": "Explica la ilustración, que dibuja las escuchas como los surcos de un disco. Una línea corta al pie de la tarjeta.",
+      "day": "Cada anillo es un día",
+      "week": "Cada anillo es una semana",
+      "month": "Cada anillo es un mes",
+      "plays": {
+        "one": "Cada anillo es una reproducción",
+        "other": "Cada anillo: {count} reproducciones"
+      }
+    }
   },
   "artist": {
     "loading": "Cargando el artista…",

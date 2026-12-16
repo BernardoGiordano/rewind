@@ -7,10 +7,12 @@ import {
   signal,
   SignalElement,
   t,
+  untracked,
 } from '@srljs/core';
 
 import { HERO_COVERS, slideFor } from '../../models/slide.js';
 import { CARD_STYLE } from '../../services/card-style.js';
+import { NAVIDROME } from '../../services/navidrome.js';
 import { TIME_UNIT } from '../../services/time-unit.js';
 import { REWIND_RANGE } from '../../shell/rewind-range.js';
 import { REWIND_SORT } from '../../shell/rewind-sort.js';
@@ -19,14 +21,17 @@ import { watch } from '../../utils/watch.js';
 import { AppCover } from '../cover.js';
 import { STAT_NAVIGATOR } from '../dashboard/stat-navigator.js';
 import { STAT_STORE } from '../dashboard/stat-store.js';
+import { TIMELINE_STORE } from '../dashboard/timeline-store.js';
 import { AppEqualizer } from '../equalizer.js';
 import { AppPanCover } from '../pan-cover.js';
 import { requestArtist } from './artist-click.js';
 import { fitText } from './fit-text.js';
 import { paintContours } from './contours/painter.js';
+import { paintGrooves } from './grooves/painter.js';
+import { legendOf, TIMELINE_STATS } from './grooves/rings.js';
 import { AppSlideRow } from './slide-row.js';
 
-/** @import { SlideFormat, SlideRow } from '../../models/types.js' */
+/** @import { Slide, SlideFormat, SlideRow, StatType, TimelineDay } from '../../models/types.js' */
 /** @import { CardStyle } from '../../services/card-style.js' */
 /** @import { CardMode } from '../dashboard/dashboard-state.js' */
 /** @import { Scene } from './scene.js' */
@@ -50,8 +55,27 @@ const DESIGN_SIZE = /** @type {const} */ ({
   landscape: { width: 1280, height: 720 },
 });
 
-/** @type {Record<CardStyle, (scene: Scene) => void>} */
-const PAINTERS = { contours: paintContours };
+/**
+ * What a card style adds to its sheet.
+ *
+ * @typedef {object} Look
+ * @property {(scene: Scene) => void} paint
+ * @property {ReadonlySet<StatType>} [timelineStats] Slides that draw plays per day and hour.
+ * @property {(slide: Slide, timeline: readonly TimelineDay[] | null) => { key: string, count: number } | null} [legend]
+ *   The line that explains the artwork.
+ */
+
+/** @type {Record<CardStyle, Look>} */
+const LOOKS = {
+  grooves: { paint: paintGrooves, timelineStats: TIMELINE_STATS, legend: legendOf },
+  contours: { paint: paintContours },
+};
+
+/** Labels under charts that run over the hours of a day or the days of a month. @type {Partial<Record<StatType, string[]>>} */
+const AXES = {
+  'day-of-week': ['00', '06', '12', '18', '24'],
+  'monthly-trends': ['1', '10', '20', '31'],
+};
 
 /**
  * The stat on screen as a card, in the chosen style and shape.
@@ -66,6 +90,9 @@ export class AppSlide extends SignalElement {
   #sort = inject(REWIND_SORT);
   #unit = inject(TIME_UNIT);
   #style = inject(CARD_STYLE).style;
+  #range = inject(REWIND_RANGE);
+  #timeline = inject(TIMELINE_STORE);
+  #navidrome = inject(NAVIDROME);
 
   #aspect = signal(/** @type {CardMode} */ ('portrait'));
 
@@ -82,7 +109,7 @@ export class AppSlide extends SignalElement {
     }),
   );
 
-  rangeLabel = inject(REWIND_RANGE).label;
+  rangeLabel = this.#range.label;
   dialHours = ['00', '06', '12', '18'];
 
   slide = computed(() => {
@@ -91,6 +118,14 @@ export class AppSlide extends SignalElement {
   });
 
   frame = computed(() => FRAMES[this.#aspect.value]);
+
+  axis = computed(() => AXES[this.#nav.current.value] ?? []);
+
+  legend = computed(() => {
+    const slide = this.slide.value;
+    const legend = slide && LOOKS[this.#style.value].legend?.(slide, this.#timeline.days.value);
+    return legend ? t(legend.key, { count: legend.count }) : '';
+  });
 
   /** The hero's cover, with the next albums behind it for styles that show several. */
   covers = computed(
@@ -123,7 +158,16 @@ export class AppSlide extends SignalElement {
       this.dataset['aspect'] = this.#aspect.value;
       this.dataset['stat'] = slide?.type ?? '';
       this.dataset['layout'] = slide?.layout ?? '';
+      void this.#timeline.days.value;
       this.#requestLayout();
+    });
+
+    watch(this, () => {
+      const type = this.slide.value?.type;
+      const range = this.#range.current.value;
+      void this.#navidrome.historyVersion.value;
+      if (!type || !LOOKS[this.#style.value].timelineStats?.has(type)) return;
+      untracked(() => void this.#timeline.load(range));
     });
 
     const contents = new MutationObserver(() => this.#requestLayout());
@@ -186,7 +230,8 @@ export class AppSlide extends SignalElement {
     const aspect = this.#aspect.value;
     const design = DESIGN_SIZE[aspect];
     const unit = Math.min(card.clientWidth / design.width, card.clientHeight / design.height);
-    PAINTERS[this.#style.value]({ card, slide, aspect, unit });
+    const timeline = this.#timeline.days.value;
+    LOOKS[this.#style.value].paint({ card, slide, aspect, unit, timeline });
   }
 }
 

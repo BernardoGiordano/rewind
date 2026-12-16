@@ -140,6 +140,13 @@ app-slide-row {
   cursor: pointer;
 }
 
+/* Parts that belong to some styles only. Their sheets bring them in. */
+.slide-axis,
+.slide-legend,
+.row-art {
+  display: none;
+}
+
 .slide-dial {
   position: relative;
 }

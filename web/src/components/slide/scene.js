@@ -1,11 +1,17 @@
-/** @import { Slide } from '../../models/types.js' */
+/** @import { Slide, TimelineDay } from '../../models/types.js' */
 /** @import { CardMode } from '../dashboard/dashboard-state.js' */
 
 /**
  * What a painter draws for: the laid-out card, what it shows, and the size of one
- * design unit in CSS pixels.
+ * design unit in CSS pixels. `timeline` is null until it loads, and for styles that do
+ * not ask for it.
  *
- * @typedef {{ card: HTMLElement, slide: Slide, aspect: CardMode, unit: number }} Scene
+ * @typedef {object} Scene
+ * @property {HTMLElement} card
+ * @property {Slide} slide
+ * @property {CardMode} aspect
+ * @property {number} unit
+ * @property {readonly TimelineDay[] | null} timeline
  */
 
 /** A box on the card in design units. @typedef {{ x: number, y: number, width: number, height: number }} Box */
@@ -17,8 +23,17 @@
  * @param {string} selector
  * @returns {Box | null}
  */
-export function boxOf({ card, unit }, selector) {
-  const rect = card.querySelector(selector)?.getBoundingClientRect();
+export function boxOf(scene, selector) {
+  return boxOfNode(scene, scene.card.querySelector(selector));
+}
+
+/**
+ * @param {Scene} scene
+ * @param {Element | null} node
+ * @returns {Box | null}
+ */
+export function boxOfNode({ card, unit }, node) {
+  const rect = node?.getBoundingClientRect();
   if (!rect || rect.width === 0) return null;
   const origin = card.getBoundingClientRect();
   return {

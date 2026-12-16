@@ -3,7 +3,7 @@ import { inject, signal, token } from '@srljs/core';
 import { API } from './api.js';
 
 /** @import { InjectionToken } from '@core/foundation/types.js' */
-/** @import { ArtistDetail, SoundtrackSongs, StatRange, StatSort, StatType } from '../models/types.js' */
+/** @import { ArtistDetail, SoundtrackSongs, StatRange, StatSort, StatType, TimelineDay } from '../models/types.js' */
 
 /** @type {InjectionToken<NavidromeService>} */
 export const NAVIDROME = token('Navidrome');
@@ -82,6 +82,17 @@ export class NavidromeService {
    */
   getStat(type, range, sort, signal) {
     return inject(API).get(`/stats/${type}`, { ...rangeQuery(range), sort }, signal);
+  }
+
+  /**
+   * Plays per day and hour over `range`, for artwork that draws them.
+   *
+   * @param {StatRange} range
+   * @param {AbortSignal} [signal]
+   * @returns {Promise<TimelineDay[]>}
+   */
+  getTimeline(range, signal) {
+    return inject(API).get('/stats/timeline', rangeQuery(range), signal);
   }
 
   /**

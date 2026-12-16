@@ -82,7 +82,10 @@ export class DashboardState {
         ignoreElements: (element) => element.classList.contains('export-ignore') || hidden.has(element),
         onclone: (doc) => {
           doc.querySelectorAll('.export-show').forEach((node) => {
-            if (hasInlineStyle(node)) node.style.opacity = '1';
+            if (!hasInlineStyle(node)) return;
+            node.style.opacity = '1';
+            // On screen it makes room for the buttons beside it.
+            node.style.maxWidth = 'none';
           });
           doc.querySelectorAll(`[${FITS_ATTR}]`).forEach((node) => {
             if (hasInlineStyle(node)) node.style.textOverflow = 'clip';

@@ -11,8 +11,10 @@
       <section *if="slide.layout === 'headline'" class="slide-body">
         <h2 class="slide-title" data-fit="2">{{ slide.title }}</h2>
         <div class="slide-figure">
-          <p class="slide-number" data-fit="1">{{ slide.number }}</p>
-          <p class="slide-caption">{{ slide.caption }}</p>
+          <div class="slide-disc">
+            <p class="slide-number" data-fit="1">{{ slide.number }}</p>
+            <p class="slide-caption">{{ slide.caption }}</p>
+          </div>
           <p class="slide-note">{{ slide.note }}</p>
         </div>
         <dl *if="slide.facts.length > 0" class="slide-facts">
@@ -112,9 +114,12 @@
             <span class="bar-note">{{ bar.note }}</span>
             <span class="bar-value">{{ bar.value }}</span>
             <span class="bar-extra">{{ bar.extra }}</span>
-            <span class="bar-track"><span class="bar-fill"><canvas *if="bar.peak" class="bar-art" aria-hidden="true"></canvas></span></span>
+            <span class="bar-track"><span class="bar-fill"><canvas class="bar-art" aria-hidden="true"></canvas></span></span>
           </li>
         </ol>
+        <div *if="axis.length > 0" class="slide-axis" aria-hidden="true">
+          <span *for="label of axis; key: label">{{ label }}</span>
+        </div>
       </section>
 
       <!-- RECAP: the card to share -->
@@ -153,7 +158,9 @@
       </section>
 
       <!-- The compact stat pill sits over this credit, so it hides on screen there. Exports restore it. -->
-      <p class="slide-credit export-show compact:opacity-0">Navidrome Rewind</p>
+      <p class="slide-credit export-show compact:opacity-0">
+        Navidrome Rewind <span *if="legend" class="slide-legend">{{ legend }}</span>
+      </p>
     </article>
   </div>
 </div>

@@ -29,6 +29,7 @@
   },
   "cardStyle": {
     "label": "Estilo dos cartões",
+    "grooves": "Sulcos",
     "contours": "Contornos"
   },
   "locale": {
@@ -214,7 +215,19 @@
     "otherStreaks": "Outras sequências",
     "dragToReframe": "Arraste para reenquadrar",
     "lateNightSubtitle": "Músicas que você ouviu entre meia-noite e 5h da manhã",
-    "onRepeatSubtitle": "Músicas que você reproduziu 3 vezes ou mais em um mesmo dia"
+    "onRepeatSubtitle": "Músicas que você reproduziu 3 vezes ou mais em um mesmo dia",
+    "playsByHour": "Reproduções por hora do dia",
+    "playsByDay": "Reproduções por dia do mês",
+    "rings": {
+      "$comment": "Explica a ilustração, que desenha as reproduções como os sulcos de um disco. Uma linha curta no pé do cartão.",
+      "day": "Cada anel é um dia",
+      "week": "Cada anel é uma semana",
+      "month": "Cada anel é um mês",
+      "plays": {
+        "one": "Cada anel é uma reprodução",
+        "other": "Cada anel são {count} reproduções"
+      }
+    }
   },
   "artist": {
     "loading": "Carregando artista…",

@@ -2,12 +2,18 @@ import { computed, signal, token } from '@srljs/core';
 
 /** @import { InjectionToken } from '@core/foundation/types.js' */
 
-/** @typedef {'contours'} CardStyle */
+/** @typedef {'grooves' | 'contours'} CardStyle */
 
 const STYLE_KEY = 'rewind.cardStyle';
 
-/** @type {readonly { id: CardStyle, labelKey: string }[]} */
-export const CARD_STYLES = [{ id: 'contours', labelKey: 'cardStyle.contours' }];
+/** In picker order. @type {readonly { id: CardStyle, labelKey: string }[]} */
+export const CARD_STYLES = [
+  { id: 'grooves', labelKey: 'cardStyle.grooves' },
+  { id: 'contours', labelKey: 'cardStyle.contours' },
+];
+
+/** @type {CardStyle} */
+const DEFAULT_STYLE = 'grooves';
 
 /** @type {InjectionToken<CardStyleService>} */
 export const CARD_STYLE = token('CardStyle');
@@ -31,5 +37,5 @@ export class CardStyleService {
 /** @returns {CardStyle} */
 function readStyle() {
   const stored = localStorage.getItem(STYLE_KEY);
-  return CARD_STYLES.find((s) => s.id === stored)?.id ?? 'contours';
+  return CARD_STYLES.find((s) => s.id === stored)?.id ?? DEFAULT_STYLE;
 }

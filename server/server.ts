@@ -6,6 +6,7 @@ import { libraryRouter } from './library.ts';
 import { resolveRange, type Range } from './range.ts';
 import { peakHourFor, soundtrackFor, topGenreFor } from './soundtrack.ts';
 import { parseSort, rankBy, type Sort } from './sort.ts';
+import { playHoursFor, timelineFor } from './timeline.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import {
@@ -565,13 +566,20 @@ app.get('/api/stats/:type', (req, res) => {
         result = getSummary(db, uid, range);
         break;
       case 'top-songs':
-        result = getTopSongs(db, uid, range, sort);
+        result = withPlayHours(getTopSongs(db, uid, range, sort) as { id: string }[], (first) =>
+          playHoursFor(db, uid, range, 'song', first.id),
+        );
         break;
       case 'top-artists':
-        result = getTopArtists(db, uid, range, sort);
+        result = withPlayHours(
+          getTopArtists(db, uid, range, sort) as { artist_id: string }[],
+          (first) => playHoursFor(db, uid, range, 'artist', first.artist_id),
+        );
         break;
       case 'top-albums':
-        result = getTopAlbums(db, uid, range, sort);
+        result = withPlayHours(getTopAlbums(db, uid, range, sort) as { album_id: string }[], (first) =>
+          playHoursFor(db, uid, range, 'album', first.album_id),
+        );
         break;
       case 'top-genres':
         result = getTopGenresWithSong(db, uid, range, sort);
@@ -603,6 +611,9 @@ app.get('/api/stats/:type', (req, res) => {
       case 'recap':
         result = getRecap(db, uid, range, sort);
         break;
+      case 'timeline':
+        result = timelineFor(db, uid, range);
+        break;
       default:
         res.status(404).json({ error: `Unknown stat type: ${statType}` });
         return;
@@ -616,6 +627,12 @@ app.get('/api/stats/:type', (req, res) => {
 });
 
 // --- Query functions ---
+
+// The #1 entry carries the hour of each of its plays, which some card styles draw.
+// The recap shows the same lists without them, so it skips this query.
+function withPlayHours<T extends object>(rows: T[], playHours: (first: T) => number[]) {
+  return rows.map((row, i) => (i === 0 ? { ...row, play_hours: playHours(row) } : row));
+}
 
 function getSummary(db: Database, uid: string, range: Range) {
   const rc = rangeClause(range);

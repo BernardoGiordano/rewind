@@ -17,6 +17,7 @@ import { COVER_FOCUS, CoverFocusStore } from './components/pan-cover.js';
 import { DASHBOARD, DashboardState } from './components/dashboard/dashboard-state.js';
 import { STAT_NAVIGATOR, StatNavigator } from './components/dashboard/stat-navigator.js';
 import { STAT_STORE, StatStore } from './components/dashboard/stat-store.js';
+import { TIMELINE_STORE, TimelineStore } from './components/dashboard/timeline-store.js';
 import { SOUNDTRACK, Soundtrack } from './components/dashboard/soundtrack.js';
 
 await startApplication({
@@ -35,6 +36,7 @@ await startApplication({
     provide(REWIND_SORT, () => new RewindSort());
     provide(STAT_NAVIGATOR, () => new StatNavigator(inject(REWIND_RANGE)));
     provide(STAT_STORE, () => new StatStore());
+    provide(TIMELINE_STORE, () => new TimelineStore());
     provide(DASHBOARD, () => new DashboardState());
     provide(
       SOUNDTRACK,

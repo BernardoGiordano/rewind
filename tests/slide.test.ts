@@ -48,6 +48,14 @@ const songs: StatData['top-songs'] = [
 ];
 
 describe('ranking slides', () => {
+  it('hands the play hours of the first entry to the artwork', () => {
+    const [first, ...rest] = songs;
+    const data = [{ ...first!, play_hours: [18, 7] }, ...rest];
+
+    expect(slideFor('top-songs', data, format())?.playHours).toEqual([18, 7]);
+    expect(slideFor('top-songs', songs, format())?.playHours).toEqual([]);
+  });
+
   it('lead with the first entry and its play count', () => {
     const slide = slideFor('top-songs', songs, format());
     expect(slide).toMatchObject({
