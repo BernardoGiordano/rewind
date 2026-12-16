@@ -13,6 +13,7 @@ import {
   sameRange,
 } from '../web/src/models/range.js';
 import type { StatRange } from '../web/src/models/types.js';
+import { summaryTitle } from '../web/src/models/stats.js';
 import { bundleI18n } from './i18n.js';
 
 const en = bundleI18n('en');
@@ -245,5 +246,45 @@ describe('rangePresets', () => {
       (p) => p.labelKey === 'range.preset.lastMonth',
     )!.range;
     expect(lastMonth).toEqual({ kind: 'custom', from: '2025-12-01', to: '2025-12-31' });
+  });
+});
+
+describe('summaryTitle', () => {
+  const today = new Date(2026, 2, 15);
+
+  it('names the chosen quick pick, the year, and falls back to the default', () => {
+    const presets = rangePresets(today);
+    expect(summaryTitle(ALL_TIME, en, today)).toBe('Your All Time in Music');
+    expect(summaryTitle(presets[1]!.range, en, today)).toBe('Your Last Week in Music');
+    expect(summaryTitle(presets[2]!.range, en, today)).toBe('Your Last 30 Days in Music');
+    expect(summaryTitle(presets[3]!.range, en, today)).toBe('Your Last Month in Music');
+    expect(summaryTitle(YEAR, en, today)).toBe('Your 2024 in Music');
+    expect(summaryTitle({ kind: 'year', year: '2026' }, en, today)).toBe('Your Year in Music');
+    expect(summaryTitle(CUSTOM, en, today)).toBe('This Period in Music');
+  });
+
+  it('keeps yesterday rolling weeks as last week, even across a year boundary', () => {
+    const yesterday = new Date(2026, 2, 14);
+    const lastWeek = rangePresets(yesterday).find((p) => p.labelKey === 'range.preset.lastWeek')!.range;
+    expect(summaryTitle(lastWeek, en, today)).toBe('Your Last Week in Music');
+
+    const newYear = new Date(2026, 0, 3);
+    const prevYear = new Date(2026, 0, 2);
+    const boundaryWeek = rangePresets(prevYear).find(
+      (p) => p.labelKey === 'range.preset.lastWeek',
+    )!.range;
+    expect(summaryTitle(boundaryWeek, en, newYear)).toBe('Your Last Week in Music');
+  });
+
+  it('does not promote other yesterday windows to quick-pick titles', () => {
+    const yesterday = new Date(2026, 2, 14);
+    const last30 = rangePresets(yesterday).find((p) => p.labelKey === 'range.preset.last30Days')!.range;
+    expect(summaryTitle(last30, en, today)).toBe('This Period in Music');
+
+    const firstOfMonth = new Date(2026, 3, 1);
+    const prevMonth = rangePresets(new Date(2026, 2, 31)).find(
+      (p) => p.labelKey === 'range.preset.lastMonth',
+    )!.range;
+    expect(summaryTitle(prevMonth, en, firstOfMonth)).toBe('This Period in Music');
   });
 });

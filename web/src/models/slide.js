@@ -32,6 +32,7 @@ const BUILDERS = {
   summary: (data, f) =>
     data &&
     slide('summary', 'headline', f, {
+      title: f.summaryTitle ?? f.t('stats.summary'),
       number: f.durationValue(data.total_minutes),
       caption: f.t(f.listenedKey),
       note: f.t('cards.daysOfMusic', { count: data.total_days }),

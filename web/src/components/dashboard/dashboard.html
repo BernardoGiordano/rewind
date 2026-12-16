@@ -82,7 +82,7 @@
                 >
                   <app-art *if="selectedStat === def.type" place="current"></app-art>
                   <span class="nav-icon"><app-icon [name]="def.icon" aria-hidden="true"></app-icon></span>
-                  <span class="nav-label" data-keep-clear>{{ t(def.labelKey) }}</span>
+                  <span class="nav-label" data-keep-clear>{{ statLabel(def) }}</span>
                 </button>
               </li>
             </ul>
@@ -247,7 +247,7 @@
             [aria-expanded]="statSheetOpen"
             class="export-ignore cursor-pointer medium-up:hidden absolute bottom-3 left-3 z-20 flex items-center gap-1.5 max-w-[55%] pl-3 pr-2 py-1.5 rounded-full bg-overlay-pill backdrop-blur-sm text-overlay text-sm font-medium hover:bg-overlay-pill-hover transition-colors"
           >
-            <span class="truncate">{{ t(selectedDef?.labelKey ?? 'dashboard.statisticsShort') }}</span>
+            <span class="truncate">{{ selectedDef ? statLabel(selectedDef) : t('dashboard.statisticsShort') }}</span>
             <app-icon name="heroChevronDown" class="w-4 h-4 shrink-0 rotate-180" aria-hidden="true"></app-icon>
           </button>
 
