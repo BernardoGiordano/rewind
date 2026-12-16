@@ -75,6 +75,8 @@ const BUILDERS = {
         ...figures(g.plays, g.total_minutes, f),
         percent: percent(ranked(g.plays, g.total_minutes, f), longest),
         peak: i === 0,
+        coverId: g.album_id,
+        span: null,
       })),
     });
   },
@@ -101,6 +103,7 @@ const BUILDERS = {
         return {
           ...bar(padHour(hour), padHour(hour), f.num(plays), percent(plays, peak?.plays ?? 0)),
           peak: hour === peak?.hour,
+          coverId: byHour.get(hour)?.album_id ?? '',
         };
       }),
     });
@@ -118,6 +121,7 @@ const BUILDERS = {
           f.duration(m.total_minutes),
         ].join(' · '),
         peak: m === peak,
+        coverId: m.album_id,
       })),
     });
   },
@@ -133,6 +137,7 @@ const BUILDERS = {
           percent(d.plays, peak?.plays ?? 0),
         ),
         peak: d === peak,
+        coverId: d.album_id,
       })),
     });
   },
@@ -151,14 +156,15 @@ const BUILDERS = {
       note: best ? span(best) : '',
       span: best ? { from: best.streak_start, to: best.streak_end } : null,
       barsTitle: others.length > 0 ? f.t('cards.otherStreaks') : '',
-      bars: others.map((s) =>
-        bar(
+      bars: others.map((s) => ({
+        ...bar(
           s.streak_start,
           f.t('cards.days', { count: s.streak_days }),
           span(s),
           percent(s.streak_days, best?.streak_days ?? 0),
         ),
-      ),
+        span: { from: s.streak_start, to: s.streak_end },
+      })),
     });
   },
 
@@ -204,6 +210,7 @@ const BUILDERS = {
           subtitle: song.artist,
           value: f.byTime ? time : plays,
           extra: f.byTime ? plays : time,
+          count: f.byTime ? time : f.num(song.plays),
           plays: song.plays,
           artistId: song.artist_id,
           songId: song.id,
@@ -224,6 +231,8 @@ const BUILDERS = {
         ...figures(d.total_plays, d.total_minutes, f),
         percent: percent(size(d), longest),
         peak: i === 0,
+        coverId: d.album_id,
+        span: null,
       })),
     });
   },
@@ -323,6 +332,7 @@ function row(key, parts) {
     note: '',
     value: '',
     extra: '',
+    count: parts.value ?? '',
     plays: 0,
     artistId: '',
     ...parts,
@@ -337,7 +347,17 @@ function row(key, parts) {
  * @returns {SlideBar}
  */
 function bar(key, label, value, length) {
-  return { key, label, value, percent: length, note: '', extra: '', peak: false };
+  return {
+    key,
+    label,
+    value,
+    percent: length,
+    note: '',
+    extra: '',
+    peak: false,
+    coverId: '',
+    span: null,
+  };
 }
 
 /** @param {TopSong} song @param {number} i @param {SlideFormat} f */

@@ -31,7 +31,8 @@
     "label": "Estilo de las tarjetas",
     "grooves": "Surcos",
     "contours": "Contornos",
-    "cutpaper": "Papel recortado"
+    "cutpaper": "Papel recortado",
+    "slipstream": "Estela"
   },
   "locale": {
     "label": "Idioma"

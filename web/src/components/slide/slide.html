@@ -12,7 +12,7 @@
         <h2 class="slide-title" data-fit="2">{{ slide.title }}</h2>
         <div class="slide-figure">
           <div class="slide-disc">
-            <p class="slide-number" data-fit="1">{{ slide.number }}</p>
+            <p class="slide-number" data-fit="1" [class.has-comma]="slide.number.includes(',')">{{ slide.number }}</p>
             <p class="slide-caption">{{ slide.caption }}</p>
           </div>
           <p class="slide-note">{{ slide.note }}</p>
@@ -29,7 +29,7 @@
             <li *for="bar of slide.bars; key: bar.key" class="bar" [style]="length(bar.percent)">
               <span class="bar-label">{{ bar.label }}</span>
               <span class="bar-value">{{ bar.value }}</span>
-              <span class="bar-track"><span class="bar-fill"></span></span>
+              <span class="bar-track"><span class="bar-fill"><canvas class="bar-art" aria-hidden="true"></canvas></span></span>
             </li>
           </ol>
         </div>
@@ -114,7 +114,12 @@
             <span class="bar-note">{{ bar.note }}</span>
             <span class="bar-value">{{ bar.value }}</span>
             <span class="bar-extra">{{ bar.extra }}</span>
-            <span class="bar-track"><span class="bar-fill"><canvas class="bar-art" aria-hidden="true"></canvas></span></span>
+            <span class="bar-track">
+              <span class="bar-fill">
+                <span *if="drawsCovers && bar.coverId" class="bar-cover"><app-cover [.cover-id]="bar.coverId" [.size]="200"></app-cover></span>
+                <canvas class="bar-art" aria-hidden="true"></canvas>
+              </span>
+            </span>
           </li>
         </ol>
         <div *if="axis.length > 0" class="slide-axis" aria-hidden="true">

@@ -17,14 +17,16 @@ import { TIME_UNIT } from '../../services/time-unit.js';
 import { REWIND_RANGE } from '../../shell/rewind-range.js';
 import { REWIND_SORT } from '../../shell/rewind-sort.js';
 import { duration, durationValue } from '../../template-globals.js';
+import { overlaps } from '../../utils/overlaps.js';
 import { watch } from '../../utils/watch.js';
 import { AppCover } from '../cover.js';
 import { STAT_NAVIGATOR } from '../dashboard/stat-navigator.js';
 import { STAT_STORE } from '../dashboard/stat-store.js';
 import { TIMELINE_STORE } from '../dashboard/timeline-store.js';
 import { AppEqualizer } from '../equalizer.js';
-import { AppPanCover } from '../pan-cover.js';
+import { AppPanCover, COVER_FOCUS } from '../pan-cover.js';
 import { requestArtist } from './artist-click.js';
+import { CoverImages } from './cover-images.js';
 import { fitText } from './fit-text.js';
 import { paintContours } from './contours/painter.js';
 import { layerLegend } from './cutpaper/layers.js';
@@ -32,6 +34,7 @@ import { paintCutPaper } from './cutpaper/painter.js';
 import { paintGrooves } from './grooves/painter.js';
 import { legendOf, TIMELINE_STATS } from './grooves/rings.js';
 import { AppSlideRow } from './slide-row.js';
+import { paintSlipstream, SLIVER_STATS } from './slipstream/painter.js';
 
 /** @import { Slide, SlideFormat, SlideRow, StatType, TimelineDay } from '../../models/types.js' */
 /** @import { CardStyle } from '../../services/card-style.js' */
@@ -62,7 +65,8 @@ const DESIGN_SIZE = /** @type {const} */ ({
  *
  * @typedef {object} Look
  * @property {(scene: Scene) => void} paint
- * @property {ReadonlySet<StatType>} [timelineStats] Slides that draw plays per day and hour.
+ * @property {ReadonlySet<StatType>} [timelineStats] Slides that draw from the days of the range.
+ * @property {boolean} [drawsCovers] Whether the painter draws covers, so it paints as they arrive.
  * @property {(slide: Slide, timeline: readonly TimelineDay[] | null) => { key: string, count: number } | null} [legend]
  *   The line that explains the artwork.
  */
@@ -72,7 +76,11 @@ const LOOKS = {
   grooves: { paint: paintGrooves, timelineStats: TIMELINE_STATS, legend: legendOf },
   contours: { paint: paintContours },
   cutpaper: { paint: paintCutPaper, legend: layerLegend },
+  slipstream: { paint: paintSlipstream, timelineStats: SLIVER_STATS, drawsCovers: true },
 };
+
+/** How long an export waits for the next cover before it goes without, in milliseconds. */
+const PATIENCE = 5000;
 
 /** Labels under charts that run over the hours of a day or the days of a month. @type {Partial<Record<StatType, string[]>>} */
 const AXES = {
@@ -96,6 +104,7 @@ export class AppSlide extends SignalElement {
   #range = inject(REWIND_RANGE);
   #timeline = inject(TIMELINE_STORE);
   #navidrome = inject(NAVIDROME);
+  #coverFocus = inject(COVER_FOCUS);
 
   #aspect = signal(/** @type {CardMode} */ ('portrait'));
 
@@ -130,6 +139,8 @@ export class AppSlide extends SignalElement {
     return legend ? t(legend.key, { count: legend.count }) : '';
   });
 
+  drawsCovers = computed(() => LOOKS[this.#style.value].drawsCovers === true);
+
   /** The hero's cover, with the next albums behind it for styles that show several. */
   covers = computed(
     /** @returns {SlideRow[]} */ () => {
@@ -141,6 +152,8 @@ export class AppSlide extends SignalElement {
   );
 
   #frameRequest = 0;
+
+  #covers = new CoverImages(this.#navidrome, () => this.#requestLayout());
 
   /** @returns {CardMode} */
   get aspect() {
@@ -162,6 +175,15 @@ export class AppSlide extends SignalElement {
       this.dataset['stat'] = slide?.type ?? '';
       this.dataset['layout'] = slide?.layout ?? '';
       void this.#timeline.days.value;
+      void this.#navidrome.configKnown.value;
+      this.#requestLayout();
+    });
+
+    // The trail beside a photo follows its crop.
+    watch(this, () => {
+      const id = this.slide.value?.hero?.coverId;
+      if (!id || !this.drawsCovers.value) return;
+      void this.#coverFocus.get(id);
       this.#requestLayout();
     });
 
@@ -180,12 +202,21 @@ export class AppSlide extends SignalElement {
     document.fonts.addEventListener('loadingdone', () => this.#requestLayout(), {
       signal: this.lifetime,
     });
+    // A cover in the page loads without changing it. Its event only shows on the way down.
+    this.addEventListener(
+      'load',
+      () => {
+        if (this.drawsCovers.value) this.#requestLayout();
+      },
+      { capture: true, signal: this.lifetime },
+    );
 
     this.lifetime.addEventListener(
       'abort',
       () => {
         contents.disconnect();
         size.disconnect();
+        this.#covers.clear();
         cancelAnimationFrame(this.#frameRequest);
         this.#frameRequest = 0;
       },
@@ -212,6 +243,36 @@ export class AppSlide extends SignalElement {
     return `--length: ${percent / 100}`;
   }
 
+  /**
+   * Resolves once the artwork shows every cover it needs, or when they stop arriving. An
+   * export of the card waits for it.
+   */
+  async artworkFinished() {
+    const { drawsCovers, timelineStats } = LOOKS[this.#style.value];
+    if (!drawsCovers) return;
+
+    const type = this.slide.value?.type;
+    const missing = () => {
+      const days = type && timelineStats?.has(type) && !this.#timeline.days.value ? 1 : 0;
+      const images = [...this.querySelectorAll('img')].filter(
+        (image) => !image.complete && overlaps(image, image.closest('.slide-scroll') ?? this),
+      );
+      return days + this.#covers.loading + images.length;
+    };
+
+    this.#layout();
+    let left = missing();
+    let since = performance.now();
+    while (left > 0 && performance.now() - since < PATIENCE) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      if (missing() === left) continue;
+      // What arrived may need more, as the days of the range need their covers.
+      this.#layout();
+      left = missing();
+      since = performance.now();
+    }
+  }
+
   /** Fits and paints once before the next frame, however many changes arrive first. */
   #requestLayout() {
     if (this.#frameRequest) return;
@@ -226,6 +287,10 @@ export class AppSlide extends SignalElement {
     const card = this.querySelector('.slide');
     if (!slide || !(card instanceof HTMLElement) || card.clientWidth === 0) return;
 
+    // Titles that share their line with the range keep clear of it.
+    const range = card.querySelector('.slide-range');
+    card.style.setProperty('--range-width', `${range?.clientWidth ?? 0}px`);
+
     for (const node of card.querySelectorAll('[data-fit]')) {
       if (node instanceof HTMLElement) fitText(node);
     }
@@ -234,7 +299,10 @@ export class AppSlide extends SignalElement {
     const design = DESIGN_SIZE[aspect];
     const unit = Math.min(card.clientWidth / design.width, card.clientHeight / design.height);
     const timeline = this.#timeline.days.value;
-    LOOKS[this.#style.value].paint({ card, slide, aspect, unit, timeline });
+    const covers = this.#covers;
+    covers.during(() => {
+      LOOKS[this.#style.value].paint({ card, slide, aspect, unit, timeline, covers });
+    });
   }
 }
 

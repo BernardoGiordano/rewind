@@ -16,6 +16,9 @@ export class NavidromeService {
   coverArtAvailable = signal(false);
   musicAvailable = signal(false);
 
+  /** Whether the two above are answers yet, and not their starting values. */
+  configKnown = signal(false);
+
   /**
    * Bumps when listening history changes, such as after a manual scrobble, and when
    * the signed-in user changes. Screens holding history reload when it moves.
@@ -36,6 +39,9 @@ export class NavidromeService {
       })
       .catch(() => {
         this.#configLoaded = false;
+      })
+      .finally(() => {
+        this.configKnown.value = true;
       });
   }
 

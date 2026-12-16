@@ -81,6 +81,8 @@ export interface TopGenre {
   genre: string;
   plays: number;
   total_minutes: number;
+  /** The genre's top album. */
+  album_id: string;
   /** The song the genres slide plays, on the #1 genre only. */
   song?: SoundtrackSong;
 }
@@ -98,6 +100,8 @@ export interface ListeningClock {
   hour: number;
   plays: number;
   total_minutes: number;
+  /** The hour's top album. */
+  album_id: string;
   /** The song the clock slide plays, on the busiest hour only. */
   song?: SoundtrackSong;
 }
@@ -108,12 +112,16 @@ export interface MonthlyTrend {
   unique_songs: number;
   unique_artists: number;
   total_minutes: number;
+  /** The month's top album. */
+  album_id: string;
 }
 
 export interface DayOfWeek {
   day: string;
   plays: number;
   total_minutes: number;
+  /** The weekday's top album. */
+  album_id: string;
 }
 
 export interface ListeningStreak {
@@ -158,6 +166,8 @@ export interface FavoriteDecade {
   total_plays: number;
   unique_artists: number;
   total_minutes: number;
+  /** The decade's top album. */
+  album_id: string;
 }
 
 export interface RecapData {
@@ -168,10 +178,16 @@ export interface RecapData {
   top_genre: string;
 }
 
-/** A day with plays, and the plays in each of its 24 hours. `day` is YYYY-MM-DD. */
+/** What was played on one day. Days without plays are left out. */
 export interface TimelineDay {
+  /** YYYY-MM-DD. */
   day: string;
+  /** Plays in each of its 24 hours. */
   hours: number[];
+  /** The album played most. */
+  album_id: string;
+  /** The album of each play between midnight and 5 AM, oldest first. */
+  night_albums: string[];
 }
 
 export type StatType =
@@ -249,6 +265,8 @@ export interface SlideRow {
   value: string;
   /** The other figure. */
   extra: string;
+  /** The figure the list is ordered by without its unit, for styles that print it large. */
+  count: string;
   /** Plays behind the row, for lists whose artwork counts them. 0 in the others. */
   plays: number;
   artistId: string;
@@ -267,6 +285,16 @@ export interface SlideBar {
   percent: number;
   /** The one bar the slide highlights. */
   peak: boolean;
+  /** For artwork: the top album behind the bar. */
+  coverId: string;
+  /** For artwork: the first and last day behind the bar. */
+  span: DaySpan | null;
+}
+
+/** Two days and everything between them, as YYYY-MM-DD. */
+export interface DaySpan {
+  from: string;
+  to: string;
 }
 
 export interface SlideFact {
@@ -291,8 +319,8 @@ export interface Slide {
   lists: { key: string; title: string; rows: SlideRow[] }[];
   /** For artwork: the hour of day of each play of the hero, oldest first. */
   playHours: number[];
-  /** For artwork: the first and last day the slide is about, as YYYY-MM-DD. */
-  span: { from: string; to: string } | null;
+  /** For artwork: the first and last day the slide is about. */
+  span: DaySpan | null;
 }
 
 /** How a slide writes its figures. The browser passes the active language and units. */

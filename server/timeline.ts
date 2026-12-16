@@ -1,9 +1,19 @@
 import type { Database } from 'better-sqlite3';
 import { creditsArtist } from './artists.ts';
 import type { Range } from './range.ts';
+import { topAlbumsBy } from './top-album.ts';
 
-/** A day with plays, as YYYY-MM-DD, and the plays in each of its 24 hours. */
-export type TimelineDay = { day: string; hours: number[] };
+/** What was played on one day. Card styles draw from it. */
+export type TimelineDay = {
+  /** YYYY-MM-DD. */
+  day: string;
+  /** Plays in each of its 24 hours. */
+  hours: number[];
+  /** The album played most. */
+  album_id: string;
+  /** The album of each play between midnight and 5 AM, oldest first. */
+  night_albums: string[];
+};
 
 /** What a ranked list ranks. */
 export type RankedItem = 'song' | 'artist' | 'album';
@@ -30,16 +40,46 @@ export function timelineFor(db: Database, uid: string, range: Range): TimelineDa
     )
     .all(uid, ...params) as { day: string; hour: number; plays: number }[];
 
+  const albums = topAlbumsBy(db, uid, range, 'day');
+  const nights = nightAlbums(db, uid, range);
+
   const days: TimelineDay[] = [];
   for (const { day, hour, plays } of rows) {
     let entry = days.at(-1);
     if (entry?.day !== day) {
-      entry = { day, hours: new Array<number>(24).fill(0) };
+      entry = {
+        day,
+        hours: new Array<number>(24).fill(0),
+        album_id: albums.get(day) ?? '',
+        night_albums: nights.get(day) ?? [],
+      };
       days.push(entry);
     }
     entry.hours[hour] = plays;
   }
   return days;
+}
+
+/** The albums played between midnight and 5 AM, one per play, by day. */
+function nightAlbums(db: Database, uid: string, range: Range): Map<string, string[]> {
+  const { sql, params } = within(range);
+  const rows = db
+    .prepare(
+      `SELECT ${DAY} AS day, mf.album_id
+      FROM scrobbles s
+      JOIN media_file mf ON s.media_file_id = mf.id
+      WHERE s.user_id = ?${sql} AND ${HOUR} < 5
+      ORDER BY s.submission_time`,
+    )
+    .all(uid, ...params) as { day: string; album_id: string }[];
+
+  const nights = new Map<string, string[]>();
+  for (const { day, album_id } of rows) {
+    const night = nights.get(day);
+    if (night) night.push(album_id);
+    else nights.set(day, [album_id]);
+  }
+  return nights;
 }
 
 /** The hour of day of each play of one song, artist or album, oldest play first. */

@@ -1,5 +1,6 @@
 /** @import { Slide, TimelineDay } from '../../models/types.js' */
 /** @import { CardMode } from '../dashboard/dashboard-state.js' */
+/** @import { CoverImages } from './cover-images.js' */
 
 /**
  * What a painter draws for: the laid-out card, what it shows, and the size of one
@@ -12,6 +13,7 @@
  * @property {CardMode} aspect
  * @property {number} unit
  * @property {readonly TimelineDay[] | null} timeline
+ * @property {CoverImages} covers For styles that draw covers on a canvas.
  */
 
 /** A box on the card in design units. @typedef {{ x: number, y: number, width: number, height: number }} Box */

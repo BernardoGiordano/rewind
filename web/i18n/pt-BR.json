@@ -31,7 +31,8 @@
     "label": "Estilo dos cartões",
     "grooves": "Sulcos",
     "contours": "Contornos",
-    "cutpaper": "Papel recortado"
+    "cutpaper": "Papel recortado",
+    "slipstream": "Rastro"
   },
   "locale": {
     "label": "Idioma"

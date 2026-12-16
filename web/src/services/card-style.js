@@ -2,7 +2,7 @@ import { computed, signal, token } from '@srljs/core';
 
 /** @import { InjectionToken } from '@core/foundation/types.js' */
 
-/** @typedef {'grooves' | 'contours' | 'cutpaper'} CardStyle */
+/** @typedef {'grooves' | 'contours' | 'cutpaper' | 'slipstream'} CardStyle */
 
 const STYLE_KEY = 'rewind.cardStyle';
 
@@ -11,6 +11,7 @@ export const CARD_STYLES = [
   { id: 'grooves', labelKey: 'cardStyle.grooves' },
   { id: 'contours', labelKey: 'cardStyle.contours' },
   { id: 'cutpaper', labelKey: 'cardStyle.cutpaper' },
+  { id: 'slipstream', labelKey: 'cardStyle.slipstream' },
 ];
 
 /** @type {CardStyle} */

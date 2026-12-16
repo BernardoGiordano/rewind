@@ -31,7 +31,8 @@
     "label": "Stile delle schede",
     "grooves": "Solchi",
     "contours": "Contorni",
-    "cutpaper": "Carta ritagliata"
+    "cutpaper": "Carta ritagliata",
+    "slipstream": "Scia"
   },
   "locale": {
     "label": "Lingua"

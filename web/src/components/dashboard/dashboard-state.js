@@ -2,9 +2,11 @@ import { inject, signal, token } from '@srljs/core';
 
 import { rangeSlug } from '../../models/range.js';
 import { REWIND_RANGE } from '../../shell/rewind-range.js';
+import { overlaps } from '../../utils/overlaps.js';
 import { STAT_NAVIGATOR } from './stat-navigator.js';
 
 /** @import { InjectionToken } from '@core/foundation/types.js' */
+/** @import { AppSlide } from '../slide/slide.js' */
 
 /** @typedef {'portrait' | 'square' | 'landscape'} CardMode */
 
@@ -37,16 +39,28 @@ export const DASHBOARD = token('Dashboard');
 export class DashboardState {
   cardMode = signal(readCardMode());
 
+  #exporting = false;
+
   /** @param {CardMode} mode */
   selectCardMode(mode) {
     this.cardMode.value = mode;
     localStorage.setItem(CARD_MODE_KEY, mode);
   }
 
-  /** Render the card on screen to a PNG and download it. */
+  /** Render the card on screen to a PNG and download it. One at a time, since covers may still load. */
   async exportCard() {
-    const card = document.querySelector('app-slide');
-    if (!(card instanceof HTMLElement)) return;
+    if (this.#exporting) return;
+    this.#exporting = true;
+    try {
+      await this.#export();
+    } finally {
+      this.#exporting = false;
+    }
+  }
+
+  async #export() {
+    const card = /** @type {AppSlide | null} */ (document.querySelector('app-slide'));
+    if (!card || !(await this.#hold(card))) return;
 
     const { default: html2canvas } = await import('../../../vendor/html2canvas-pro.esm.js');
 
@@ -105,6 +119,24 @@ export class DashboardState {
     link.href = canvas.toDataURL('image/png');
     link.click();
   }
+
+  /**
+   * Keeps the slide on screen until its covers have loaded.
+   *
+   * @param {AppSlide} card
+   * @returns {Promise<boolean>} False when the user left the slide meanwhile.
+   */
+  async #hold(card) {
+    if (!card.drawsCovers.value) return true;
+    const nav = inject(STAT_NAVIGATOR);
+    const stat = nav.current.value;
+    const playing = nav.autoplay.value && !nav.paused.value;
+    if (playing) nav.togglePause();
+    await card.artworkFinished();
+    if (nav.current.value !== stat) return false;
+    if (playing && nav.paused.value) nav.togglePause();
+    return true;
+  }
 }
 
 /**
@@ -138,18 +170,6 @@ function withoutIgnored(card, measure) {
       node.style.display = display[i] ?? '';
     });
   }
-}
-
-/**
- * Whether any part of a node shows inside a frame that clips it.
- *
- * @param {Element} node
- * @param {Element} frame
- */
-function overlaps(node, frame) {
-  const box = node.getBoundingClientRect();
-  const clip = frame.getBoundingClientRect();
-  return box.bottom > clip.top && box.top < clip.bottom && box.right > clip.left && box.left < clip.right;
 }
 
 /**

@@ -31,7 +31,8 @@
     "label": "卡片样式",
     "grooves": "唱片纹",
     "contours": "等高线",
-    "cutpaper": "剪纸"
+    "cutpaper": "剪纸",
+    "slipstream": "流光"
   },
   "locale": {
     "label": "语言"

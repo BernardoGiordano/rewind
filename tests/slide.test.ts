@@ -89,8 +89,8 @@ describe('ranking slides', () => {
 describe('bar slides', () => {
   it('measure genres by the figure they are ranked by', () => {
     const genres = [
-      { genre: 'Pop', plays: 10, total_minutes: 40 },
-      { genre: 'Metal', plays: 5, total_minutes: 80 },
+      { genre: 'Pop', plays: 10, total_minutes: 40, album_id: 'x' },
+      { genre: 'Metal', plays: 5, total_minutes: 80, album_id: 'y' },
     ];
     expect(slideFor('top-genres', genres, format())?.bars.map((b) => b.percent)).toEqual([100, 50]);
     expect(
@@ -102,20 +102,22 @@ describe('bar slides', () => {
     const slide = slideFor(
       'listening-clock',
       [
-        { hour: 7, plays: 4, total_minutes: 1 },
+        { hour: 7, plays: 4, total_minutes: 1, album_id: 'x' },
         {
           hour: 18,
           plays: 8,
           total_minutes: 1,
+          album_id: 'y',
           song: { id: 's', title: 'T', artist: 'A', album_id: 'x', duration: 1 },
         },
-        { hour: 20, plays: 8, total_minutes: 1 },
+        { hour: 20, plays: 8, total_minutes: 1, album_id: 'x' },
       ],
       format(),
     );
     expect(slide?.bars).toHaveLength(24);
     expect(slide?.bars.filter((b) => b.peak).map((b) => b.label)).toEqual(['18']);
-    expect(slide?.bars[7]?.percent).toBe(50);
+    expect(slide?.bars[7]).toMatchObject({ percent: 50, coverId: 'x' });
+    expect(slide?.bars[8]).toMatchObject({ percent: 0, coverId: '' });
     expect(slide).toMatchObject({ number: '18:00', note: '8 plays', hero: { title: 'T' } });
   });
 
@@ -126,6 +128,7 @@ describe('bar slides', () => {
       unique_songs: 1,
       unique_artists: 2,
       total_minutes: 60,
+      album_id: 'x',
     });
     const labels = (months: string[]) =>
       slideFor('monthly-trends', months.map(month), format())?.bars.map((b) => b.label);
@@ -183,7 +186,14 @@ describe('headline slides', () => {
       note: 'Feb 9 – Feb 12',
       barsTitle: 'Other streaks',
     });
-    expect(slide?.bars).toMatchObject([{ label: '1 day', value: 'May 1 – May 1', percent: 25 }]);
+    expect(slide?.bars).toMatchObject([
+      {
+        label: '1 day',
+        value: 'May 1 – May 1',
+        percent: 25,
+        span: { from: '2026-05-01', to: '2026-05-01' },
+      },
+    ]);
   });
 });
 
@@ -210,6 +220,26 @@ describe('list slides', () => {
       note: 'Aug 26',
       subtitle: 'A',
     });
+  });
+
+  it('print the ranked figure of a month without its unit', () => {
+    const songs = [
+      {
+        id: 's',
+        month: '2026-01',
+        title: 'T',
+        artist: 'A',
+        plays: 14,
+        total_minutes: 96,
+        album_id: 'x',
+        artist_id: 'a',
+      },
+    ];
+    expect(slideFor('song-of-month', songs, format())?.rows[0]).toMatchObject({
+      count: '14',
+      value: '14 plays',
+    });
+    expect(slideFor('song-of-month', songs, format({ byTime: true }))?.rows[0]?.count).toBe('1.6h');
   });
 
   it('date entries with the year when they span several', () => {

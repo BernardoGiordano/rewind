@@ -3,6 +3,7 @@
 @import './components/slide/grooves/grooves.css';
 @import './components/slide/contours/contours.css';
 @import './components/slide/cutpaper/cutpaper.css';
+@import './components/slide/slipstream/slipstream.css';
 
 @source '../src/**/*.js';
 @source '../src/**/*.html';

@@ -31,7 +31,8 @@
     "label": "Card style",
     "grooves": "Grooves",
     "contours": "Contours",
-    "cutpaper": "Cut Paper"
+    "cutpaper": "Cut Paper",
+    "slipstream": "Slipstream"
   },
   "locale": {
     "label": "Language"

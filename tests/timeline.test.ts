@@ -21,31 +21,50 @@ const hours = (plays: Record<number, number>) =>
 
 let db: Database.Database;
 
+const play = (song: string, time: number, user = 'listener') =>
+  db.prepare('INSERT INTO scrobbles VALUES (?, ?, ?)').run(user, song, time);
+
 beforeEach(() => {
   db = new Database(':memory:');
-  db.exec(`CREATE TABLE media_file (id TEXT, album_id TEXT);
+  db.exec(`CREATE TABLE media_file (id TEXT, album_id TEXT, duration REAL);
     CREATE TABLE media_file_artists (media_file_id TEXT, artist_id TEXT, role TEXT);
     CREATE TABLE scrobbles (user_id TEXT, media_file_id TEXT, submission_time INTEGER);
-    INSERT INTO media_file VALUES ('one', 'x'), ('two', 'x'), ('three', 'y');
+    INSERT INTO media_file VALUES ('one', 'x', 200), ('two', 'x', 200), ('three', 'y', 300);
     INSERT INTO media_file_artists VALUES ('one', 'a', 'artist'), ('two', 'b', 'artist'),
       ('two', 'a', 'artist'), ('three', 'b', 'artist'), ('three', 'a', 'albumartist');`);
 
-  const play = db.prepare('INSERT INTO scrobbles VALUES (?, ?, ?)');
-  play.run('listener', 'two', at(8, 9));
-  play.run('listener', 'one', at(6, 10));
-  play.run('listener', 'one', at(6, 10, 20));
-  play.run('listener', 'three', at(6, 23, 30));
-  play.run('listener', 'one', Date.UTC(2026, 5, 1, 12) / 1000);
-  play.run('someone', 'one', at(6, 12));
+  play('two', at(8, 9));
+  play('one', at(6, 10));
+  play('one', at(6, 10, 20));
+  play('three', at(6, 23, 30));
+  play('one', Date.UTC(2026, 5, 1, 12) / 1000);
+  play('one', at(6, 12), 'someone');
 });
 
 describe('timelineFor', () => {
   it('counts plays per local day and hour, oldest day first', () => {
     expect(timelineFor(db, 'listener', YEAR_2025)).toEqual([
-      { day: '2025-01-06', hours: hours({ 11: 2 }) },
-      { day: '2025-01-07', hours: hours({ 0: 1 }) },
-      { day: '2025-01-08', hours: hours({ 10: 1 }) },
+      { day: '2025-01-06', hours: hours({ 11: 2 }), album_id: 'x', night_albums: [] },
+      { day: '2025-01-07', hours: hours({ 0: 1 }), album_id: 'y', night_albums: ['y'] },
+      { day: '2025-01-08', hours: hours({ 10: 1 }), album_id: 'x', night_albums: [] },
     ]);
+  });
+
+  it('names the album played most on each day', () => {
+    play('three', at(6, 12));
+    expect(timelineFor(db, 'listener', YEAR_2025)[0]?.album_id).toBe('x');
+
+    play('three', at(6, 13));
+    expect(timelineFor(db, 'listener', YEAR_2025)[0]?.album_id).toBe('y');
+  });
+
+  it('lists the albums from midnight to 5 AM in the order they were played', () => {
+    play('one', at(7, 3, 59));
+    play('three', at(7, 1));
+    play('one', at(7, 4));
+
+    const nights = timelineFor(db, 'listener', YEAR_2025).map((d) => d.night_albums);
+    expect(nights).toEqual([[], ['y', 'y', 'x'], []]);
   });
 
   it('covers everything without a range', () => {

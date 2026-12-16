@@ -31,7 +31,8 @@
     "label": "Style des cartes",
     "grooves": "Sillons",
     "contours": "Contours",
-    "cutpaper": "Papier découpé"
+    "cutpaper": "Papier découpé",
+    "slipstream": "Sillage"
   },
   "locale": {
     "label": "Langue"
