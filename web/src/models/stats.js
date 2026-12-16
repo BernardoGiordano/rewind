@@ -29,7 +29,10 @@ export const STAT_DEFINITIONS = [
  * @returns {string}
  */
 export function summaryTitle(range, i18n, today = new Date()) {
-  if (range.kind === 'year') return i18n.t('stats.summaryByRange.year', { year: range.year });
+  if (range.kind === 'year') {
+    if (range.year === String(today.getFullYear())) return i18n.t('stats.summary');
+    return i18n.t('stats.summaryByRange.year', { year: range.year });
+  }
   if (range.kind === 'all-time') return i18n.t('stats.summaryByRange.allTime');
 
   /** @param {ReturnType<typeof rangePresets>} presets */
