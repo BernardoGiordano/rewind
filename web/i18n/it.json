@@ -158,6 +158,7 @@
     "pauseAutoplay": "Metti in pausa lo scorrimento automatico",
     "resumeAutoplay": "Riprendi lo scorrimento automatico",
     "exportImage": "Esporta immagine",
+    "exportVideo": "Esporta video",
     "music": {
       "play": "Riproduci musica",
       "mute": "Disattiva musica",
@@ -171,6 +172,15 @@
       "square": "quadrato",
       "landscape": "orizzontale"
     }
+  },
+  "video": {
+    "title": "Creazione del video",
+    "capturing": "Acquisizione della scheda {card} di {total}",
+    "mixing": "Missaggio della colonna sonora",
+    "encoding": "Codifica del video",
+    "hint": "Le schede scorrono una volta mentre vengono acquisite. Tieni aperta questa scheda del browser.",
+    "failed": "Non è stato possibile creare il video.",
+    "unsupported": "Questo browser non può codificare video."
   },
   "cards": {
     "$comment": "Testi delle schede condivisibili. Quasi tutte le etichette stanno sotto un numero grande.",

@@ -251,7 +251,7 @@
             <app-icon name="heroChevronDown" class="w-4 h-4 shrink-0 rotate-180" aria-hidden="true"></app-icon>
           </button>
 
-          <!-- Bottom-right overlay: pause/resume (autoplay only), music, export (always) -->
+          <!-- Bottom-right overlay: pause/resume (autoplay only), music, export (always), video -->
           <div class="export-ignore absolute bottom-3 right-3 z-20 flex items-center gap-2">
             <button
               *if="autoplay"
@@ -297,10 +297,46 @@
                 ></path>
               </svg>
             </button>
+            <!-- The compact menu offers it there, where this row has no room -->
+            <button
+              *if="videoSupported"
+              type="button"
+              (click)="exportVideo()"
+              class="cursor-pointer hidden medium-up:flex w-8 h-8 rounded-full bg-overlay-fill items-center justify-center text-overlay hover:bg-overlay-fill-hover transition-colors"
+              [aria-label]="t('dashboard.exportVideo')"
+              [title]="t('dashboard.exportVideo')"
+            >
+              <app-icon name="heroVideoCamera" class="w-4 h-4" aria-hidden="true"></app-icon>
+            </button>
           </div>
         </div>
         <!-- /inner wrapper -->
       </div>
     </div>
   </main>
+
+  <!-- Video recording. The cards play through under it while they are captured. -->
+  <div *if="videoActive" class="fixed inset-0 z-60 flex items-center justify-center p-6 bg-black/50">
+    <div
+      role="dialog"
+      aria-modal="true"
+      [aria-label]="t('video.title')"
+      class="w-full max-w-sm rounded-xl p-5 bg-surface-raised shadow-xl ring-1 ring-edge-raised"
+    >
+      <h2 class="ui-caption">{{ t('video.title') }}</h2>
+      <p class="mt-1 text-base font-semibold text-ink" role="status">{{ videoStatus }}</p>
+      <div *if="!videoFailed" class="mt-4 h-1.5 rounded-full bg-fill-raised overflow-hidden">
+        <div class="h-full rounded-full bg-accent transition-[width] duration-300" [style.width]="videoProgress"></div>
+      </div>
+      <p *if="!videoFailed" class="mt-3 text-sm text-ink-muted">{{ t('video.hint') }}</p>
+      <div class="mt-5 flex justify-end">
+        <button *if="videoFailed" type="button" (click)="dismissVideo()" class="ui-button">
+          {{ t('common.close') }}
+        </button>
+        <button *else type="button" (click)="cancelVideo()" class="ui-button">
+          {{ t('common.cancel') }}
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

@@ -158,6 +158,7 @@
     "pauseAutoplay": "Pausar el avance automático",
     "resumeAutoplay": "Reanudar el avance automático",
     "exportImage": "Exportar imagen",
+    "exportVideo": "Exportar vídeo",
     "music": {
       "play": "Reproducir música",
       "mute": "Silenciar música",
@@ -171,6 +172,15 @@
       "square": "cuadrado",
       "landscape": "horizontal"
     }
+  },
+  "video": {
+    "title": "Creando tu vídeo",
+    "capturing": "Capturando la tarjeta {card} de {total}",
+    "mixing": "Mezclando la banda sonora",
+    "encoding": "Codificando el vídeo",
+    "hint": "Tus tarjetas se reproducen una vez mientras se capturan. Mantén esta pestaña abierta.",
+    "failed": "No se pudo crear el vídeo.",
+    "unsupported": "Este navegador no puede codificar vídeo."
   },
   "cards": {
     "$comment": "Textos de las tarjetas para compartir. Casi todas las etiquetas van debajo de un número grande.",

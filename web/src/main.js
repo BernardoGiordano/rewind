@@ -19,6 +19,7 @@ import { DASHBOARD, DashboardState } from './components/dashboard/dashboard-stat
 import { STAT_NAVIGATOR, StatNavigator } from './components/dashboard/stat-navigator.js';
 import { STAT_STORE, StatStore } from './components/dashboard/stat-store.js';
 import { TIMELINE_STORE, TimelineStore } from './components/dashboard/timeline-store.js';
+import { REWIND_VIDEO, RewindVideo } from './components/dashboard/rewind-video.js';
 import { SOUNDTRACK, Soundtrack } from './components/dashboard/soundtrack.js';
 
 await startApplication({
@@ -54,6 +55,7 @@ await startApplication({
         ),
     );
     provide(COVER_FOCUS, () => new CoverFocusStore());
+    provide(REWIND_VIDEO, () => new RewindVideo());
 
     // Before the root renders, so the first paint is already in the right colours.
     inject(THEME).initialize();

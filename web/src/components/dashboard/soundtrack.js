@@ -1,6 +1,6 @@
 import { computed, currentPath, effect, signal, token, untracked } from '@srljs/core';
 
-import { songFor } from './soundtrack-song.js';
+import { songFor, startOffset } from './soundtrack-song.js';
 
 /** @import { InjectionToken } from '@core/foundation/types.js' */
 /** @import { SoundtrackSong, SoundtrackSongs, StatRange, StatSort, StatType } from '../../models/types.js' */
@@ -19,14 +19,11 @@ const HOST_PATH = '/';
 /** How long a slide stays before its song starts, so skipping through slides stays quiet. */
 const SWITCH_DELAY_MS = 300;
 
-const CROSSFADE_MS = 1200;
+/** How long one song fades into the next. The video export crossfades for as long. */
+export const CROSSFADE_MS = 1200;
 const FADE_IN_MS = 1500;
 const FADE_OUT_MS = 400;
 const FADE_STEP_MS = 50;
-
-/** Songs at least this long start past their intro, a quarter of the way in, at most a minute. */
-const SKIP_INTRO_MIN_SECONDS = 90;
-const SKIP_INTRO_MAX_SECONDS = 60;
 
 /** Events that count as an interaction for the browser's autoplay rules. */
 const ACTIVATION_EVENTS = ['keydown', 'mousedown', 'pointerup', 'touchend'];
@@ -129,9 +126,14 @@ export class Soundtrack {
       untracked(() => this.#follow(songs, stat));
     });
 
+    // A tour of the stats for a video moves through them too fast to follow.
     const cued = computed(() => this.#song.value !== null);
     effect(() => {
-      const wanted = this.#enabled.value && currentPath.value === HOST_PATH && cued.value;
+      const wanted =
+        this.#enabled.value &&
+        currentPath.value === HOST_PATH &&
+        cued.value &&
+        !navigator.touring.value;
       untracked(() => {
         this.#wanted = wanted;
         if (wanted) this.#resume();
@@ -407,15 +409,4 @@ function readVolume() {
   const stored = localStorage.getItem(VOLUME_KEY);
   const volume = stored === null ? NaN : Number(stored);
   return volume >= 0 && volume <= 1 ? volume : DEFAULT_VOLUME;
-}
-
-/**
- * Where a song starts, in whole seconds.
- *
- * @param {number} duration In seconds.
- * @returns {number}
- */
-function startOffset(duration) {
-  if (!(duration >= SKIP_INTRO_MIN_SECONDS)) return 0;
-  return Math.floor(Math.min(duration / 4, SKIP_INTRO_MAX_SECONDS));
 }

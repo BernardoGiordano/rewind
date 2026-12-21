@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SoundtrackSong, SoundtrackSongs } from '../web/src/models/types.js';
-import { songFor } from '../web/src/components/dashboard/soundtrack-song.js';
+import {
+  songFor,
+  songsInTurn,
+  startOffset,
+} from '../web/src/components/dashboard/soundtrack-song.js';
 
 const song = (id: string): SoundtrackSong => ({
   id,
@@ -74,5 +78,35 @@ describe('songFor on the other slides', () => {
   it("falls back to the range's top song when the soundtrack lacks the current one", () => {
     expect(songFor(SONGS, 'late-night', stranger, true)).toBe(top);
     expect(songFor({}, 'late-night', stranger, true)).toBeNull();
+  });
+});
+
+describe('startOffset', () => {
+  it('starts a short song from the top', () => {
+    expect(startOffset(89)).toBe(0);
+    expect(startOffset(Number.NaN)).toBe(0);
+  });
+
+  it('skips a quarter of a longer song, in whole seconds', () => {
+    expect(startOffset(90)).toBe(22);
+    expect(startOffset(200)).toBe(50);
+  });
+
+  it('skips at most a minute', () => {
+    expect(startOffset(600)).toBe(60);
+  });
+});
+
+describe('songsInTurn', () => {
+  it('gives each stat the song autoplay plays over it', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+
+    const songs = songsInTurn(SONGS, ['summary', 'top-songs', 'top-albums', 'late-night']);
+
+    expect(songs.map((song) => song?.id)).toEqual(['top', 'top', 'first', 'first']);
+  });
+
+  it('stays quiet without a soundtrack', () => {
+    expect(songsInTurn({}, ['summary', 'late-night'])).toEqual([null, null]);
   });
 });

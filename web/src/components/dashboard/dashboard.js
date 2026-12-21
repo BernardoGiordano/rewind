@@ -23,6 +23,7 @@ import { DASHBOARD } from './dashboard-state.js';
 import { DashboardMenuActions } from './menu-actions.js';
 import { DashboardRailControls } from './rail-controls.js';
 import { DashboardRailTools } from './rail-tools.js';
+import { REWIND_VIDEO } from './rewind-video.js';
 import { SoundtrackControl } from './soundtrack-control.js';
 import { AppStatSheet } from './stat-sheet.js';
 import { STAT_NAVIGATOR } from './stat-navigator.js';
@@ -47,6 +48,7 @@ export class Dashboard extends SignalElement {
   #shell = inject(SHELL);
   #store = inject(STAT_STORE);
   #state = inject(DASHBOARD);
+  #video = inject(REWIND_VIDEO);
 
   /** Expanded keeps the sidebar pinned and remembers it; medium opens the same panel as a drawer. */
   sidebarCollapsed = signal(localStorage.getItem(SIDEBAR_KEY) === 'true');
@@ -65,6 +67,12 @@ export class Dashboard extends SignalElement {
   rangeLabel = this.#range.label;
   loading = this.#store.loading;
   error = this.#store.error;
+
+  videoSupported = this.#video.supported;
+  videoActive = this.#video.active;
+  videoFailed = this.#video.failed;
+  videoStatus = this.#video.status;
+  videoProgress = this.#video.progress;
 
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
 
@@ -188,6 +196,18 @@ export class Dashboard extends SignalElement {
 
   exportCard() {
     void this.#state.exportCard();
+  }
+
+  exportVideo() {
+    void this.#video.record();
+  }
+
+  cancelVideo() {
+    this.#video.cancel();
+  }
+
+  dismissVideo() {
+    this.#video.dismiss();
   }
 
   /** Re-runs the current request, for retry after an error. */

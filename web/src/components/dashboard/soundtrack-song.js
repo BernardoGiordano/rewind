@@ -1,5 +1,33 @@
 /** @import { SoundtrackSong, SoundtrackSongs, StatType } from '../../models/types.js' */
 
+/** Songs at least this long start past their intro, a quarter of the way in, at most a minute. */
+const SKIP_INTRO_MIN_SECONDS = 90;
+const SKIP_INTRO_MAX_SECONDS = 60;
+
+/**
+ * Where a song starts, in whole seconds.
+ *
+ * @param {number} duration In seconds.
+ * @returns {number}
+ */
+export function startOffset(duration) {
+  if (!(duration >= SKIP_INTRO_MIN_SECONDS)) return 0;
+  return Math.floor(Math.min(duration / 4, SKIP_INTRO_MAX_SECONDS));
+}
+
+/**
+ * The song of each stat when the stats play in turn, as autoplay steps through them.
+ *
+ * @param {SoundtrackSongs} songs
+ * @param {readonly StatType[]} stats
+ * @returns {(SoundtrackSong | null)[]}
+ */
+export function songsInTurn(songs, stats) {
+  /** @type {SoundtrackSong | null} */
+  let current = null;
+  return stats.map((stat) => (current = songFor(songs, stat, current, true)));
+}
+
 /**
  * The song for `stat`. A slide without its own song keeps the current one, if the
  * range's soundtrack has it, or plays the range's top song.

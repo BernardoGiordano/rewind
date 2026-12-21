@@ -255,12 +255,12 @@ export class AppSlide extends SignalElement {
   }
 
   /**
-   * Resolves once the artwork shows every cover it needs, or when they stop arriving. An
-   * export of the card waits for it.
+   * Resolves once the artwork shows every cover and the days of the range it needs, or
+   * when they stop arriving. An export of the card waits for it.
    */
   async artworkFinished() {
     const { drawsCovers, timelineStats } = LOOKS[this.#style.value];
-    if (!drawsCovers) return;
+    if (!drawsCovers && !timelineStats) return;
 
     const type = this.slide.value?.type;
     const missing = () => {

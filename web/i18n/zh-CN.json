@@ -159,6 +159,7 @@
     "pauseAutoplay": "暂停自动轮播",
     "resumeAutoplay": "继续自动轮播",
     "exportImage": "导出图片",
+    "exportVideo": "导出视频",
     "music": {
       "play": "播放音乐",
       "mute": "静音",
@@ -172,6 +173,15 @@
       "square": "方形",
       "landscape": "横版"
     }
+  },
+  "video": {
+    "title": "正在制作视频",
+    "capturing": "正在截取第 {card} 张卡片，共 {total} 张",
+    "mixing": "正在混合配乐",
+    "encoding": "正在编码视频",
+    "hint": "截取时卡片会依次播放一遍。请保持此标签页打开。",
+    "failed": "无法制作视频。",
+    "unsupported": "此浏览器无法编码视频。"
   },
   "cards": {
     "$comment": "可分享的统计卡片上的文字。大多数标签显示在大号数字下方。",

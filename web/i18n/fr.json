@@ -159,6 +159,7 @@
     "pauseAutoplay": "Mettre le défilement automatique en pause",
     "resumeAutoplay": "Reprendre le défilement automatique",
     "exportImage": "Exporter l'image",
+    "exportVideo": "Exporter la vidéo",
     "music": {
       "play": "Lancer la musique",
       "mute": "Couper la musique",
@@ -172,6 +173,15 @@
       "square": "carré",
       "landscape": "paysage"
     }
+  },
+  "video": {
+    "title": "Création de ta vidéo",
+    "capturing": "Capture de la carte {card} sur {total}",
+    "mixing": "Mixage de la bande sonore",
+    "encoding": "Encodage de la vidéo",
+    "hint": "Tes cartes défilent une fois pendant la capture. Garde cet onglet ouvert.",
+    "failed": "La vidéo n'a pas pu être créée.",
+    "unsupported": "Ce navigateur ne peut pas encoder de vidéo."
   },
   "cards": {
     "$comment": "Texte des cartes de statistiques partageables. La plupart des libellés sont placés sous un grand nombre.",
