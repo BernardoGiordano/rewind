@@ -11,6 +11,7 @@ export class AppStatSheet extends SignalElement {
 
   stats = this.#nav.list;
   current = this.#nav.current;
+  statLabel = this.#nav.label;
 
   connectedCallback() {
     super.connectedCallback();

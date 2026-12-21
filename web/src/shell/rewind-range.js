@@ -17,6 +17,7 @@ import {
   rangeFromParams,
   rangeLabel,
   rangeShortLabel,
+  rangeSummaryTitle,
   rangeToParams,
   sameRange,
 } from '../models/range.js';
@@ -60,9 +61,12 @@ export class RewindRange {
   /** True while the range panel is on screen, so routes can stand down their shortcuts. */
   panelOpen = computed(() => this.#panelOpen.value);
 
-  /** Both read the active language, so a language change relabels the range. */
+  /** These read the active language, so a language change relabels the range. */
   label = computed(() => rangeLabel(this.#current.value, { t, locale: locale.value }));
   shortLabel = computed(() => rangeShortLabel(this.#current.value, { t, locale: locale.value }));
+  summaryTitle = computed(() =>
+    rangeSummaryTitle(this.#current.value, { t, locale: locale.value }),
+  );
 
   constructor() {
     const navidrome = inject(NAVIDROME);

@@ -120,6 +120,13 @@
   },
   "stats": {
     "summary": "Il tuo anno in musica",
+    "summaryByRange": {
+      "allTime": "La tua musica di sempre",
+      "lastWeek": "La tua musica dell'ultima settimana",
+      "lastMonth": "La tua musica del mese scorso",
+      "year": "Il tuo {year} in musica",
+      "custom": "La tua musica di questo periodo"
+    },
     "topSongs": "Brani più ascoltati",
     "topArtists": "Artisti più ascoltati",
     "topAlbums": "Album più ascoltati",

@@ -9,6 +9,7 @@ import {
   rangePresets,
   rangeShortLabel,
   rangeSlug,
+  rangeSummaryTitle,
   rangeToParams,
   sameRange,
 } from '../web/src/models/range.js';
@@ -138,6 +139,11 @@ describe('rangeLabel', () => {
     expect(customRangeLabel('2026-08-01', '2026-08-31', en, today)).toBe('Last Month');
   });
 
+  it('names a rolling 30 days ending today or yesterday as last month', () => {
+    expect(customRangeLabel('2026-08-15', '2026-09-14', en, today)).toBe('Last Month');
+    expect(customRangeLabel('2026-08-14', '2026-09-13', en, today)).toBe('Last Month');
+  });
+
   it('names a full month, adding the year only when it is not this one', () => {
     expect(customRangeLabel('2026-03-01', '2026-03-31', en, today)).toBe('March');
     expect(customRangeLabel('2024-03-01', '2024-03-31', en, today)).toBe('March 2024');
@@ -236,7 +242,7 @@ describe('rangePresets', () => {
 
   it('labels each window the way the rest of the app names it', () => {
     const labels = rangePresets(today).map((p) => rangeLabel(p.range, en, today));
-    expect(labels).toEqual(['All Time', 'Last Week', 'Feb 13 – Mar 15', 'Last Month']);
+    expect(labels).toEqual(['All Time', 'Last Week', 'Last Month', 'Last Month']);
   });
 
   it('reaches back across a year boundary in January', () => {
@@ -245,5 +251,70 @@ describe('rangePresets', () => {
       (p) => p.labelKey === 'range.preset.lastMonth',
     )!.range;
     expect(lastMonth).toEqual({ kind: 'custom', from: '2025-12-01', to: '2025-12-31' });
+  });
+});
+
+describe('rangeSummaryTitle', () => {
+  const today = new Date(2026, 2, 15);
+  const yesterday = new Date(2026, 2, 14);
+
+  /** The range a quick pick resolves to on `day`. */
+  const pick = (labelKey: string, day: Date) =>
+    rangePresets(day).find((p) => p.labelKey === labelKey)!.range;
+
+  it('names all time, a past year, this year and an unnamed span', () => {
+    expect(rangeSummaryTitle(ALL_TIME, en, today)).toBe('Your All Time in Music');
+    expect(rangeSummaryTitle(YEAR, en, today)).toBe('Your 2024 in Music');
+    expect(rangeSummaryTitle({ kind: 'year', year: '2026' }, en, today)).toBe('Your Year in Music');
+    expect(rangeSummaryTitle(CUSTOM, en, today)).toBe('This Period in Music');
+  });
+
+  it('names each quick pick, calling the last 30 days last month', () => {
+    expect(rangeSummaryTitle(pick('range.preset.lastWeek', today), en, today)).toBe(
+      'Your Last Week in Music',
+    );
+    expect(rangeSummaryTitle(pick('range.preset.last30Days', today), en, today)).toBe(
+      'Your Last Month in Music',
+    );
+    expect(rangeSummaryTitle(pick('range.preset.lastMonth', today), en, today)).toBe(
+      'Your Last Month in Music',
+    );
+  });
+
+  it('keeps a rolling window named the day after it was picked', () => {
+    expect(rangeSummaryTitle(pick('range.preset.lastWeek', yesterday), en, today)).toBe(
+      'Your Last Week in Music',
+    );
+    expect(rangeSummaryTitle(pick('range.preset.last30Days', yesterday), en, today)).toBe(
+      'Your Last Month in Music',
+    );
+
+    const acrossYears = pick('range.preset.lastWeek', new Date(2026, 0, 2));
+    expect(rangeSummaryTitle(acrossYears, en, new Date(2026, 0, 3))).toBe(
+      'Your Last Week in Music',
+    );
+  });
+
+  it('drops the last month title once the month turns', () => {
+    const february = pick('range.preset.lastMonth', new Date(2026, 2, 31));
+    expect(rangeSummaryTitle(february, en, new Date(2026, 3, 1))).toBe('This Period in Music');
+  });
+
+  it('names the same windows rangeLabel names', () => {
+    const titles: Record<string, string> = {
+      'Last Week': 'Your Last Week in Music',
+      'Last Month': 'Your Last Month in Music',
+    };
+    const april = new Date(2026, 3, 1);
+    const ranges = [...rangePresets(april), ...rangePresets(new Date(2026, 2, 31))]
+      .map((p) => p.range)
+      .filter((range) => range.kind === 'custom');
+
+    for (const range of ranges) {
+      const label = rangeLabel(range, en, april);
+      expect(rangeSummaryTitle(range, en, april), label).toBe(
+        titles[label] ?? 'This Period in Music',
+      );
+    }
   });
 });

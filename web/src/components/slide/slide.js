@@ -121,6 +121,7 @@ export class AppSlide extends SignalElement {
       listenedKey:
         this.#unit.unit.value === 'hours' ? 'cards.hoursListened' : 'cards.minutesListened',
       byTime: this.#sort.current.value === 'time',
+      statLabel: this.#nav.label,
     }),
   );
 

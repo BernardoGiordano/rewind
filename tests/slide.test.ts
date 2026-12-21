@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { slideFor } from '../web/src/models/slide.js';
+import { STAT_DEFINITIONS } from '../web/src/models/stats.js';
 import type { SlideFormat, StatData } from '../web/src/models/types.js';
 import { bundleI18n } from './i18n.js';
 
@@ -21,6 +22,7 @@ function format(
     duration: (m) => `${durationValue(m)}${options.minutes ? 'm' : 'h'}`,
     listenedKey: options.minutes ? 'cards.minutesListened' : 'cards.hoursListened',
     byTime: options.byTime ?? false,
+    statLabel: (type) => i18n.t(STAT_DEFINITIONS.find((d) => d.type === type)?.labelKey ?? ''),
   };
 }
 

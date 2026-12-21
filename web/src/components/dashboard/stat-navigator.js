@@ -1,4 +1,4 @@
-import { computed, currentPath, effect, signal, token, untracked } from '@srljs/core';
+import { computed, currentPath, effect, signal, t, token, untracked } from '@srljs/core';
 
 import { STAT_DEFINITIONS } from '../../models/stats.js';
 import { replaceQuery } from '../../shell/url.js';
@@ -22,10 +22,10 @@ export const STAT_NAVIGATOR = token('StatNavigator');
 /**
  * The single source of which stat is on screen.
  *
- * Ordering, wrap-around, the year-only filter, autoplay and URL sync live here; the
- * sidebar list, the mobile sheet, swipe, the arrows and the keyboard are thin adapters
- * that read {@link list} and {@link current} and call {@link select}, {@link next} and
- * {@link prev}. Surfaces never hold their own index.
+ * Ordering, wrap-around, the year-only filter, stat names, autoplay and URL sync live
+ * here; the sidebar list, the mobile sheet, the card, swipe, the arrows and the keyboard
+ * are thin adapters that read {@link list}, {@link current} and {@link label} and call
+ * {@link select}, {@link next} and {@link prev}. Surfaces never hold their own index.
  */
 export class StatNavigator {
   #current = signal(/** @type {StatType} */ ('summary'));
@@ -38,6 +38,9 @@ export class StatNavigator {
 
   /** @type {import('@core/foundation/types.js').ReadonlySignal<boolean>} */
   #allTime;
+
+  /** @type {RewindRange} */
+  #range;
 
   /** Stats the current range can show, in display order. */
   list;
@@ -62,8 +65,21 @@ export class StatNavigator {
     return at >= 0 ? at : 0;
   });
 
+  /**
+   * A stat's name, the same in the sidebar, the sheet and on its card. The summary is
+   * named after the range.
+   *
+   * @param {StatType} type
+   * @returns {string}
+   */
+  label = (type) => {
+    if (type === 'summary') return this.#range.summaryTitle.value;
+    return t(STAT_DEFINITIONS.find((d) => d.type === type)?.labelKey ?? '');
+  };
+
   /** @param {RewindRange} range */
   constructor(range) {
+    this.#range = range;
     this.#allTime = computed(() => range.current.value.kind === 'all-time');
     this.list = computed(() => statsForRange(STAT_DEFINITIONS, this.#allTime.value));
 

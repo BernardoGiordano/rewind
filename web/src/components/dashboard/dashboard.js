@@ -54,8 +54,9 @@ export class Dashboard extends SignalElement {
   songsStatsCollapsed = signal(localStorage.getItem(SONGS_STATS_KEY) === 'true');
   statSheetOpen = signal(false);
 
-  // Stat selection, ordering, autoplay and URL sync live in the navigator.
+  // Stat selection, names, ordering, autoplay and URL sync live in the navigator.
   stats = this.#nav.list;
+  statLabel = this.#nav.label;
   selectedStat = this.#nav.current;
   statIndex = this.#nav.index;
   autoplay = this.#nav.autoplay;
