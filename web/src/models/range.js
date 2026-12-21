@@ -155,20 +155,9 @@ export function customRangeLabel(fromIso, toIso, i18n, today = startOfToday()) {
   const to = parseIsoDate(toIso);
   const currentYear = today.getFullYear();
 
-  // Rolling 7-day window ending today or yesterday
-  const sevenAgo = shiftDays(today, -7);
-  const yesterday = shiftDays(today, -1);
-  const eightAgo = shiftDays(today, -8);
-  if (
-    (sameDate(from, sevenAgo) && sameDate(to, today)) ||
-    (sameDate(from, eightAgo) && sameDate(to, yesterday))
-  ) {
-    return t('range.lastWeek');
-  }
-
-  const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-  const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
-  if (sameDate(from, lastMonthStart) && sameDate(to, lastMonthEnd)) return t('range.lastMonth');
+  const named = namedWindow(from, to, today);
+  if (named === 'last-week') return t('range.lastWeek');
+  if (named === 'last-month') return t('range.lastMonth');
 
   // Any full calendar month
   if (
@@ -190,6 +179,50 @@ export function customRangeLabel(fromIso, toIso, i18n, today = startOfToday()) {
     from: formatDayMonthYear(from, locale),
     to: formatDayMonthYear(to, locale),
   });
+}
+
+/**
+ * The summary card's title. It names the range the same way {@link rangeLabel} does.
+ *
+ * @param {StatRange} range
+ * @param {I18n} i18n
+ * @param {Date} [today]
+ * @returns {string}
+ */
+export function rangeSummaryTitle(range, i18n, today = startOfToday()) {
+  const { t } = i18n;
+  if (range.kind === 'all-time') return t('stats.summaryByRange.allTime');
+  if (range.kind === 'year') {
+    if (range.year === String(today.getFullYear())) return t('stats.summary');
+    return t('stats.summaryByRange.year', { year: range.year });
+  }
+
+  const named = namedWindow(parseIsoDate(range.from), parseIsoDate(range.to), today);
+  if (named === 'last-week') return t('stats.summaryByRange.lastWeek');
+  if (named === 'last-month') return t('stats.summaryByRange.lastMonth');
+  return t('stats.summaryByRange.custom');
+}
+
+/**
+ * The window a person would call a custom range, or null when only its dates describe it.
+ * A rolling 7 or 30 days keeps its name the day after it was picked. A calendar month does not.
+ *
+ * @param {Date} from
+ * @param {Date} to
+ * @param {Date} today
+ * @returns {'last-week' | 'last-month' | null}
+ */
+function namedWindow(from, to, today) {
+  for (const end of [today, shiftDays(today, -1)]) {
+    if (!sameDate(to, end)) continue;
+    if (sameDate(from, shiftDays(end, -7))) return 'last-week';
+    if (sameDate(from, shiftDays(end, -30))) return 'last-month';
+  }
+
+  const lastMonthStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const lastMonthEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+  if (sameDate(from, lastMonthStart) && sameDate(to, lastMonthEnd)) return 'last-month';
+  return null;
 }
 
 /** @returns {Date} */

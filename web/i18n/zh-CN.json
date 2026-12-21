@@ -124,7 +124,6 @@
     "summaryByRange": {
       "allTime": "你的全部时间音乐回顾",
       "lastWeek": "你的最近一周音乐回顾",
-      "last30Days": "你的最近 30 天音乐回顾",
       "lastMonth": "你的上个月音乐回顾",
       "year": "你的 {year} 年音乐回顾",
       "custom": "你的本期音乐回顾"

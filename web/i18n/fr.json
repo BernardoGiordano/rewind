@@ -124,7 +124,6 @@
     "summaryByRange": {
       "allTime": "Votre musique depuis toujours",
       "lastWeek": "Votre musique de la semaine dernière",
-      "last30Days": "Votre musique des 30 derniers jours",
       "lastMonth": "Votre musique du mois dernier",
       "year": "Votre {year} en musique",
       "custom": "Votre musique de cette période"

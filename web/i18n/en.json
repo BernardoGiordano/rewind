@@ -124,7 +124,6 @@
     "summaryByRange": {
       "allTime": "Your All Time in Music",
       "lastWeek": "Your Last Week in Music",
-      "last30Days": "Your Last 30 Days in Music",
       "lastMonth": "Your Last Month in Music",
       "year": "Your {year} in Music",
       "custom": "This Period in Music"

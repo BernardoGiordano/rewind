@@ -7,7 +7,6 @@ import {
   padHour,
   parseIsoDate,
 } from '../utils/format.js';
-import { STAT_DEFINITIONS } from './stats.js';
 
 /** @import { FavoriteDecade, LateNightTrack, Slide, SlideBar, SlideFormat, SlideLayout, SlideRow, StatData, StatType, TopAlbum, TopArtist, TopSong } from './types.js' */
 
@@ -32,7 +31,6 @@ const BUILDERS = {
   summary: (data, f) =>
     data &&
     slide('summary', 'headline', f, {
-      title: f.summaryTitle ?? f.t('stats.summary'),
       number: f.durationValue(data.total_minutes),
       caption: f.t(f.listenedKey),
       note: f.t('cards.daysOfMusic', { count: data.total_days }),
@@ -273,11 +271,10 @@ const BUILDERS = {
  * @returns {Slide}
  */
 function slide(type, layout, f, parts) {
-  const labelKey = STAT_DEFINITIONS.find((d) => d.type === type)?.labelKey ?? '';
   return {
     type,
     layout,
-    title: f.t(labelKey),
+    title: f.statLabel(type),
     note: '',
     number: '',
     caption: '',
