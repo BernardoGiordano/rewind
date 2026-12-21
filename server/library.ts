@@ -1,7 +1,7 @@
 import type { Database } from 'better-sqlite3';
 import express from 'express';
 import { createHash } from 'node:crypto';
-import { creditsArtist } from './artists.ts';
+import { creditedArtists, creditsArtist } from './artists.ts';
 
 type Auth = { uid: string; username: string; password: string };
 type Track = {
@@ -143,20 +143,22 @@ export function libraryRouter(deps: Dependencies): express.Router {
         AND (mf.title LIKE @q ESCAPE '\\' OR mf.artist LIKE @q ESCAPE '\\' OR mf.album LIKE @q ESCAPE '\\')`;
       // `sort_key` mirrors Navidrome's own ordering columns, which strip leading
       // articles so "The Beatles" files under B.
+
+      // Artists come from each track's credits, so "X feat. Y" lists both X and Y.
+      // Name and sort order come from the artist row, never the track's credit string.
+      const credits = `${creditedArtists()} LEFT JOIN artist a ON a.id = mfa.artist_id`;
+
       // Navidrome serves a generic placeholder for artists it has no image for,
       // so those fall back to one of the artist's own album covers.
       const artistCover = `COALESCE(
-        (SELECT a.id FROM artist a WHERE a.id = mf.artist_id AND a.large_image_url <> ''),
+        CASE WHEN MAX(a.large_image_url) <> '' THEN mfa.artist_id END,
         MIN(mf.album_id)) AS cover_id`;
-      // A track's artist credit can carry guests ("X feat. Y"); the artist row holds
-      // the main name, as in the listening stats.
-      const artistName = `COALESCE((SELECT a.name FROM artist a WHERE a.id = mf.artist_id),
-        MAX(mf.artist)) AS title`;
       const select =
         kind === 'artists'
-          ? `mf.artist_id AS id, ${artistName}, COUNT(*) AS songs,
-             COUNT(DISTINCT mf.album_id) AS albums, SUM(mf.duration) AS duration,
-             SUM(COALESCE(p.n, 0)) AS plays, MIN(mf.order_artist_name) AS sort_key,
+          ? `mfa.artist_id AS id, COALESCE(MAX(a.name), MAX(mf.artist)) AS title,
+             COUNT(*) AS songs, COUNT(DISTINCT mf.album_id) AS albums,
+             SUM(mf.duration) AS duration, SUM(COALESCE(p.n, 0)) AS plays,
+             COALESCE(NULLIF(MAX(a.order_artist_name), ''), MIN(mf.order_artist_name)) AS sort_key,
              ${artistCover}`
           : kind === 'albums'
             ? `mf.album_id AS id, MAX(mf.album) AS title, MAX(mf.album_artist) AS artist,
@@ -168,7 +170,7 @@ export function libraryRouter(deps: Dependencies): express.Router {
                mf.album_id AS cover_id`;
       const group =
         kind === 'artists'
-          ? ' GROUP BY mf.artist_id'
+          ? ' GROUP BY mfa.artist_id'
           : kind === 'albums'
             ? ' GROUP BY mf.album_id'
             : '';
@@ -176,7 +178,8 @@ export function libraryRouter(deps: Dependencies): express.Router {
       // than a correlated subquery per row.
       const plays = `LEFT JOIN (SELECT media_file_id, COUNT(*) AS n FROM scrobbles
         WHERE user_id = @uid GROUP BY media_file_id) p ON p.media_file_id = mf.id`;
-      const base = `SELECT ${select} FROM media_file mf ${plays} WHERE ${where}${group}`;
+      const joins = kind === 'artists' ? `${plays} ${credits}` : plays;
+      const base = `SELECT ${select} FROM media_file mf ${joins} WHERE ${where}${group}`;
       const db = deps.getDb();
       const total = (db.prepare(`SELECT COUNT(*) AS n FROM (${base})`).get(params) as { n: number })
         .n;
