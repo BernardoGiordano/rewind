@@ -46,8 +46,15 @@ export class CanvasSource extends VideoSource {
     canvas: HTMLCanvasElement | OffscreenCanvas,
     config: { codec: VideoCodec; quality: Quality; keyFrameInterval?: number },
   );
-  /** Encodes the canvas as it is now. Times are in seconds. Await it for backpressure. */
-  add(timestamp: number, duration?: number): Promise<void>;
+  /**
+   * Encodes the canvas as it is now. Times are in seconds. Await it for backpressure.
+   * An encoder ignores the options of other codecs.
+   */
+  add(
+    timestamp: number,
+    duration?: number,
+    options?: { keyFrame?: boolean; avc?: { quantizer: number } },
+  ): Promise<void>;
 }
 
 export class AudioBufferSource extends AudioSource {
@@ -61,7 +68,8 @@ export class Output<F extends OutputFormat = OutputFormat, T extends Target = Ta
   readonly target: T;
   state: 'pending' | 'started' | 'canceled' | 'finalizing' | 'finalized';
   constructor(options: { format: F; target: T });
-  addVideoTrack(source: VideoSource): unknown;
+  /** `frameRate` snaps every timestamp to it and tells the encoder what to expect. */
+  addVideoTrack(source: VideoSource, metadata?: { frameRate?: number }): unknown;
   addAudioTrack(source: AudioSource): unknown;
   start(): Promise<void>;
   finalize(): Promise<void>;

@@ -1,10 +1,16 @@
-import { videoFrames } from '../../models/video.js';
+import { FRAME_RATE, videoFrames } from '../../models/video.js';
 import { SAMPLE_RATE } from './soundtrack-mix.js';
 
 /** @import { AudioCodec, OutputFormat, VideoCodec } from '../../../vendor/mediabunny.esm.js' */
 
 /** How long one card takes to fade into the next, in seconds. */
-const CARD_FADE_SECONDS = 0.5;
+const CARD_FADE_SECONDS = 0.6;
+
+/**
+ * The H.264 quantizer of a fade's frames, coarser than the 22 of a still card. Every
+ * pixel changes in a fade, and at 22 its frames outgrow what players decode in time.
+ */
+const FADE_QUANTIZER = 34;
 
 /**
  * A container and the encoders the browser has for it.
@@ -97,9 +103,8 @@ export async function encodeVideo(plan, recording, progress, signal) {
   const video = new mb.CanvasSource(canvas, {
     codec: plan.video,
     quality: new mb.Quality('high'),
-    keyFrameInterval: slideSeconds,
   });
-  output.addVideoTrack(video);
+  output.addVideoTrack(video, { frameRate: FRAME_RATE });
   const audio =
     plan.audio && soundtrack
       ? new mb.AudioBufferSource({ codec: plan.audio, quality: new mb.Quality('high') })
@@ -136,17 +141,23 @@ export async function encodeVideo(plan, recording, progress, signal) {
         current = frame.card;
       }
 
-      const shown = await bitmap(frame.card);
-      if (!shown) throw new Error(`Card ${frame.card} is missing`);
-      context.globalAlpha = 1;
-      context.drawImage(shown, 0, 0, size.width, size.height);
-      const next = frame.blend > 0 ? await bitmap(frame.card + 1) : null;
-      if (next) {
-        context.globalAlpha = frame.blend;
-        context.drawImage(next, 0, 0, size.width, size.height);
+      // The canvas keeps its picture while a card holds still.
+      if (frame.keyFrame || frame.blend > 0) {
+        const shown = await bitmap(frame.card);
+        if (!shown) throw new Error(`Card ${frame.card} is missing`);
+        context.globalAlpha = 1;
+        context.drawImage(shown, 0, 0, size.width, size.height);
+        const next = frame.blend > 0 ? await bitmap(frame.card + 1) : null;
+        if (next) {
+          context.globalAlpha = frame.blend;
+          context.drawImage(next, 0, 0, size.width, size.height);
+        }
       }
 
-      await video.add(frame.timestamp, frame.duration);
+      await video.add(frame.timestamp, frame.duration, {
+        keyFrame: frame.keyFrame,
+        ...(frame.blend > 0 && { avc: { quantizer: FADE_QUANTIZER } }),
+      });
       progress((index + 1) / frames.length);
     }
     await finish(current);

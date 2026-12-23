@@ -175,6 +175,9 @@
     }
   },
   "video": {
+    "slideSeconds": "Durée par carte",
+    "length": "Durée de la vidéo : {length}",
+    "start": "Créer la vidéo",
     "title": "Création de ta vidéo",
     "capturing": "Capture de la carte {card} sur {total}",
     "mixing": "Mixage de la bande sonore",

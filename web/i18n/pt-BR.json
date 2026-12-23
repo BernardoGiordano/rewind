@@ -175,6 +175,9 @@
     }
   },
   "video": {
+    "slideSeconds": "Tempo por cartão",
+    "length": "Duração do vídeo: {length}",
+    "start": "Criar vídeo",
     "title": "Criando seu vídeo",
     "capturing": "Capturando o cartão {card} de {total}",
     "mixing": "Mixando a trilha sonora",

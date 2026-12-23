@@ -1,7 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { SoundtrackSong } from '../web/src/models/types.js';
-import { soundtrackRuns, videoFrames, videoSize } from '../web/src/models/video.js';
+import {
+  clampSlideSeconds,
+  clockTime,
+  SLIDE_SECONDS,
+  soundtrackRuns,
+  videoFrames,
+  videoSize,
+} from '../web/src/models/video.js';
 
 const song = (id: string): SoundtrackSong => ({
   id,
@@ -29,8 +36,25 @@ describe('videoSize', () => {
   });
 });
 
+describe('clampSlideSeconds', () => {
+  it('keeps whole seconds within the limits', () => {
+    expect(clampSlideSeconds(7)).toBe(7);
+    expect(clampSlideSeconds(7.4)).toBe(7);
+    expect(clampSlideSeconds(0)).toBe(SLIDE_SECONDS.min);
+    expect(clampSlideSeconds(600)).toBe(SLIDE_SECONDS.max);
+  });
+});
+
+describe('clockTime', () => {
+  it('writes minutes and seconds', () => {
+    expect(clockTime(42)).toBe('0:42');
+    expect(clockTime(60)).toBe('1:00');
+    expect(clockTime(125)).toBe('2:05');
+  });
+});
+
 describe('videoFrames', () => {
-  const frames = videoFrames(3, 10, 0.5);
+  const frames = videoFrames(3, 10, 0.6);
   const end = (frame: { timestamp: number; duration: number }) => frame.timestamp + frame.duration;
 
   it('covers the whole video without gaps or overlaps', () => {
@@ -41,18 +65,33 @@ describe('videoFrames', () => {
     expect(end(frames.at(-1)!)).toBeCloseTo(30, 9);
   });
 
-  it('holds a still card for at most a second a frame', () => {
-    const still = frames.filter((frame) => frame.blend === 0);
+  it('keeps one frame rate through still cards and fades', () => {
+    expect(frames).toHaveLength(30 * 30);
+    expect(new Set(frames.map((frame) => frame.duration))).toEqual(new Set([1 / 30]));
+  });
 
-    expect(Math.max(...still.map((frame) => frame.duration))).toBe(1);
+  it('starts each card on a key frame, after the fade into it', () => {
+    const keys = frames.filter((frame) => frame.keyFrame);
+
+    expect(keys.map((frame) => frame.card)).toEqual([0, 1, 2]);
+    expect(keys.every((frame) => frame.blend === 0)).toBe(true);
+    expect(keys[1]?.timestamp).toBeCloseTo(10.3, 9);
+  });
+
+  it.each([SLIDE_SECONDS.min, SLIDE_SECONDS.max])('shows each card for %i seconds', (seconds) => {
+    const timed = videoFrames(3, seconds, 0.6);
+    const keys = timed.filter((frame) => frame.keyFrame);
+
+    expect(end(timed.at(-1)!)).toBeCloseTo(3 * seconds, 9);
+    expect(keys[2]!.timestamp - keys[1]!.timestamp).toBeCloseTo(seconds, 9);
   });
 
   it('fades into the next card around each cut', () => {
     const fade = frames.filter((frame) => frame.card === 0 && frame.blend > 0);
 
-    expect(fade).toHaveLength(15);
-    expect(fade[0]?.timestamp).toBeCloseTo(9.75, 9);
-    expect(end(fade.at(-1)!)).toBeCloseTo(10.25, 9);
+    expect(fade).toHaveLength(18);
+    expect(fade[0]?.timestamp).toBeCloseTo(9.7, 9);
+    expect(end(fade.at(-1)!)).toBeCloseTo(10.3, 9);
     expect(fade.map((frame) => frame.blend)).toEqual(
       [...fade.map((frame) => frame.blend)].sort((x, y) => x - y),
     );
@@ -66,7 +105,7 @@ describe('videoFrames', () => {
   });
 
   it('has nothing to show without cards', () => {
-    expect(videoFrames(0, 10, 0.5)).toEqual([]);
+    expect(videoFrames(0, 10, 0.6)).toEqual([]);
   });
 });
 

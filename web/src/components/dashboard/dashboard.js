@@ -29,6 +29,7 @@ import { AppStatSheet } from './stat-sheet.js';
 import { STAT_NAVIGATOR } from './stat-navigator.js';
 import { STAT_STORE } from './stat-store.js';
 import { STAT_PARAM } from './stat-traversal.js';
+import { AppVideoDialog } from './video-dialog.js';
 import { watch } from '../../utils/watch.js';
 
 /** @import { StatType } from '../../models/types.js' */
@@ -69,10 +70,7 @@ export class Dashboard extends SignalElement {
   error = this.#store.error;
 
   videoSupported = this.#video.supported;
-  videoActive = this.#video.active;
-  videoFailed = this.#video.failed;
-  videoStatus = this.#video.status;
-  videoProgress = this.#video.progress;
+  videoOpen = this.#video.open;
 
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
 
@@ -199,15 +197,7 @@ export class Dashboard extends SignalElement {
   }
 
   exportVideo() {
-    void this.#video.record();
-  }
-
-  cancelVideo() {
-    this.#video.cancel();
-  }
-
-  dismissVideo() {
-    this.#video.dismiss();
+    this.#video.choose();
   }
 
   /** Re-runs the current request, for retry after an error. */
@@ -270,5 +260,5 @@ await defineComponent({
   tag: 'app-dashboard',
   element: Dashboard,
   module: import.meta.url,
-  uses: [AppArt, AppIcon, AppSlide, AppStatSheet, AppTornEdge, SoundtrackControl],
+  uses: [AppArt, AppIcon, AppSlide, AppStatSheet, AppTornEdge, AppVideoDialog, SoundtrackControl],
 });

@@ -315,28 +315,6 @@
     </div>
   </main>
 
-  <!-- Video recording. The cards play through under it while they are captured. -->
-  <div *if="videoActive" class="fixed inset-0 z-60 flex items-center justify-center p-6 bg-black/50">
-    <div
-      role="dialog"
-      aria-modal="true"
-      [aria-label]="t('video.title')"
-      class="w-full max-w-sm rounded-xl p-5 bg-surface-raised shadow-xl ring-1 ring-edge-raised"
-    >
-      <h2 class="ui-caption">{{ t('video.title') }}</h2>
-      <p class="mt-1 text-base font-semibold text-ink" role="status">{{ videoStatus }}</p>
-      <div *if="!videoFailed" class="mt-4 h-1.5 rounded-full bg-fill-raised overflow-hidden">
-        <div class="h-full rounded-full bg-accent transition-[width] duration-300" [style.width]="videoProgress"></div>
-      </div>
-      <p *if="!videoFailed" class="mt-3 text-sm text-ink-muted">{{ t('video.hint') }}</p>
-      <div class="mt-5 flex justify-end">
-        <button *if="videoFailed" type="button" (click)="dismissVideo()" class="ui-button">
-          {{ t('common.close') }}
-        </button>
-        <button *else type="button" (click)="cancelVideo()" class="ui-button">
-          {{ t('common.cancel') }}
-        </button>
-      </div>
-    </div>
-  </div>
+  <!-- Video export. The cards play through under it while they are captured. -->
+  <app-video-dialog *if="videoOpen" [.sidebar]="!sidebarCollapsed"></app-video-dialog>
 </div>

@@ -143,7 +143,8 @@ export class StatNavigator {
    * to the stat that was on screen. Autoplay holds and the user's own steps are ignored
    * meanwhile, so nothing moves the card while `visit` looks at it.
    *
-   * @param {(type: StatType, index: number) => Promise<void>} visit
+   * @param {(type: StatType, index: number) => Promise<boolean>} visit Resolves to false
+   *   to end the tour early.
    * @returns {Promise<void>}
    */
   async tour(visit) {
@@ -154,7 +155,7 @@ export class StatNavigator {
     try {
       for (const [index, type] of types.entries()) {
         this.#commit(type);
-        await visit(type, index);
+        if (!(await visit(type, index))) break;
       }
     } finally {
       this.#commit(home);

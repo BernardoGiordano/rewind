@@ -1,7 +1,7 @@
 import { computed, inject, num, signal, t, token } from '@srljs/core';
 
 import { rangeSlug } from '../../models/range.js';
-import { videoSize } from '../../models/video.js';
+import { clampSlideSeconds, clockTime, videoSize } from '../../models/video.js';
 import { NAVIDROME } from '../../services/navidrome.js';
 import { REWIND_RANGE } from '../../shell/rewind-range.js';
 import { REWIND_SORT } from '../../shell/rewind-sort.js';
@@ -16,12 +16,25 @@ import { encodeVideo, planVideo } from './video-encoder.js';
 /** @import { InjectionToken } from '@core/foundation/types.js' */
 /** @import { StatRange, StatSort, StatType } from '../../models/types.js' */
 /** @import { AppSlide } from '../slide/slide.js' */
+/** @import { VideoPlan } from './video-encoder.js' */
 
 /**
- * What the recording is doing, or how it ended when that needs saying.
+ * Where the export is. It starts with the choice of settings and ends with a phase of
+ * its own when it failed.
  *
- * @typedef {'capturing' | 'mixing' | 'encoding' | 'failed' | 'unsupported'} VideoPhase
+ * @typedef {'choosing' | 'capturing' | 'mixing' | 'encoding' | 'failed' | 'unsupported'} VideoPhase
  */
+
+/**
+ * What the first card on screen settles for the whole video.
+ *
+ * @typedef {object} VideoSetup
+ * @property {{ width: number, height: number }} size
+ * @property {VideoPlan} plan
+ * @property {Promise<AudioBuffer | null>} soundtrack
+ */
+
+const SLIDE_SECONDS_KEY = 'rewind.videoSlideSeconds';
 
 /** How long a card may take to load before the recording gives up, in milliseconds. */
 const CARD_PATIENCE_MS = 30_000;
@@ -35,8 +48,8 @@ export const REWIND_VIDEO = token('RewindVideo');
 /**
  * The recap as a video, made in the browser.
  *
- * Every card shows for as long as autoplay shows it and fades into the next, over the
- * songs the dashboard plays with them. The recording steps through the cards on screen
+ * Every card shows for {@link slideSeconds} and fades into the next, over the songs the
+ * dashboard plays with them. The recording steps through the cards on screen
  * and captures each one as the image export does, while the songs download and mix.
  * The browser then encodes it all with WebCodecs, as MP4 where it can and WebM elsewhere.
  */
@@ -45,15 +58,33 @@ export class RewindVideo {
   #card = signal(0);
   #cards = signal(0);
   #progress = signal(0);
+  #slideSeconds = signal(readSlideSeconds());
 
   /** @type {AbortController | null} */
   #abort = null;
 
+  /** The latest recording, settled once it has put the cards back. */
+  #recording = Promise.resolve();
+
   /** Whether this browser has a video encoder at all. */
   supported = typeof VideoEncoder === 'function';
 
-  active = computed(() => this.#phase.value !== null);
+  open = computed(() => this.#phase.value !== null);
+  choosing = computed(() => this.#phase.value === 'choosing');
   failed = computed(() => this.#phase.value === 'failed' || this.#phase.value === 'unsupported');
+
+  /** How long each card shows, in whole seconds. */
+  slideSeconds = computed(() => this.#slideSeconds.value);
+
+  slideSecondsLabel = computed(() =>
+    num(this.#slideSeconds.value, { style: 'unit', unit: 'second', unitDisplay: 'long' }),
+  );
+
+  /** How long the video will be, in words. */
+  lengthLabel = computed(() => {
+    const cards = inject(STAT_NAVIGATOR).list.value.length;
+    return t('video.length', { length: clockTime(cards * this.#slideSeconds.value) });
+  });
 
   /** How far along the recording is, as a CSS width. */
   progress = computed(() => `${Math.round(this.#progress.value * 100)}%`);
@@ -79,36 +110,48 @@ export class RewindVideo {
     }
   });
 
-  /** Records the video and downloads it. One recording at a time. */
-  async record() {
-    if (this.#abort) return;
-    const abort = new AbortController();
-    this.#abort = abort;
-    this.#progress.value = 0;
-    this.#phase.value = 'capturing';
-    try {
-      this.#phase.value = await this.#record(abort.signal);
-    } catch (error) {
-      if (abort.signal.aborted) {
-        this.#phase.value = null;
-        return;
-      }
-      console.error('[video]', error);
-      this.#phase.value = 'failed';
-    } finally {
-      this.#abort = null;
-    }
+  /** Offers the settings of a new video. */
+  choose() {
+    if (this.#phase.value === null) this.#phase.value = 'choosing';
   }
 
-  /** Stops the recording. The cards return to where they were once the card in hand is drawn. */
-  cancel() {
+  /** @param {number} seconds */
+  setSlideSeconds(seconds) {
+    this.#slideSeconds.value = clampSlideSeconds(seconds);
+    localStorage.setItem(SLIDE_SECONDS_KEY, String(this.#slideSeconds.value));
+  }
+
+  /** Records the video with the chosen settings and downloads it. */
+  record() {
+    if (this.#phase.value !== 'choosing') return;
+    this.#abort = new AbortController();
+    this.#card.value = 1;
+    this.#cards.value = inject(STAT_NAVIGATOR).list.value.length;
+    this.#progress.value = 0;
+    this.#phase.value = 'capturing';
+    this.#recording = this.#run(this.#recording, this.#abort.signal);
+  }
+
+  /** Closes the export and stops a recording, which puts the cards back after the card in hand. */
+  close() {
     this.#abort?.abort();
     this.#phase.value = null;
   }
 
-  /** Closes the report of a failed recording. */
-  dismiss() {
-    if (this.failed.value) this.#phase.value = null;
+  /**
+   * @param {Promise<void>} previous A stopped recording that may still hold the cards.
+   * @param {AbortSignal} signal
+   */
+  async #run(previous, signal) {
+    await previous;
+    try {
+      const outcome = await this.#record(signal);
+      if (!signal.aborted) this.#phase.value = outcome;
+    } catch (error) {
+      if (signal.aborted) return;
+      console.error('[video]', error);
+      this.#phase.value = 'failed';
+    }
   }
 
   /**
@@ -116,23 +159,70 @@ export class RewindVideo {
    * @returns {Promise<'unsupported' | null>} Null once the video downloads.
    */
   async #record(signal) {
+    signal.throwIfAborted();
     const nav = inject(STAT_NAVIGATOR);
-    const navidrome = inject(NAVIDROME);
     const range = inject(REWIND_RANGE).current.value;
     const sort = inject(REWIND_SORT).current.value;
+    const slideSeconds = this.#slideSeconds.value;
     const stats = nav.list.value.map((d) => d.type);
-    const slideSeconds = AUTOPLAY_INTERVAL_MS / 1000;
-    this.#card.value = 1;
-    this.#cards.value = stats.length;
 
-    // Every card shares the layout of the one on screen, so it sets the size.
-    const card = await this.#settled(nav.current.value, range, sort, signal);
+    /** @type {Promise<VideoSetup | null> | undefined} */
+    let preparing;
+    /** @type {Blob[]} */
+    const cards = [];
+    await nav.tour(async (type, index) => {
+      this.#card.value = index + 1;
+      const shown = await this.#settled(type, range, sort, signal);
+      preparing ??= this.#prepare(shown, range, sort, stats, slideSeconds, signal);
+      const setup = await preparing;
+      if (!setup) return false;
+
+      const scale = setup.size.width / shown.getBoundingClientRect().width;
+      const canvas = await captureCard(shown, { scale, squareCorners: true });
+      signal.throwIfAborted();
+      cards.push(await pngOf(canvas));
+      this.#progress.value = (CAPTURE_SHARE * (index + 1)) / stats.length;
+      return true;
+    });
+    signal.throwIfAborted();
+    const setup = await preparing;
+    if (!setup) return 'unsupported';
+
+    this.#phase.value = 'mixing';
+    const soundtrack = await setup.soundtrack;
+    signal.throwIfAborted();
+
+    this.#phase.value = 'encoding';
+    const video = await encodeVideo(
+      setup.plan,
+      { cards, size: setup.size, soundtrack, slideSeconds },
+      (share) => (this.#progress.value = CAPTURE_SHARE + (1 - CAPTURE_SHARE) * share),
+      signal,
+    );
+    signal.throwIfAborted();
+    download(video, `navidrome-rewind-${rangeSlug(range)}${setup.plan.format.fileExtension}`);
+    return null;
+  }
+
+  /**
+   * Sizes the video after `card`, whose layout every card shares, and starts on the
+   * soundtrack. The songs download and mix while the cards are captured.
+   *
+   * @param {AppSlide} card
+   * @param {StatRange} range
+   * @param {StatSort} sort
+   * @param {readonly StatType[]} stats
+   * @param {number} slideSeconds
+   * @param {AbortSignal} signal
+   * @returns {Promise<VideoSetup | null>} Null when this browser cannot encode the video.
+   */
+  async #prepare(card, range, sort, stats, slideSeconds, signal) {
+    const navidrome = inject(NAVIDROME);
     const { width, height } = card.getBoundingClientRect();
     const size = videoSize(width, height);
     const plan = await planVideo(size, navidrome.musicAvailable.value);
-    if (!plan) return 'unsupported';
+    if (!plan) return null;
 
-    // The songs download and mix while the cards are captured.
     const soundtrack = plan.audio
       ? navidrome
           .getSoundtrack(range, sort, signal)
@@ -142,34 +232,7 @@ export class RewindVideo {
       : Promise.resolve(null);
     // A failed capture ends the recording first, so the mix's own failure has no one to hear it.
     soundtrack.catch(() => {});
-
-    /** @type {Blob[]} */
-    const cards = [];
-    await nav.tour(async (type, index) => {
-      this.#card.value = index + 1;
-      const shown = await this.#settled(type, range, sort, signal);
-      const scale = size.width / shown.getBoundingClientRect().width;
-      const canvas = await captureCard(shown, { scale, squareCorners: true });
-      signal.throwIfAborted();
-      cards.push(await pngOf(canvas));
-      this.#progress.value = (CAPTURE_SHARE * (index + 1)) / stats.length;
-    });
-
-    signal.throwIfAborted();
-    this.#phase.value = 'mixing';
-    const mix = await soundtrack;
-    signal.throwIfAborted();
-
-    this.#phase.value = 'encoding';
-    const recording = { cards, size, soundtrack: mix, slideSeconds };
-    const video = await encodeVideo(
-      plan,
-      recording,
-      (share) => (this.#progress.value = CAPTURE_SHARE + (1 - CAPTURE_SHARE) * share),
-      signal,
-    );
-    download(video, `navidrome-rewind-${rangeSlug(range)}${plan.format.fileExtension}`);
-    return null;
+    return { size, plan, soundtrack };
   }
 
   /**
@@ -201,6 +264,12 @@ export class RewindVideo {
     signal.throwIfAborted();
     return card;
   }
+}
+
+/** The time last chosen, or else as long as autoplay shows a card. @returns {number} */
+function readSlideSeconds() {
+  const stored = Number(localStorage.getItem(SLIDE_SECONDS_KEY));
+  return clampSlideSeconds(stored || AUTOPLAY_INTERVAL_MS / 1000);
 }
 
 /** @returns {Promise<void>} */

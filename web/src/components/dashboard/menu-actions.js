@@ -25,7 +25,7 @@ export class DashboardMenuActions extends SignalElement {
 
   exportVideo() {
     inject(SHELL).closeMenu();
-    void inject(REWIND_VIDEO).record();
+    inject(REWIND_VIDEO).choose();
   }
 }
 

@@ -4,11 +4,14 @@
 const LONG_SIDE = 1920;
 const SHORT_SIDE = 1080;
 
-/** How long one frame of a card that holds still lasts at most, in seconds. */
-const HOLD_SECONDS = 1;
+/**
+ * Frames per second, the same all through the video. Players stutter when a still
+ * stretch with few frames runs into a fade with many.
+ */
+export const FRAME_RATE = 30;
 
-/** Frames per second while one card fades into the next. */
-const FADE_RATE = 30;
+/** How long a card may show, in seconds. The shortest leaves room for the fades around it. */
+export const SLIDE_SECONDS = { min: 3, max: 20 };
 
 /**
  * One frame of the video.
@@ -18,6 +21,7 @@ const FADE_RATE = 30;
  * @property {number} duration In seconds.
  * @property {number} card The index of the card it shows.
  * @property {number} blend How much of the next card shows through, from 0 to 1.
+ * @property {boolean} keyFrame Whether it is encoded whole, without the frames before it.
  */
 
 /**
@@ -43,10 +47,31 @@ export function videoSize(width, height) {
 }
 
 /**
+ * The nearest whole number of seconds a card may show for.
+ *
+ * @param {number} seconds
+ * @returns {number}
+ */
+export function clampSlideSeconds(seconds) {
+  return Math.min(SLIDE_SECONDS.max, Math.max(SLIDE_SECONDS.min, Math.round(seconds)));
+}
+
+/**
+ * A length of time as minutes and seconds, such as `2:05`.
+ *
+ * @param {number} seconds
+ * @returns {string}
+ */
+export function clockTime(seconds) {
+  const whole = Math.round(seconds);
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
+}
+
+/**
  * The frames of a video that shows `cards` cards for `slideSeconds` each.
  *
- * A card that holds still gets a frame each second, which keeps the encoder's work small.
- * Around each cut it fades into the next card over `fadeSeconds`, at 30 frames a second.
+ * Around each cut a card fades into the next over `fadeSeconds`. The first frame that
+ * shows a card alone is a key frame. Key frames are large, so none falls within a fade.
  *
  * @param {number} cards
  * @param {number} slideSeconds
@@ -54,28 +79,24 @@ export function videoSize(width, height) {
  * @returns {VideoShot[]}
  */
 export function videoFrames(cards, slideSeconds, fadeSeconds) {
-  const half = fadeSeconds / 2;
-  const fadeFrames = Math.max(1, Math.round(fadeSeconds * FADE_RATE));
-  const fadeStep = fadeSeconds / fadeFrames;
+  const count = Math.round(cards * slideSeconds * FRAME_RATE);
 
   /** @type {VideoShot[]} */
   const frames = [];
-  for (let card = 0; card < cards; card++) {
-    const last = card === cards - 1;
-    const from = card === 0 ? 0 : card * slideSeconds + half;
-    const to = last ? cards * slideSeconds : (card + 1) * slideSeconds - half;
+  for (let i = 0; i < count; i++) {
+    const middle = (i + 0.5) / FRAME_RATE;
+    const cut = Math.round(middle / slideSeconds);
+    const faded = (middle - cut * slideSeconds) / fadeSeconds + 0.5;
+    const fading = cut > 0 && cut < cards && faded > 0 && faded < 1;
 
-    const holds = Math.ceil((to - from) / HOLD_SECONDS);
-    for (let i = 0; i < holds; i++) {
-      const timestamp = from + i * HOLD_SECONDS;
-      frames.push({ timestamp, duration: Math.min(HOLD_SECONDS, to - timestamp), card, blend: 0 });
-    }
-    if (last) break;
-
-    for (let i = 0; i < fadeFrames; i++) {
-      const blend = smoothstep((i + 0.5) / fadeFrames);
-      frames.push({ timestamp: to + i * fadeStep, duration: fadeStep, card, blend });
-    }
+    const card = fading ? cut - 1 : Math.floor(middle / slideSeconds);
+    frames.push({
+      timestamp: i / FRAME_RATE,
+      duration: 1 / FRAME_RATE,
+      card,
+      blend: fading ? smoothstep(faded) : 0,
+      keyFrame: card !== frames.at(-1)?.card,
+    });
   }
   return frames;
 }
