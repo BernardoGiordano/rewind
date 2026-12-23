@@ -1,7 +1,7 @@
 import type { Database } from 'better-sqlite3';
-import BetterSqlite3 from 'better-sqlite3';
 import express from 'express';
 import { creditedArtists, creditsArtist } from './artists.ts';
+import { navidromeDb } from './db.ts';
 import { libraryRouter } from './library.ts';
 import { resolveRange, type Range } from './range.ts';
 import { peakHourFor, soundtrackFor, topGenreFor } from './soundtrack.ts';
@@ -28,24 +28,10 @@ function resolveDbPath(): string {
   return process.env['DB_PATH'] ?? '/data/navidrome.db';
 }
 
-let db: Database | null = null;
+const getDb = navidromeDb(resolveDbPath());
 
-function getDb(): Database {
-  if (!db || !db.open) {
-    db = new BetterSqlite3(resolveDbPath(), { readonly: true });
-  }
-  return db;
-}
-
-process.on('exit', () => db?.close());
-process.on('SIGINT', () => {
-  db?.close();
-  process.exit(0);
-});
-process.on('SIGTERM', () => {
-  db?.close();
-  process.exit(0);
-});
+process.on('SIGINT', () => process.exit(0));
+process.on('SIGTERM', () => process.exit(0));
 
 function queryAll<T>(db: Database, sql: string, params: (string | number | null)[] = []): T[] {
   return db.prepare(sql).all(...params) as T[];
