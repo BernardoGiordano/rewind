@@ -121,7 +121,7 @@ npm test
 |---|---|
 | `NAVIDROME_URL` | Base URL of your Navidrome instance (e.g. `https://music.example.com`) |
 | `NAVIDROME_USER` | (Optional) Pin Rewind to a single Navidrome user — see _Authentication_ below |
-| `NAVIDROME_API_KEY` | (Optional) Password / API key for the pinned user above |
+| `NAVIDROME_API_KEY` | (Optional) Navidrome API key (`nds_...`) or password of the pinned user above — see _API keys_ below |
 | `SESSION_SECRET` | (Optional) Secret used to sign session cookies. If unset, Rewind generates one and persists it to `.rewind-session-secret` in the working directory. |
 | `TZ` | (Optional) Timezone for the stats, as an IANA name (e.g. `America/New_York`). Ranges start and end at local midnight, and the listening clock, weekdays, months and streaks follow local time. Defaults to the system timezone, which is UTC in the Docker image. |
 
@@ -132,4 +132,14 @@ Cover art fetching requires `NAVIDROME_URL` to be set. If it's not, Rewind will 
 Rewind supports two modes:
 
 - **Single-user (transparent):** if both `NAVIDROME_USER` and `NAVIDROME_API_KEY` are set and resolve to a real Navidrome user, Rewind auto-logs in everyone who visits as that user.
-- **Multi-user (login):** if either of those variables is missing, Rewind shows a login page where any Navidrome user can sign in with their username and password. Credentials are validated against your Navidrome instance via the Subsonic API. Sessions are stored in an encrypted, `HttpOnly` cookie and persist until logout.
+- **Multi-user (login):** if either of those variables is missing, Rewind shows a login page where any Navidrome user can sign in with their username and their password or API key. Credentials are validated against your Navidrome instance via the Subsonic API. Sessions are stored in an encrypted, `HttpOnly` cookie and persist until logout.
+
+### API keys
+
+Navidrome 0.65.0 and later can give Rewind its own key, so your password stays out of `.env` and the login page. This also works for accounts that sign in to Navidrome through OIDC.
+
+1. In Navidrome, open **Players & API keys** and create a player for Rewind, or open an existing one.
+2. Generate an API key, copy it and save the player. Navidrome shows the key only once.
+3. Use the key as `NAVIDROME_API_KEY`, or type it on the login page in place of your password.
+
+The key must belong to the user you sign in as. Revoking it in Navidrome stops cover art, music and manual scrobbles until you set a new key or sign in again.

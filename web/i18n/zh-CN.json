@@ -107,16 +107,16 @@
   },
   "login": {
     "title": "登录",
-    "intro": "使用你的 Navidrome 用户名和密码登录。",
+    "intro": "使用你的 Navidrome 用户名和密码（或 API 密钥）登录。",
     "username": "用户名",
     "usernamePlaceholder": "用户名",
-    "password": "密码",
-    "showPassword": "显示密码",
-    "hidePassword": "隐藏密码",
+    "password": "密码或 API 密钥",
+    "showPassword": "显示密码或 API 密钥",
+    "hidePassword": "隐藏密码或 API 密钥",
     "submit": "登录",
     "submitting": "正在登录……",
     "credentialsNote": "登录凭据将发送到你的 Navidrome 服务器进行验证。",
-    "missingCredentials": "请输入用户名和密码。",
+    "missingCredentials": "请输入用户名和密码（或 API 密钥）。",
     "failed": "登录失败。"
   },
   "stats": {
@@ -423,9 +423,9 @@
   "errors": {
     "$comment": "键名对应服务器在 `error` 中发送的代码。",
     "login_disabled": "服务器已配置为通过环境变量进行身份验证，登录功能已禁用。",
-    "credentials_required": "请输入用户名和密码。",
+    "credentials_required": "请输入用户名和密码（或 API 密钥）。",
     "navidrome_not_configured": "服务器未配置 NAVIDROME_URL。",
-    "invalid_credentials": "用户名或密码错误。",
+    "invalid_credentials": "用户名、密码或 API 密钥错误。",
     "user_not_found": "未找到使用此用户名的 Navidrome 用户。",
     "library_unavailable": "无法加载此音乐库视图。",
     "invalid_selection": "请选择一首歌曲或一张专辑。",

@@ -106,16 +106,16 @@
   },
   "login": {
     "title": "Accedi",
-    "intro": "Usa il nome utente e la password di Navidrome.",
+    "intro": "Usa il nome utente di Navidrome con la password o una chiave API.",
     "username": "Nome utente",
     "usernamePlaceholder": "nome utente",
-    "password": "Password",
-    "showPassword": "Mostra la password",
-    "hidePassword": "Nascondi la password",
+    "password": "Password o chiave API",
+    "showPassword": "Mostra la password o la chiave API",
+    "hidePassword": "Nascondi la password o la chiave API",
     "submit": "Accedi",
     "submitting": "Accesso in corso…",
     "credentialsNote": "Le credenziali vengono inviate al tuo server Navidrome per la verifica.",
-    "missingCredentials": "Inserisci sia il nome utente sia la password.",
+    "missingCredentials": "Inserisci il nome utente e la password o la chiave API.",
     "failed": "Accesso non riuscito."
   },
   "stats": {
@@ -421,9 +421,9 @@
   "errors": {
     "$comment": "Indicizzati dal codice che il server invia in `error`.",
     "login_disabled": "Il server usa l'accesso configurato nell'ambiente: il login è disattivato.",
-    "credentials_required": "Nome utente e password sono obbligatori.",
+    "credentials_required": "Il nome utente e la password o la chiave API sono obbligatori.",
     "navidrome_not_configured": "NAVIDROME_URL non è configurato sul server.",
-    "invalid_credentials": "Nome utente o password non validi.",
+    "invalid_credentials": "Nome utente, password o chiave API non validi.",
     "user_not_found": "Nessun utente Navidrome con questo nome utente.",
     "library_unavailable": "Impossibile caricare questa vista della libreria.",
     "invalid_selection": "Seleziona un brano o un album.",

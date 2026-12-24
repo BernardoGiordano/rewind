@@ -6,6 +6,7 @@ import { libraryRouter } from './library.ts';
 import { resolveRange, type Range } from './range.ts';
 import { peakHourFor, soundtrackFor, topGenreFor } from './soundtrack.ts';
 import { parseSort, rankBy, type Sort } from './sort.ts';
+import { redactSubsonicAuth, subsonicAuthParams } from './subsonic-auth.ts';
 import { playHoursFor, timelineFor } from './timeline.ts';
 import { topAlbumsBy } from './top-album.ts';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +14,6 @@ import { extname, join } from 'node:path';
 import {
   createCipheriv,
   createDecipheriv,
-  createHash,
   randomBytes,
   scryptSync,
 } from 'node:crypto';
@@ -239,7 +239,7 @@ function getNavidromeApiKey(): string | null {
 function pingSubsonic(baseUrl: string, user: string, password: string): Promise<boolean> {
   return new Promise((resolve) => {
     try {
-      const params = buildSubsonicAuthParams(user, password);
+      const params = subsonicAuthParams(user, password);
       const cleanBase = baseUrl.replace(/\/$/, '');
       const url = `${cleanBase}/rest/ping.view?${params.toString()}`;
       const requester = url.startsWith('https') ? httpsRequest : httpRequest;
@@ -269,28 +269,11 @@ function pingSubsonic(baseUrl: string, user: string, password: string): Promise<
   });
 }
 
-/** Build Subsonic auth params using token-based auth (salt + md5). */
-function buildSubsonicAuthParams(user: string, apiKey: string): URLSearchParams {
-  const salt = Math.random().toString(36).substring(2, 10);
-  const token = createHash('md5')
-    .update(apiKey + salt)
-    .digest('hex');
-  const params = new URLSearchParams({
-    u: user,
-    t: token,
-    s: salt,
-    v: '1.16.1',
-    c: 'navidrome-rewind',
-    f: 'json',
-  });
-  return params;
-}
-
 function isCoverArtAvailable(): boolean {
   return !!getNavidromeUrl();
 }
 
-app.use('/api/library', libraryRouter({ getDb, requireAuth, getUrl: getNavidromeUrl, authParams: buildSubsonicAuthParams }));
+app.use('/api/library', libraryRouter({ getDb, requireAuth, getUrl: getNavidromeUrl, authParams: subsonicAuthParams }));
 
 // --- /api/config ---
 
@@ -330,7 +313,7 @@ app.post('/api/auth/login', jsonParser, async (req, res) => {
   const username = typeof body.username === 'string' ? body.username.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
   if (!username || !password) {
-    res.status(400).json({ error: 'credentials_required', message: 'Username and password are required' });
+    res.status(400).json({ error: 'credentials_required', message: 'Username and password or API key are required' });
     return;
   }
   const baseUrl = getNavidromeUrl();
@@ -343,7 +326,7 @@ app.post('/api/auth/login', jsonParser, async (req, res) => {
   }
   const ok = await pingSubsonic(baseUrl, username, password);
   if (!ok) {
-    res.status(401).json({ error: 'invalid_credentials', message: 'Invalid username or password' });
+    res.status(401).json({ error: 'invalid_credentials', message: 'Invalid username, password or API key' });
     return;
   }
   const db = getDb();
@@ -379,17 +362,14 @@ app.get('/api/cover/:id', (req, res) => {
 
   const coverId = req.params['id'];
   const size = (req.query['size'] as string) ?? '150';
-  const authParams = buildSubsonicAuthParams(auth.username, auth.password);
+  const authParams = subsonicAuthParams(auth.username, auth.password);
   authParams.set('id', coverId);
   authParams.set('size', size);
 
   const cleanBase = baseUrl.replace(/\/$/, '');
   const coverUrl = `${cleanBase}/rest/getCoverArt?${authParams.toString()}`;
 
-  console.log(
-    '[cover] Fetching:',
-    coverUrl.replace(/&t=[^&]+/, '&t=***').replace(/&s=[^&]+/, '&s=***'),
-  );
+  console.log('[cover] Fetching:', redactSubsonicAuth(coverUrl));
 
   const requester = coverUrl.startsWith('https') ? httpsRequest : httpRequest;
   const proxyReq = requester(coverUrl, (proxyRes) => {
@@ -453,7 +433,7 @@ app.get('/api/stream/:id', (req, res) => {
   const auth = requireAuth(req, res);
   if (!auth) return;
 
-  const params = buildSubsonicAuthParams(auth.username, auth.password);
+  const params = subsonicAuthParams(auth.username, auth.password);
   params.set('id', req.params['id']);
 
   // The original file streams with Range support, so the browser seeks by itself.

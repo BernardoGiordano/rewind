@@ -107,16 +107,16 @@
   },
   "login": {
     "title": "Connexion",
-    "intro": "Utilisez votre nom d'utilisateur et votre mot de passe Navidrome.",
+    "intro": "Utilisez votre nom d'utilisateur Navidrome avec votre mot de passe ou une clé API.",
     "username": "Nom d'utilisateur",
     "usernamePlaceholder": "nom d'utilisateur",
-    "password": "Mot de passe",
-    "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe",
+    "password": "Mot de passe ou clé API",
+    "showPassword": "Afficher le mot de passe ou la clé API",
+    "hidePassword": "Masquer le mot de passe ou la clé API",
     "submit": "Se connecter",
     "submitting": "Connexion…",
     "credentialsNote": "Vos identifiants sont envoyés à votre serveur Navidrome pour vérification.",
-    "missingCredentials": "Veuillez saisir le nom d'utilisateur et le mot de passe.",
+    "missingCredentials": "Veuillez saisir le nom d'utilisateur et le mot de passe ou la clé API.",
     "failed": "Échec de la connexion."
   },
   "stats": {
@@ -423,9 +423,9 @@
   "errors": {
     "$comment": "Indexé par le code que le serveur envoie dans `error`.",
     "login_disabled": "Le serveur est configuré pour une authentification par variables d'environnement ; la connexion est désactivée.",
-    "credentials_required": "Le nom d'utilisateur et le mot de passe sont obligatoires.",
+    "credentials_required": "Le nom d'utilisateur et le mot de passe ou la clé API sont obligatoires.",
     "navidrome_not_configured": "NAVIDROME_URL n'est pas configuré sur le serveur.",
-    "invalid_credentials": "Nom d'utilisateur ou mot de passe incorrect.",
+    "invalid_credentials": "Nom d'utilisateur, mot de passe ou clé API incorrect.",
     "user_not_found": "Aucun utilisateur Navidrome ne porte ce nom.",
     "library_unavailable": "Impossible de charger cette vue de la bibliothèque.",
     "invalid_selection": "Sélectionnez un titre ou un album.",

@@ -22,7 +22,7 @@ Include as much of this as you can:
 - the steps or a request that reproduces the problem
 - what an attacker gains from it
 
-Remove passwords, session cookies, `SESSION_SECRET` and personal listening data from logs and screenshots first.
+Remove passwords, API keys, session cookies, `SESSION_SECRET` and personal listening data from logs and screenshots first.
 
 ## What happens next
 
@@ -45,7 +45,7 @@ These are out of scope:
 
 ## Running Rewind safely
 
-- Set `SESSION_SECRET` to a long random value, for example from `openssl rand -hex 32`. Do not rely on the `changeme` fallback in the example compose file. The secret encrypts session cookies, and those contain the user's Navidrome password.
+- Set `SESSION_SECRET` to a long random value, for example from `openssl rand -hex 32`. Do not rely on the `changeme` fallback in the example compose file. The secret encrypts session cookies, and those contain the user's Navidrome password or API key.
 - Change `SESSION_SECRET` and restart Rewind to end every session if a cookie or the secret leaks.
 - Serve Rewind over HTTPS when it is reachable outside your local network, and have the reverse proxy send `X-Forwarded-Proto` so that cookies are marked `Secure`.
 - Put your own access control in front of single-user mode, because anyone who can open the page acts as the configured user.

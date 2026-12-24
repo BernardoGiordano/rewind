@@ -107,16 +107,16 @@
   },
   "login": {
     "title": "Sign in",
-    "intro": "Use your Navidrome username and password.",
+    "intro": "Use your Navidrome username with your password or an API key.",
     "username": "Username",
     "usernamePlaceholder": "username",
-    "password": "Password",
-    "showPassword": "Show password",
-    "hidePassword": "Hide password",
+    "password": "Password or API key",
+    "showPassword": "Show password or API key",
+    "hidePassword": "Hide password or API key",
     "submit": "Sign in",
     "submitting": "Signing in…",
     "credentialsNote": "Your credentials are sent to your Navidrome server for verification.",
-    "missingCredentials": "Please enter both username and password.",
+    "missingCredentials": "Please enter your username and your password or API key.",
     "failed": "Login failed."
   },
   "stats": {
@@ -423,9 +423,9 @@
   "errors": {
     "$comment": "Keyed by the code the server sends in `error`.",
     "login_disabled": "Server is configured for env-based auth; login is disabled.",
-    "credentials_required": "Username and password are required.",
+    "credentials_required": "A username and a password or API key are required.",
     "navidrome_not_configured": "NAVIDROME_URL is not configured on the server.",
-    "invalid_credentials": "Invalid username or password.",
+    "invalid_credentials": "Invalid username, password or API key.",
     "user_not_found": "No Navidrome user found with this username.",
     "library_unavailable": "Could not load this library view.",
     "invalid_selection": "Select a song or album.",
