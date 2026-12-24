@@ -22,11 +22,14 @@ export async function captureCard(card, { scale, squareCorners = false }) {
   // html2canvas measures text a little wider than the browser does, so a truncating
   // element sized to its own text, such as a short genre name, gains an ellipsis in
   // the image. Mark the ones that fit on screen and let their clones clip instead.
+  // Browsers never truncate an inline element, and Firefox gives it a scroll width but
+  // no client width, so an inline element always counts as fitting.
   const fitting = withoutIgnored(card, () =>
-    [...card.querySelectorAll('*')].filter(
-      (node) =>
-        getComputedStyle(node).textOverflow === 'ellipsis' && node.scrollWidth <= node.clientWidth,
-    ),
+    [...card.querySelectorAll('*')].filter((node) => {
+      const { display, textOverflow } = getComputedStyle(node);
+      if (textOverflow !== 'ellipsis') return false;
+      return display === 'inline' || node.scrollWidth <= node.clientWidth;
+    }),
   );
   for (const node of fitting) node.setAttribute(FITS_ATTR, '');
 
