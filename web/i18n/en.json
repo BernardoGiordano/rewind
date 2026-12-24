@@ -159,6 +159,7 @@
     "pauseAutoplay": "Pause autoplay",
     "resumeAutoplay": "Resume autoplay",
     "exportImage": "Export image",
+    "exportVideo": "Export video",
     "music": {
       "play": "Play music",
       "mute": "Mute music",
@@ -172,6 +173,18 @@
       "square": "Square",
       "landscape": "Landscape"
     }
+  },
+  "video": {
+    "slideSeconds": "Time per card",
+    "length": "Video length: {length}",
+    "start": "Make video",
+    "title": "Making your video",
+    "capturing": "Capturing card {card} of {total}",
+    "mixing": "Mixing the soundtrack",
+    "encoding": "Encoding the video",
+    "hint": "Your cards play through once while they are captured. Keep this tab open.",
+    "failed": "The video could not be made.",
+    "unsupported": "This browser cannot encode video."
   },
   "cards": {
     "$comment": "Text on the shareable stat cards. Most labels sit under a large number.",

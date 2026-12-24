@@ -23,11 +23,13 @@ import { DASHBOARD } from './dashboard-state.js';
 import { DashboardMenuActions } from './menu-actions.js';
 import { DashboardRailControls } from './rail-controls.js';
 import { DashboardRailTools } from './rail-tools.js';
+import { REWIND_VIDEO } from './rewind-video.js';
 import { SoundtrackControl } from './soundtrack-control.js';
 import { AppStatSheet } from './stat-sheet.js';
 import { STAT_NAVIGATOR } from './stat-navigator.js';
 import { STAT_STORE } from './stat-store.js';
 import { STAT_PARAM } from './stat-traversal.js';
+import { AppVideoDialog } from './video-dialog.js';
 import { watch } from '../../utils/watch.js';
 
 /** @import { StatType } from '../../models/types.js' */
@@ -47,6 +49,7 @@ export class Dashboard extends SignalElement {
   #shell = inject(SHELL);
   #store = inject(STAT_STORE);
   #state = inject(DASHBOARD);
+  #video = inject(REWIND_VIDEO);
 
   /** Expanded keeps the sidebar pinned and remembers it; medium opens the same panel as a drawer. */
   sidebarCollapsed = signal(localStorage.getItem(SIDEBAR_KEY) === 'true');
@@ -65,6 +68,9 @@ export class Dashboard extends SignalElement {
   rangeLabel = this.#range.label;
   loading = this.#store.loading;
   error = this.#store.error;
+
+  videoSupported = this.#video.supported;
+  videoOpen = this.#video.open;
 
   selectedDef = computed(() => this.#nav.definition.value ?? undefined);
 
@@ -190,6 +196,10 @@ export class Dashboard extends SignalElement {
     void this.#state.exportCard();
   }
 
+  exportVideo() {
+    this.#video.choose();
+  }
+
   /** Re-runs the current request, for retry after an error. */
   reload() {
     void this.#store.load(this.#nav.current.value, this.#range.current.value, this.#sort.current.value);
@@ -250,5 +260,5 @@ await defineComponent({
   tag: 'app-dashboard',
   element: Dashboard,
   module: import.meta.url,
-  uses: [AppArt, AppIcon, AppSlide, AppStatSheet, AppTornEdge, SoundtrackControl],
+  uses: [AppArt, AppIcon, AppSlide, AppStatSheet, AppTornEdge, AppVideoDialog, SoundtrackControl],
 });

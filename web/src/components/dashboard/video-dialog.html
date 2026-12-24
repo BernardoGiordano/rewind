@@ -1,0 +1,49 @@
+<!-- The dialog fills the screen, and its padding matches the rail, the sidebar and the compact
+     bar, so the panel sits over the middle of the card. -->
+<dialog
+  (cancel)="close($event)"
+  aria-labelledby="video-title"
+  class="fixed inset-0 flex w-full h-full max-w-none max-h-none m-0 p-6 compact:pt-20 medium-up:pl-22 overflow-y-auto bg-transparent text-ink-body backdrop:bg-black/50"
+  [class]="sidebar ? 'expanded:pl-94 wide:pl-102' : ''"
+>
+  <div class="w-full max-w-sm m-auto rounded-xl p-5 bg-surface-raised shadow-xl ring-1 ring-edge-raised">
+    <h2 id="video-title" class="ui-caption">
+      {{ t(choosing ? 'dashboard.exportVideo' : 'video.title') }}
+    </h2>
+
+    <div *if="choosing">
+      <div class="mt-1 flex items-baseline justify-between gap-4 text-base font-semibold text-ink">
+        <label for="video-slide-seconds">{{ t('video.slideSeconds') }}</label>
+        <span class="tabular-nums" aria-hidden="true">{{ slideSecondsLabel }}</span>
+      </div>
+      <input
+        id="video-slide-seconds"
+        type="range"
+        [min]="minSeconds"
+        [max]="maxSeconds"
+        step="1"
+        [.value]="slideSeconds"
+        (input)="setSlideSeconds($event)"
+        [aria-valuetext]="slideSecondsLabel"
+        class="cursor-pointer block w-full mt-4 accent-accent"
+      />
+      <p class="mt-3 text-sm text-ink-muted tabular-nums">{{ lengthLabel }}</p>
+    </div>
+    <div *else>
+      <p class="mt-1 text-base font-semibold text-ink" role="status">{{ status }}</p>
+      <div *if="!failed" class="mt-4 h-1.5 rounded-full bg-fill-raised overflow-hidden">
+        <div class="h-full rounded-full bg-accent transition-[width] duration-300" [style.width]="progress"></div>
+      </div>
+      <p *if="!failed" class="mt-3 text-sm text-ink-muted">{{ t('video.hint') }}</p>
+    </div>
+
+    <div class="mt-5 flex justify-end gap-2">
+      <button type="button" (click)="close()" class="ui-button">
+        {{ t(failed ? 'common.close' : 'common.cancel') }}
+      </button>
+      <button *if="choosing" type="button" (click)="record()" class="ui-button ui-button-primary">
+        {{ t('video.start') }}
+      </button>
+    </div>
+  </div>
+</dialog>

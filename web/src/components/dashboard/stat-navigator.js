@@ -32,6 +32,7 @@ export class StatNavigator {
   #autoplay = signal(false);
   #paused = signal(false);
   #restored = signal(false);
+  #touring = signal(false);
 
   /** @type {ReturnType<typeof setTimeout> | null} */
   #timer = null;
@@ -56,6 +57,9 @@ export class StatNavigator {
   );
   autoplay = computed(() => this.#autoplay.value);
   paused = computed(() => this.#paused.value);
+
+  /** Whether {@link tour} is stepping through the stats. Music waits for it to end. */
+  touring = computed(() => this.#touring.value);
 
   definition = computed(() => this.list.value.find((d) => d.type === this.#current.value) ?? null);
 
@@ -120,16 +124,46 @@ export class StatNavigator {
 
   /** @param {StatType} type */
   select(type) {
-    if (!this.list.value.some((d) => d.type === type)) return;
+    if (this.#touring.value || !this.list.value.some((d) => d.type === type)) return;
     this.#commit(type);
   }
 
   next() {
+    if (this.#touring.value) return;
     this.#commit(stepStat(this.list.value, this.#current.value, 1));
   }
 
   prev() {
+    if (this.#touring.value) return;
     this.#commit(stepStat(this.list.value, this.#current.value, -1));
+  }
+
+  /**
+   * Shows every stat of {@link list} in turn and waits on `visit` for each, then returns
+   * to the stat that was on screen. Autoplay holds and the user's own steps are ignored
+   * meanwhile, so nothing moves the card while `visit` looks at it.
+   *
+   * @param {(type: StatType, index: number) => Promise<boolean>} visit Resolves to false
+   *   to end the tour early.
+   * @returns {Promise<void>}
+   */
+  async tour(visit) {
+    const home = this.#current.value;
+    const types = this.list.value.map((d) => d.type);
+    this.#touring.value = true;
+    this.#clearTimer();
+    try {
+      for (const [index, type] of types.entries()) {
+        this.#commit(type);
+        if (!(await visit(type, index))) break;
+      }
+    } finally {
+      this.#commit(home);
+      this.#touring.value = false;
+      if (this.#autoplay.value && !this.#paused.value && currentPath.value === HOST_PATH) {
+        this.#runTimer();
+      }
+    }
   }
 
   toggleAutoplay() {
@@ -165,9 +199,10 @@ export class StatNavigator {
   #commit(type) {
     if (type === this.#current.value) return;
     this.#current.value = type;
+    void replaceQuery({ [STAT_PARAM]: type }, (path) => path === HOST_PATH);
+    if (this.#touring.value) return;
     this.#paused.value = false;
     if (this.#autoplay.value) this.#runTimer();
-    void replaceQuery({ [STAT_PARAM]: type }, (path) => path === HOST_PATH);
   }
 
   #persistAutoplay() {

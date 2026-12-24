@@ -251,7 +251,7 @@
             <app-icon name="heroChevronDown" class="w-4 h-4 shrink-0 rotate-180" aria-hidden="true"></app-icon>
           </button>
 
-          <!-- Bottom-right overlay: pause/resume (autoplay only), music, export (always) -->
+          <!-- Bottom-right overlay: pause/resume (autoplay only), music, export (always), video -->
           <div class="export-ignore absolute bottom-3 right-3 z-20 flex items-center gap-2">
             <button
               *if="autoplay"
@@ -297,10 +297,24 @@
                 ></path>
               </svg>
             </button>
+            <!-- The compact menu offers it there, where this row has no room -->
+            <button
+              *if="videoSupported"
+              type="button"
+              (click)="exportVideo()"
+              class="cursor-pointer hidden medium-up:flex w-8 h-8 rounded-full bg-overlay-fill items-center justify-center text-overlay hover:bg-overlay-fill-hover transition-colors"
+              [aria-label]="t('dashboard.exportVideo')"
+              [title]="t('dashboard.exportVideo')"
+            >
+              <app-icon name="heroVideoCamera" class="w-4 h-4" aria-hidden="true"></app-icon>
+            </button>
           </div>
         </div>
         <!-- /inner wrapper -->
       </div>
     </div>
   </main>
+
+  <!-- Video export. The cards play through under it while they are captured. -->
+  <app-video-dialog *if="videoOpen" [.sidebar]="!sidebarCollapsed"></app-video-dialog>
 </div>

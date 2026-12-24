@@ -159,6 +159,7 @@
     "pauseAutoplay": "Pausar avanço automático",
     "resumeAutoplay": "Retomar avanço automático",
     "exportImage": "Exportar imagem",
+    "exportVideo": "Exportar vídeo",
     "music": {
       "play": "Tocar música",
       "mute": "Silenciar música",
@@ -172,6 +173,18 @@
       "square": "quadrado",
       "landscape": "paisagem"
     }
+  },
+  "video": {
+    "slideSeconds": "Tempo por cartão",
+    "length": "Duração do vídeo: {length}",
+    "start": "Criar vídeo",
+    "title": "Criando seu vídeo",
+    "capturing": "Capturando o cartão {card} de {total}",
+    "mixing": "Mixando a trilha sonora",
+    "encoding": "Codificando o vídeo",
+    "hint": "Seus cartões passam uma vez enquanto são capturados. Mantenha esta aba aberta.",
+    "failed": "Não foi possível criar o vídeo.",
+    "unsupported": "Este navegador não consegue codificar vídeo."
   },
   "cards": {
     "$comment": "Texto dos cartões de estatísticas compartilháveis. A maioria dos rótulos fica sob um número grande.",
