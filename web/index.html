@@ -6,6 +6,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
+    <!-- The page paints before the modules run, so this sets the classes of ThemeService ahead of them. -->
+    <script>
+      (() => {
+        const stored = localStorage.getItem('rewind.theme');
+        const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const theme = ['light', 'dark', 'black'].includes(stored) ? stored : system;
+        const root = document.documentElement.classList;
+        root.toggle('dark', theme !== 'light');
+        root.toggle('black', theme === 'black');
+      })();
+    </script>
+
     <!-- The import map must precede module scripts. `srl check importmap` compares it with the installed library. -->
     <script type="importmap">
 {
