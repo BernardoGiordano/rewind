@@ -23,6 +23,7 @@
   },
   "theme": {
     "label": "Tema",
+    "system": "Sistema",
     "light": "Chiaro",
     "dark": "Scuro",
     "black": "Nero"

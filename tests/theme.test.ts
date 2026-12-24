@@ -25,7 +25,7 @@ function classesAfter(run: () => void, stored: string | null, systemDark: boolea
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => (key === 'rewind.theme' ? stored : null),
   });
-  vi.stubGlobal('matchMedia', () => ({ matches: systemDark }));
+  vi.stubGlobal('matchMedia', () => ({ matches: systemDark, addEventListener: () => {} }));
   run();
   return [...classes].sort();
 }
@@ -39,6 +39,8 @@ describe('the theme before the first paint', () => {
     ['light', true, []],
     ['dark', false, ['dark']],
     ['black', false, ['black', 'dark']],
+    ['system', true, ['dark']],
+    ['system', false, []],
     [null, true, ['dark']],
     [null, false, []],
   ])('for a stored %s with a dark system %s is %j', (stored, systemDark, classes) => {
@@ -53,5 +55,51 @@ describe('the theme before the first paint', () => {
         );
       }
     }
+  });
+});
+
+describe('the system theme', () => {
+  /** A service started in a browser that can switch its system scheme. */
+  function start(stored: string | null) {
+    const classes = new Set<string>();
+    const toggle = (name: string, on: boolean) => (on ? classes.add(name) : classes.delete(name));
+    const listeners: (() => void)[] = [];
+    const media = {
+      matches: false,
+      addEventListener: (_: string, listener: () => void) => listeners.push(listener),
+    };
+    vi.stubGlobal('document', { documentElement: { classList: { toggle } } });
+    vi.stubGlobal('localStorage', { getItem: () => stored, setItem: () => {} });
+    vi.stubGlobal('matchMedia', () => media);
+    const service = new ThemeService();
+    service.initialize();
+    const setSystemDark = (dark: boolean) => {
+      media.matches = dark;
+      for (const listener of listeners) listener();
+    };
+    return { service, setSystemDark, classes: () => [...classes].sort() };
+  }
+
+  it('is the choice when nothing is stored', () => {
+    expect(start(null).service.choice.value).toBe('system');
+  });
+
+  it('follows the system while chosen', () => {
+    const { service, setSystemDark, classes } = start('system');
+    setSystemDark(true);
+    expect(service.theme.value).toBe('dark');
+    expect(classes()).toEqual(['dark']);
+    setSystemDark(false);
+    expect(service.theme.value).toBe('light');
+    expect(classes()).toEqual([]);
+  });
+
+  it('stops following the system once another theme is chosen', () => {
+    const { service, setSystemDark, classes } = start('system');
+    service.select('black');
+    setSystemDark(false);
+    expect(service.choice.value).toBe('black');
+    expect(service.theme.value).toBe('black');
+    expect(classes()).toEqual(['black', 'dark']);
   });
 });

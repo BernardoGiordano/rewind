@@ -14,7 +14,7 @@ Each slide plays a song from your library that fits it, streamed from Navidrome:
 
 ## Card styles
 
-Rewind comes in four styles, and each one dresses the whole app along with the cards. Its colours follow the slide on screen. Pick a style in the account menu, next to the light, dark and black themes. Cards come in portrait, square and landscape.
+Rewind comes in four styles, and each one dresses the whole app along with the cards. Its colours follow the slide on screen. Pick a style in the account menu, next to the theme, which follows the system or stays light, dark or black. Cards come in portrait, square and landscape.
 
 | Grooves | Contours |
 |---|---|

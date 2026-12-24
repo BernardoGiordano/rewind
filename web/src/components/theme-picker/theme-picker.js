@@ -13,7 +13,7 @@ export class AppThemePicker extends SignalElement {
 
   compact = false;
   themes = THEMES;
-  current = this.#theme.theme;
+  current = this.#theme.choice;
 
   connectedCallback() {
     super.connectedCallback();

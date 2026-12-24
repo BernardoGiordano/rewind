@@ -8,10 +8,18 @@ import { signal, token } from '@srljs/core';
  * @typedef {'light' | 'dark' | 'black'} Theme
  */
 
-const THEME_KEY = 'rewind.theme';
+/**
+ * What the reader picks. System follows the device between light and dark.
+ *
+ * @typedef {Theme | 'system'} ThemeChoice
+ */
 
-/** @type {readonly { id: Theme, labelKey: string }[]} */
+const THEME_KEY = 'rewind.theme';
+const SYSTEM_DARK = '(prefers-color-scheme: dark)';
+
+/** @type {readonly { id: ThemeChoice, labelKey: string }[]} */
 export const THEMES = [
+  { id: 'system', labelKey: 'theme.system' },
   { id: 'light', labelKey: 'theme.light' },
   { id: 'dark', labelKey: 'theme.dark' },
   { id: 'black', labelKey: 'theme.black' },
@@ -21,10 +29,13 @@ export const THEMES = [
 export const THEME = token('Theme');
 
 /**
- * Light, dark or black, remembered in the browser. Dark and black both apply `html.dark`,
- * and black adds `html.black`.
+ * The reader's choice, remembered in the browser, and the theme it puts on the page.
+ * Dark and black both apply `html.dark`, and black adds `html.black`.
  */
 export class ThemeService {
+  choice = signal(/** @type {ThemeChoice} */ ('system'));
+
+  /** The theme on the page. System resolves to light or dark. */
   theme = signal(/** @type {Theme} */ ('light'));
 
   /**
@@ -32,17 +43,20 @@ export class ThemeService {
    * sets the same classes ahead of this.
    */
   initialize() {
-    this.#apply(readTheme());
+    matchMedia(SYSTEM_DARK).addEventListener('change', () => this.#apply(this.choice.value));
+    this.#apply(readChoice());
   }
 
-  /** @param {Theme} theme */
-  select(theme) {
-    this.#apply(theme);
-    localStorage.setItem(THEME_KEY, theme);
+  /** @param {ThemeChoice} choice */
+  select(choice) {
+    this.#apply(choice);
+    localStorage.setItem(THEME_KEY, choice);
   }
 
-  /** @param {Theme} theme */
-  #apply(theme) {
+  /** @param {ThemeChoice} choice */
+  #apply(choice) {
+    const theme = choice === 'system' ? systemTheme() : choice;
+    this.choice.value = choice;
     this.theme.value = theme;
     const root = document.documentElement.classList;
     root.toggle('dark', theme !== 'light');
@@ -50,9 +64,13 @@ export class ThemeService {
   }
 }
 
-/** @returns {Theme} */
-function readTheme() {
+/** @returns {ThemeChoice} */
+function readChoice() {
   const stored = THEMES.find((t) => t.id === localStorage.getItem(THEME_KEY));
-  if (stored) return stored.id;
-  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return stored?.id ?? 'system';
+}
+
+/** @returns {Theme} */
+function systemTheme() {
+  return matchMedia(SYSTEM_DARK).matches ? 'dark' : 'light';
 }
