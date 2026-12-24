@@ -27,7 +27,10 @@ export const THEME = token('Theme');
 export class ThemeService {
   theme = signal(/** @type {Theme} */ ('light'));
 
-  /** Before the first render, so the page never paints in the wrong theme. */
+  /**
+   * Before the first render. The page paints even earlier, so a script in `index.html`
+   * sets the same classes ahead of this.
+   */
   initialize() {
     this.#apply(readTheme());
   }

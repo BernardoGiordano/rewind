@@ -214,13 +214,19 @@ html[data-fading] :is(body, body *) {
   transition-duration: 0s !important;
 }
 
-/* ThemeService adds html.dark for the dark and black themes. Form controls follow it. */
+/* ThemeService adds html.dark for the dark and black themes. Form controls follow it. The
+   page wears the surfaces here until InterfaceStyle sets the ones of the slide. */
 html {
   color-scheme: light;
 }
 
 html.dark {
+  --color-surface: #0a0a0c;
   color-scheme: dark;
+}
+
+html.black {
+  --color-surface: #000000;
 }
 
 @theme {

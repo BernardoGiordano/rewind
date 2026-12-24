@@ -80,6 +80,17 @@ describe('interfaceColors', () => {
       expect([surface, surfaceSunken, rail]).toEqual(['#000000', '#000000', '#000000']);
     }
   });
+
+  it('stays close to the surface the page opens with, in the dark themes', () => {
+    const sheet = readFileSync(new URL('../web/src/app.css', import.meta.url), 'utf8');
+    for (const { style, type, theme, palette } of cases) {
+      if (theme === 'light') continue;
+      const [, opening = ''] =
+        new RegExp(`html\\.${theme} \\{\\s*--color-surface: (#[0-9a-f]{6});`).exec(sheet) ?? [];
+      const { surface } = interfaceColors(style, theme, palette);
+      expect(contrast(surface, opening), `${style} ${type} ${theme}`).toBeLessThan(1.6);
+    }
+  });
 });
 
 describe('colorTokens', () => {
